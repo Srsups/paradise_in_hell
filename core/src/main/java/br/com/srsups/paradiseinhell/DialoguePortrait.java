@@ -16,7 +16,8 @@ public enum DialoguePortrait {
     CAMPONESA_AMUSED("portrait-camponesa-amused"),
     CAMPONESA_CONCERNED("portrait-camponesa-concerned"),
     CAMPONESA_PLEASED("portrait-camponesa-pleased"),
-    PROTAGONIST("portrait-protagonist");
+    PROTAGONIST("portrait-protagonist"),
+    GUARDIAN("portrait-guardian");
 
     private final String regionName;
     DialoguePortrait(String regionName) { this.regionName=regionName; }
@@ -25,6 +26,7 @@ public enum DialoguePortrait {
         if("Caronte".equals(speaker))return CHARON_NEUTRAL;
         if("Ferreiro Errante".equals(speaker)||"Ferreiro".equals(speaker))return BLACKSMITH_NEUTRAL;
         if("Camponesa das Cinzas".equals(speaker))return CAMPONESA_NEUTRAL;
+        if("Guardião do Tártaro".equals(speaker))return GUARDIAN;
         return PROTAGONIST;
     }
     static DialoguePortrait parse(JsonValue value,DialoguePortrait fallback) {

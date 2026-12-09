@@ -4,30 +4,47 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Align;
+import java.util.List;
 
+/** Short, bounded damage labels. Weapon labels report health actually removed, never nominal overkill. */
 public class DamageNumber {
+    public static final int LIMIT = 64, REDUCED_LIMIT = 12;
     public float x, y;
     public String texto;
-    private float tempoDeVida = 0.7f; // O número some após 0.7 segundos
-    private float velocidadeY = 50f;  // Velocidade com que sobe
+    private float remaining = .7f;
+    private final WeaponType weapon;
 
-    public DamageNumber(String texto, float x, float y) {
-        this.texto = texto;
-        this.x = x;
-        this.y = y;
+    public DamageNumber(String texto, float x, float y) { this(texto,x,y,null); }
+    private DamageNumber(String texto,float x,float y,WeaponType weapon) {
+        this.texto=texto;this.x=x;this.y=y;this.weapon=weapon;
     }
-
-    public void update(float delta) {
-        y += velocidadeY * delta; // Move para cima
-        tempoDeVida -= delta;     // Diminui o tempo de vida
+    public static DamageNumber weapon(float actual,float x,float y,WeaponType weapon) {
+        if(!Float.isFinite(actual)||actual<=0)throw new IllegalArgumentException("Invalid effective damage");
+        return new DamageNumber(CombatNumbers.format(actual),x,y,java.util.Objects.requireNonNull(weapon));
     }
-
-    public boolean deveSerRemovido() {
-        return tempoDeVida <= 0;
+    public static void add(List<DamageNumber> numbers,DamageNumber number) {
+        while(numbers.size()>=LIMIT)numbers.removeFirst();
+        numbers.add(number);
     }
-
-    public void draw(SpriteBatch batch, BitmapFont font) {
-        // Desenha o texto centralizado na posição X
-        font.draw(batch, texto, x, y, 0, Align.center, false);
+    public WeaponType weapon(){return weapon;}
+    public void update(float delta) { y+=35*delta;remaining-=delta; }
+    public boolean deveSerRemovido() { return remaining<=0; }
+    public boolean visible(HudSettings.DamageNumbers mode) {
+        return remaining>0 && mode!=HudSettings.DamageNumbers.HIDDEN
+            && (mode!=HudSettings.DamageNumbers.REDUCED || remaining>.3f);
+    }
+    public static void drawAll(List<DamageNumber> numbers,SpriteBatch batch,BitmapFont font,HudSettings.DamageNumbers mode) {
+        if(mode==HudSettings.DamageNumbers.HIDDEN)return;
+        int first=mode==HudSettings.DamageNumbers.REDUCED?Math.max(0,numbers.size()-REDUCED_LIMIT):0;
+        for(int i=first;i<numbers.size();i++)if(numbers.get(i).visible(mode))numbers.get(i).draw(batch,font);
+    }
+    public void draw(SpriteBatch batch,BitmapFont font) {
+        float r=font.getColor().r,g=font.getColor().g,b=font.getColor().b,a=font.getColor().a;
+        float sx=font.getData().scaleX,sy=font.getData().scaleY;
+        Color tint=weapon==null?Color.WHITE:FeedbackVisuals.color(weapon);
+        font.setColor(tint.r,tint.g,tint.b,Math.min(1,remaining/.18f));
+        font.getData().setScale(.65f);
+        font.draw(batch,texto,x,y,0,Align.center,false);
+        font.getData().setScale(sx,sy);font.setColor(r,g,b,a);
     }
 }

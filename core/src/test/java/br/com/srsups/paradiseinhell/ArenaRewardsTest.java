@@ -55,7 +55,7 @@ class ArenaRewardsTest {
     }
     @Test void exhaustedRareCategoriesConvertToCurrencyWithoutOfferingCommonBoons() {
         RunSession run = side("sombras");
-        for (Upgrade boon : Upgrade.values()) if (boon.rarity != BoonRarity.COMMON)
+        for (Upgrade boon : Upgrade.values()) if (boon.rarity != BoonRarity.COMMON && boon.availableIn(run))
             for (int i = 0; i < boon.maxRank; i++) run.applyUpgrade(boon);
         run.recordKill(EnemyType.COMMON);
         assertTrue(run.arenaRewardChoices().isEmpty());
@@ -68,6 +68,7 @@ class ArenaRewardsTest {
             RunSession run = RunSession.demo(profession); run.applyUpgrade(Upgrade.RESSURREICAO); run.applyUpgrade(Upgrade.EGIDE);
             for (int i = 0; i < Upgrade.POSEIDON.maxRank; i++) run.applyUpgrade(Upgrade.POSEIDON);
             run.applyUpgrade(Upgrade.INTELIGENCIA);
+            if(Upgrade.APARO.availableIn(run))run.applyUpgrade(Upgrade.APARO);
             Random rng = new Random(55);
             for (int i = 0; i < 100; i++) {
                 var options = UpgradeChoices.draw(run, 3, rng, BoonRarity.RARE);

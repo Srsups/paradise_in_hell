@@ -1,9 +1,68 @@
 # Arte da demo e do Submundo
 
-Atualizado em **27/10/2026**. A direção de pedra, bronze e azul do Estige começou
+Atualizado em **07/12/2026**. A direção de pedra, bronze e azul do Estige começou
 no [piloto do M3](MARCO_3_BASE_VISUAL.md) e foi ampliada, a pedido do autor, antes
 do M4. A primeira expansão está em [EXPANSAO_VISUAL.md](EXPANSAO_VISUAL.md).
 A revisão vigente está em [POLIMENTO_VISUAL_E_REFUGIO.md](POLIMENTO_VISUAL_E_REFUGIO.md).
+
+## E3 — Destilador e áreas de perigo
+
+O [segundo lote de E3](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md) acrescenta o
+Destilador do Estige, com silhueta própria e ânfora integrada ao corpo.
+`DistillerArt` contempla caminhada, respiração, arremesso, dano e morte em
+cinco direções de origem, com espelhamentos para as oito vistas. Reações e
+corpo compartilham o recurso por `PilotArt`; contato deriva da máscara alfa
+central da pose, com equipamento excluído do corpo.
+
+O aviso, a poça e a ânfora lançada usam sprites. O aviso mantém o centro fixo e
+antecipa o perigo; o dano de área usa a máscara real do jogador. O canto do
+Arauto não protege esse novo papel. Campos são locais, pausam com o mundo e
+somem nas janelas dos bandos, por morte ou saída de visão do emissor.
+
+O [atlas](../core/assets/visual/e3-distiller.atlas) e sua
+[página](../core/assets/visual/e3-distiller.png) têm **1024×528 pixels**,
+**119 regiões de 64×64** e 2,0625 MiB RGBA: 105 quadros autorais de corpo e
+14 de efeitos, com 168 poses lógicas nas oito direções. O
+[baker](../tools/DistillerAtlasBaker.java) foi executado e o atlas inspecionado.
+Fontes, prompts, [manifesto](../tools/art-sources/e3-distiller/manifest.json)
+e registro em [tools/art-sources/e3-distiller](../tools/art-sources/e3-distiller/README.md),
+gerados em **06/12/2026** por `image_gen` integrado. Variantes de fundo/efeitos descartadas estão
+documentadas e não entram no atlas. A borda circular externa de 30 pixels é
+normalizada para o raio lógico de perigo de 22 unidades.
+**844 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows aprovados em 07/12/2026.** A inspeção artística em partidas deste
+incremento continua aberta. Os resultados do primeiro lote abaixo permanecem
+como histórico separado.
+
+## E3 — Arauto e apresentação do Carrasco
+
+O [primeiro lote de E3](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md) acrescenta uma
+silhueta própria para o Arauto do Tártaro. `HeraldArt` integra caminhada,
+respiração, canalização, dano e morte, com cinco direções de origem e oito
+vistas por espelhamento. O conjunto soma 105 quadros autorais:
+4 de caminhada + 4 de repouso + 6 de canalização + 3 de dano + 4 de morte,
+em cada uma das cinco direções; são 168 poses nas oito vistas lógicas.
+
+O [atlas](../core/assets/visual/e3-herald.atlas) e sua
+[página PNG](../core/assets/visual/e3-herald.png) têm **1024×512, 2 MiB RGBA**,
+com 105 regiões de 64×64. O [baker](../tools/HeraldAtlasBaker.java) foi executado;
+validação técnica em `build/e3-herald-art-validation.log`. `HeraldArt` carrega a
+página uma vez, compartilhada com `ReactionArt`, e `PilotArt` a descarta.
+
+As fontes foram geradas com `image_gen` integrado e preservadas em
+[tools/art-sources/e3-herald](../tools/art-sources/e3-herald/README.md), junto do
+[manifesto](../tools/art-sources/e3-herald/manifest.json), prompts e registro dos
+recortes. As variantes opacas de dano foram descartadas do atlas e conservadas
+na origem. A sustentação do canto alterna poses, evitando ficar estática durante
+a proteção. O atlas foi inspecionado; integração OpenGL e pacote Windows
+aprovados em 06/12/2026.
+
+O Arauto usa máscaras de contato das poses; a proteção usa sprites de efeitos
+existentes. A chegada do Carrasco reutiliza seu corpo integrado, o efeito de
+pouso e o retrato dedicado do Guardião. O arremesso/pouso é uma atuação piloto,
+sem hitbox ou dano; poses exclusivas de voo/pouso podem vir no acabamento.
+O incremento passou em 824 testes unitários sem falhas, OpenGL focado/completo e
+execução nativa do pacote Windows. Avaliação artística em partidas segue aberta.
 
 ## Recursos usados no jogo
 
@@ -14,11 +73,15 @@ A revisão vigente está em [POLIMENTO_VISUAL_E_REFUGIO.md](POLIMENTO_VISUAL_E_R
 | [pilot.png](../core/assets/visual/pilot.png) / [atlas](../core/assets/visual/pilot.atlas) | Base do M3: Caronte, ícones das barras, flecha, XP e dash; quadros antigos de Caçador/comum permanecem como histórico, substituídos na apresentação atual |
 | [demo-atlas.png](../core/assets/demo-atlas.png) | Pisos/estruturas anteriores preservados como origem histórica; cristal de XP e fragmento de pedra usado nos projéteis do Carrasco |
 | [m4.png](../core/assets/visual/m4.png) / [atlas](../core/assets/visual/m4.atlas) | Sete ícones de novas dádivas e um ícone de estamina preservado, sem exibição no título do altar; 256×128, 128 KiB RGBA; origem/prompts em tools/art-sources/m4 |
+| [e2-boons.png](../core/assets/visual/e2-boons.png) / [atlas](../core/assets/visual/e2-boons.atlas) | Três ícones originais: Aparo de Atena, Rastro de Héstia e Foco de Apolo; regiões de 62×62 em 256×64, 64 KiB RGBA; fontes/prompts em tools/art-sources/e2-boons; integração tecnicamente verificada em 03/12/2026 |
+| [e3-herald.png](../core/assets/visual/e3-herald.png) / [atlas](../core/assets/visual/e3-herald.atlas) | Arauto do Tártaro: 105 quadros autorais de 64×64, 168 poses com espelhamentos; caminhada, repouso, canalização, dano e morte em 1024×512, 2 MiB RGBA; fontes/prompts/manifesto em tools/art-sources/e3-herald; integração tecnicamente verificada em 06/12/2026 |
+| [e3-distiller.png](../core/assets/visual/e3-distiller.png) / [atlas](../core/assets/visual/e3-distiller.atlas) | Destilador do Estige: 105 quadros autorais/168 poses de corpo e 14 efeitos, total de 119 regiões de 64×64 numa página de 1024×528, 2,0625 MiB RGBA; fontes/prompts/manifesto em tools/art-sources/e3-distiller; arte gerada em 06/12 e integração tecnicamente verificada em 07/12/2026 |
 | [m5.png](../core/assets/visual/m5.png) / [atlas](../core/assets/visual/m5.atlas) | 140 poses do Fazendeiro com ancinho/foice integrados, retrato/corpo da Camponesa, dois ícones de forja e oito quadros de efeitos; 152 regiões em 1024×1024, 4 MiB RGBA |
 | [m6-dialogue.png](../core/assets/visual/m6-dialogue.png) / [atlas](../core/assets/visual/m6-dialogue.atlas) | Quatro expressões para Caronte, Ferreiro Errante e Camponesa; 12 retratos de 256×256 em 1024×1024, 4 MiB RGBA; compartilhados pelas conversas |
 | [m6-reactions.png](../core/assets/visual/m6-reactions.png) / [atlas](../core/assets/visual/m6-reactions.atlas) | Dano/morte dos 16 atores de combate; 560 regiões de 64×64, 896 poses com espelhamentos; página 2048×2048, 16 MiB RGBA |
 | [m6-scenery.png](../core/assets/visual/m6-scenery.png) / [atlas](../core/assets/visual/m6-scenery.atlas) | Cinco temas com seis pisos e três blocos cada, três ilustrações de rotas e quatro quadros de passagem; 52 regiões em 1024×1024, 4 MiB RGBA |
 | [opening.png](../core/assets/cutscenes/opening.png) / [atlas](../core/assets/cutscenes/opening.atlas) | Atlas próprio do piloto de abertura em camadas; 15 regiões em 2048×2048, 16 MiB RGBA, carregado/descartado pela apresentação |
+| [portrait-guardian.png](../core/assets/visual/portrait-guardian.png) | Retrato dedicado do Guardião; RGBA de 1254×1254, ~6 MiB sem compressão; carregamento sob demanda pelo catálogo de retratos e descarte com ExpandedArt |
 | Fontes em core/assets/ui | Noto Sans para corpo e Cinzel para títulos; PNG/FNT e licenças OFL incluídos |
 
 Os atlas são compartilhados entre telas. As armas fazem parte dos quadros de corpo
@@ -32,7 +95,7 @@ respira, corre com ombrada, conjura, salta e aterrissa. Comuns/rápidos/tanks
 continuam com quatro direções. Viradas preservam a passada: mistura de 0,08 s no protagonista e 0,10 s nos inimigos.
 
 Os dois modelos de baú têm quatro estados de abertura. A abertura é cosmética;
-a recompensa é resolvida uma vez pela regra existente. Os 22 tipos de dádiva têm
+a recompensa é resolvida uma vez pela regra existente. Os 25 tipos de dádiva têm
 ícones próprios no menu de tela inteira e na consulta por Tab. Poderes ativos
 têm efeitos animados; bônus passivos têm um breve efeito na escolha de nível.
 
@@ -117,6 +180,12 @@ Os placeholders de terceiros não foram usados como referência de personagem.
   [prompts exatos](../tools/art-sources/expansion/prompts.json).
 - Piloto do M3: cinco originais em tools/art-sources/m3 e
   [prompts](../tools/art-sources/m3/prompts.json).
+- Dádivas de E2: três originais RGBA em tools/art-sources/e2-boons, com
+  [prompts completos/modo/caminhos](../tools/art-sources/e2-boons/prompts.json) e
+  [proveniência e reprodução](../tools/art-sources/e2-boons/README.md).
+  Foram três chamadas independentes de `image_gen` integrado, com fundo
+  transparente. [E2BoonIconBaker.java](../tools/E2BoonIconBaker.java) faz somente
+  recorte pelo alfa, redução com vizinho mais próximo e empacotamento.
 - Fontes: [origens, licenças e comandos](../tools/font-sources/README.md).
 - M5: originais em tools/art-sources/m5, [prompts exatos](../tools/art-sources/m5/prompts.json)
   e [manifesto/seleção dos recortes](../tools/art-sources/m5/manifest.json).
@@ -163,6 +232,7 @@ javac -d build/art-tools tools/SceneryAtlasBaker.java
 java -cp build/art-tools SceneryAtlasBaker
 javac -d build/art-tools tools/OpeningAtlasBaker.java
 java -cp build/art-tools OpeningAtlasBaker
+java '-Djava.awt.headless=true' tools/E2BoonIconBaker.java
 ```
 
 O [baker de cenários](../tools/SceneryAtlasBaker.java) preserva as cores e o alfa
@@ -198,6 +268,18 @@ Em 22/10/2026, o [M4](MARCO_4_DADIVAS_E_ALTAR.md) ampliou o catálogo para 22
 ícones/dádivas. Novos efeitos combinam animações existentes de água, proteção,
 magnetismo, fogo, raio e ressurreição; o Eco mostra o ponto de origem e seu raio.
 O atlas adicional tem carga/descarte compartilhados com ExpandedArt.
+
+Em **03/12/2026**, [E2](E2_DADIVAS_E_SINERGIAS.md) ampliou o catálogo para
+25 dádivas com Aparo de Atena, Rastro de Héstia e Foco de Apolo. Seus ícones
+mostram lâminas aparando, sandália em chamas e foco solar, em molduras douradas
+e fundo escuro compatíveis com M4/expanded. As regiões `boon-aparo`,
+`boon-rastro_de_brasa` e `boon-foco_de_apolo` ficam no atlas próprio
+`e2-boons`, carregado uma vez e descartado por ExpandedArt. As combinações
+Maré do Estige e Tempestade de Cinzas, assim como os três novos poderes,
+reutilizam sprites animados existentes para os efeitos. O lote foi tecnicamente
+verificado em **03/12/2026: 801 testes unitários sem falhas, OpenGL focado/completo
+e execução nativa do pacote Windows aprovados**. A revisão artística e os
+playtests humanos de leitura e equilíbrio continuam pendentes.
 
 Em 23/10/2026, o [M5](MARCO_5_FAZENDEIRO.md) acrescentou o Fazendeiro com duas
 ferramentas integradas ao corpo, cinco vistas canônicas e espelhamentos, retrato
@@ -262,3 +344,25 @@ Não substitui a arte dos personagens existentes nem a abertura. Os 534 testes
 de lógica, a validação gráfica e a execução nativa Windows deste lote
 foram aprovados. Revisar em partidas a coesão dos bandos, voo/viradas,
 colisão corporal e leitura dos avisos.
+
+## Retrato do Guardião — 20/11/2026
+
+O parecer sobre o encontro definiu retratos próprios para todos os falantes
+das cutscenes novas/revisadas. O Guardião recebeu uma ilustração original de
+cabeça e ombros, com capacete fechado, detalhes de bronze e manto violeta,
+coerente com o corpo atual. O painel usa a imagem inteira; o protagonista
+continua usando seu retrato. O retrato não depende do nome mostrado na fala.
+
+Foi usado **image_gen integrado**, sem CLI. O PNG RGBA de 1254×1254 foi copiado
+sem alterar pixels ou alpha para
+[portrait-guardian.png](../core/assets/visual/portrait-guardian.png).
+A fonte está em
+[guardian-original.png](../tools/art-sources/m7-guardian-portrait/guardian-original.png),
+com [prompt completo](../tools/art-sources/m7-guardian-portrait/prompt.txt) e
+[manifesto de origem e hashes](../tools/art-sources/m7-guardian-portrait/manifest.json).
+A textura é carregada uma vez sob demanda e pertence a ExpandedArt, que a
+descarta ao fechar a aplicação; não é recriada ao alternar as falas.
+
+Os vídeos locais de referência e os critérios de entrada/encenação/retratos
+ficam em [CUTSCENES_E_ABERTURA.md](CUTSCENES_E_ABERTURA.md). A abertura em camadas
+é conservada; novas poses, expressões e outras cenas dependem de sua produção.

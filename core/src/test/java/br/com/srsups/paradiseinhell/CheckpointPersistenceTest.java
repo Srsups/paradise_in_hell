@@ -255,12 +255,15 @@ class CheckpointPersistenceTest {
         assertEquals(before,profile.profile().toJson());assertEquals(receipt,profile.pendingSettlement());
     }
 
-    @Test void futureEmbeddedCheckpointPlayerReceiptAndReportVersionsNeverRecoverOrOverwriteOlderBackups()throws Exception{
+    @Test void futureEmbeddedCheckpointPlayerParryBoonsReceiptAndReportVersionsNeverRecoverOrOverwriteOlderBackups()throws Exception{
         Store memory=new Store();ProfileService profile=character(memory);RunSession run=saved(profile);
         CampaignProfile checkpoint=profile.profile().copy();win(run);profile.settle(run,RunOutcome.VICTORY,0);
         CampaignProfile receipt=profile.profile().copy();
-        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("version").set(2L,null),"checkpoint");
-        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("state").get("player").get("version").set(2L,null),"player");
+        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("version").set(RunCheckpoint.CURRENT_VERSION+1L,null),"checkpoint");
+        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("state").get("spark").get("version").set(2L,null),"spark");
+        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("state").get("player").get("version").set(PlayerState.CURRENT_VERSION+1L,null),"player");
+        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("state").get("player").get("parry").get("version").set(2L,null),"parry");
+        assertFutureProfileIsPreserved(checkpoint,root->root.get("checkpoint").get("state").get("player").get("boons").get("version").set(BoonState.CURRENT_VERSION+1L,null),"boons");
         assertFutureProfileIsPreserved(receipt,root->root.get("pendingSettlement").get("version").set(2L,null),"receipt");
         assertFutureProfileIsPreserved(receipt,root->root.get("pendingSettlement").get("report").get("version").set(2L,null),"report");
         JsonValue futureReceipt=new JsonReader().parse(profile.pendingSettlement().toJson());futureReceipt.get("version").set(2L,null);
@@ -282,7 +285,7 @@ class CheckpointPersistenceTest {
         assertEquals(previous,Files.readString(file));assertEquals(future,Files.readString(backup));
     }
 
-    @Test void malformedVersionsRemainOrdinaryCorruptionAndUnversionedBoonFieldsDoNotClaimFutureSchemas()throws Exception{
+    @Test void malformedVersionsRemainOrdinaryCorruptionAndUnknownBoonSchemasArePreserved()throws Exception{
         Store memory=new Store();ProfileService profile=character(memory);saved(profile);
         CampaignProfile original=profile.profile().copy();Path file=directory.resolve("malformed-version.json");
         FileProfileStore store=new FileProfileStore(file);store.save(original);store.save(original);
@@ -294,10 +297,8 @@ class CheckpointPersistenceTest {
             assertEquals(original.checkpoint().runId(),recovered.profile().checkpoint().runId());
         }
         JsonValue unknown=new JsonReader().parse(original.toJson());
-        unknown.get("checkpoint").get("state").get("player").get("boons").addChild("version",new JsonValue(2L));
-        CampaignProfile retained=CampaignProfile.fromJson(unknown.toJson(JsonWriter.OutputType.json));
-        assertThrows(IllegalArgumentException.class,()->retained.checkpoint().restore(region()));
-        assertEquals(original.characterId(),retained.characterId());
+        unknown.get("checkpoint").get("state").get("player").get("boons").get("version").set(BoonState.CURRENT_VERSION+1L,null);
+        assertThrows(CampaignProfile.UnsupportedVersion.class,()->CampaignProfile.fromJson(unknown.toJson(JsonWriter.OutputType.json)));
     }
 
     @Test void futureReportInsideSharedHistoryPreservesPrimaryAndBackupInsteadOfDowngrading()throws Exception{

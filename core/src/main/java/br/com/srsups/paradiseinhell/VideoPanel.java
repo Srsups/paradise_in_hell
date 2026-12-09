@@ -151,7 +151,7 @@ public final class VideoPanel {
         shapes.end();
         batch.begin(); batch.setColor(Color.WHITE);
         text(batch, font, "VÍDEO", 420, 501, 1.8f, Color.GOLD);
-        text(batch,font,"TAMANHO DO HUD",764,508,.9f,Color.WHITE);
+        text(batch,font,"HUD E EFEITOS",776,508,.9f,Color.WHITE);
         text(batch, font, "Configure a imagem e teste antes de manter.", 343, 465, .95f, UiTheme.IVORY);
         text(batch, font, "Modo de exibição", 35, 400, 1, row == 0 ? Color.GOLD : Color.WHITE);
         text(batch,font,"Janela",328,398,1,Color.WHITE);

@@ -301,7 +301,14 @@ public final class CheckpointSmoke {
     private static RunSession optionalArena(Fixture fixture,String destination)throws Exception {
         RunSession run=fixture.start();forceEncounters(run,null);complete(run);fixture.game.offerRoute(run);
         int index=run.arena().exits().indexOf(destination);check(index>=0,"The optional route exists in the campaign");
-        key(fixture.game,Input.Keys.NUM_1+index);check(fixture.game.getScreen() instanceof GameScreen && run.arena().id().equals(destination),"The real route UI enters "+destination);
+        key(fixture.game,Input.Keys.NUM_1+index);
+        if(fixture.game.getScreen() instanceof PactScreen){
+            for(int frame=0;frame<34;frame++)fixture.game.getScreen().render(.05f);
+            key(fixture.game,Input.Keys.ESCAPE);
+            check(fixture.game.getScreen() instanceof RouteScreen,"The checkpoint fixture explicitly refuses the voluntary pact before its ordinary optional route");
+            key(fixture.game,Input.Keys.NUM_1+index);
+        }
+        check(fixture.game.getScreen() instanceof GameScreen && run.arena().id().equals(destination),"The real route UI enters "+destination);
         return run;
     }
     private static RunSession session(Main game)throws Exception{return (RunSession)field(game.getScreen(),"session");}

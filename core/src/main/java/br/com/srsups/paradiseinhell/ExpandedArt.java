@@ -2,6 +2,7 @@ package br.com.srsups.paradiseinhell;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.*;
 import java.util.*;
 
@@ -10,15 +11,19 @@ public final class ExpandedArt implements com.badlogic.gdx.utils.Disposable {
     public static final String[] ENEMIES={"common","fast","tank","archer","carrasco","guardian"};
     private final TextureAtlas atlas=new TextureAtlas(Gdx.files.internal("visual/expanded.atlas"));
     private final TextureAtlas milestoneFour=new TextureAtlas(Gdx.files.internal("visual/m4.atlas"));
+    private final TextureAtlas e2Boons=new TextureAtlas(Gdx.files.internal("visual/e2-boons.atlas"));
     private final TextureAtlas dialoguePortraits=new TextureAtlas(Gdx.files.internal("visual/m6-dialogue.atlas"));
     private final FarmerArt farmer=new FarmerArt();
     public FarmerArt farmer(){return farmer;}
     private final Map<String,TextureRegion> regions=new HashMap<>();
     private final Map<String,Frames> actors=new HashMap<>();
+    private Texture guardianPortrait;
+    private boolean disposed;
     private record Frames(TextureRegion[] frames,SpriteHitbox.Shape[] masks,int count) {}
     public ExpandedArt() {
         for(var region:atlas.getRegions())regions.put(region.name,region);
         for(var region:milestoneFour.getRegions())regions.put(region.name,region);
+        for(var region:e2Boons.getRegions())regions.put(region.name,region);
         for(var region:dialoguePortraits.getRegions())regions.put(region.name,region);
         farmer.appendTo(regions);farmer.appendLegacyTo(regions);
         var pixels=new IdentityHashMap<com.badlogic.gdx.graphics.Texture,Pixmap>();
@@ -45,7 +50,14 @@ public final class ExpandedArt implements com.badlogic.gdx.utils.Disposable {
         actors.put(name,new Frames(frames,shapes,count));
     }
     public TextureRegion region(String name) {
-        TextureRegion region=regions.get(name);if(region==null)throw new IllegalArgumentException("Missing expanded sprite "+name);return region;
+        if(disposed)throw new IllegalStateException("Disposed expanded visuals");
+        TextureRegion region=regions.get(name);
+        if(region==null&&DialoguePortrait.GUARDIAN.regionName().equals(name)){
+            guardianPortrait=new Texture(Gdx.files.internal("visual/portrait-guardian.png"));
+            guardianPortrait.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
+            region=new TextureRegion(guardianPortrait);regions.put(name,region);
+        }
+        if(region==null)throw new IllegalArgumentException("Missing expanded sprite "+name);return region;
     }
     public Body body(String name) {
         Frames frames=actors.get(name);if(frames==null)throw new IllegalArgumentException("Missing actor "+name);return new Body(frames);
@@ -81,6 +93,11 @@ public final class ExpandedArt implements com.badlogic.gdx.utils.Disposable {
             batch.setColor(r,g,b,a);
         }
     }
-    @Override public void dispose() {atlas.dispose();milestoneFour.dispose();dialoguePortraits.dispose();farmer.dispose();actors.clear();regions.clear();}
+    @Override public void dispose() {
+        if(disposed)return;disposed=true;
+        atlas.dispose();milestoneFour.dispose();e2Boons.dispose();dialoguePortraits.dispose();farmer.dispose();
+        if(guardianPortrait!=null)guardianPortrait.dispose();
+        actors.clear();regions.clear();
+    }
 }
 

@@ -22,6 +22,8 @@ public final class AudioPanel {
     public boolean open() { return open; }
     public void toggle() { if(open) close(); else {open=true; dragging=-1; audio.stopEffects();} }
     public void close() { settings.save(); open=false; dragging=-1; }
+    /** Losing focus ends an in-progress drag without changing or saving its current value. */
+    public void suspendInput(){dragging=-1;}
     private void change(float value) {
         value=Math.round(Math.max(0,Math.min(1,value))*100)/100f;
         AudioSettings old=settings.value();

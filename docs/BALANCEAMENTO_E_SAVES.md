@@ -4,9 +4,147 @@ Revisão dos atributos/XP em 13/10/2026 e incorporação do parecer dos playtest
 Os números implementados abaixo são provisórios; testes automáticos verificam
 regras, sem comprovar equilíbrio ou diversão.
 
+**Atualização de 08/12/2026 — E4 implementado e tecnicamente verificado:**
+[Pacto de Caronte e Passo da Travessia](E4_PACTO_E_TRAVESSIA.md). Uma oferta por
+tentativa antes de Cinzas/Sombras permite aceitar +25% ao dano dos inimigos só
+na sala anunciada, sem vida extra. Cumprir as três metas prepara o prêmio;
+sair vivo confirma **15 Óbolos fixos** e desbloqueio pessoal. Recusar/Esc é
+gravado e retorna à rota sem encerrar a tentativa ou sortear outra oferta.
+
+Os 15 Óbolos são somados **depois** da escala da dificuldade: continuam 15 no
+Fácil, Médio e Difícil, além dos ganhos normais. Entram na contabilidade da
+tentativa, com liquidação única no retorno. Morte/abandono antes da cobrança
+falha o pacto; morte posterior não remove o prêmio confirmado. Não há recurso
+novo ou alteração no limite de material da forja.
+
+| Estilo pessoal gratuito no altar | Duração do dash | Recarga |
+| --- | --- | --- |
+| Normal, padrão e demo | 0,15 s | 1 s |
+| Travessia, liberado pelo pacto | 0,1875 s, +25% | 1,5 s, +50% |
+
+Velocidade e custo de estamina são iguais, sem acrescentar invulnerabilidade.
+A seleção vale para novas tentativas e pode voltar a Normal; fica bloqueada
+com checkpoint ou liquidação pendente. Retomada conserva seu snapshot.
+Envelope 3/perfil 2 continuam compatíveis; jogador v3 lê v2 como Normal.
+Pacto ausente em checkpoint antigo vira LEGACY. O contexto inicial registra o
+estilo, com valor legado Normal, e o CSV acrescenta a coluna ao fim.
+Revisão nova: `submundo-2026-12-08-pacto-r1`. Os 877 testes anteriores são
+históricos. E4 passou em **910 testes unitários, incluindo 33 novos, sem falhas,
+erros ou ignorados, OpenGL focado/completo e execução nativa Windows**; provas
+deste lote em [RETOMADA_E4_RISCO_E_ESCOLHAS.md](RETOMADA_E4_RISCO_E_ESCOLHAS.md).
+Playtests avaliam quando o risco compensa e a troca de alcance por frequência.
+
+**Atualização de 07/12/2026 — quarto lote E3, implementado e tecnicamente verificado:**
+[arena do Guardião](E3_ARENA_DO_GUARDIAO.md). Após 50% da vida ou menos,
+selos fixos de raio 22 alternam entre laterais e extremidades: aviso 2,4 s,
+atividade 3 s e descanso 2,2 s. SIDES usa seis centros por lateral e ENDS onze
+por extremidade, sem criar obstáculos ou modificar vida/dano dos ataques atuais.
+
+Dano base 10 recebe a dificuldade dos inimigos na entrada; recarga compartilhada
+de 0,8 s impede acúmulo de círculos. Colisão com máscara opaca; sem defesa/parry,
+mantendo resistência, Égide e proteção de ressurreição. A região x=54..426,
+y=54..186 fica livre dos novos selos, mas os demais ataques continuam valendo.
+O Guerreiro com guarda pode percorrer 66 unidades no aviso sem bônus; fuga em
+cantos/bordas foi verificada tecnicamente, enquanto a pressão das combinações
+continua sendo avaliada em partidas.
+
+Toda a Queda, inclusive recuperação, cancela o perigo. A retomada inicia a
+próxima orientação com aviso integral; pausas não criam geração ou dano atrasado.
+O estado é local, sem RNG ou schema novo. Novas partidas usam
+`submundo-2026-12-07-arena-r1`; checkpoint/jogador/dádivas/parry seguem 3/2/1/1.
+**877 testes unitários aprovados, incluindo 15 novos, sem falhas, erros ou
+testes ignorados, OpenGL focado/completo e execução nativa Windows aprovados.**
+As provas do lote 3 permanecem históricas. Resultados deste lote em
+[RETOMADA_E3_ARENA_DO_GUARDIAO.md](RETOMADA_E3_ARENA_DO_GUARDIAO.md).
+E3 e o aceite de balanceamento permanecem abertos, com playtests paralelos.
+
+**Atualização de 07/12/2026 — terceiro lote E3, implementado e tecnicamente verificado:**
+[composições de encontros](E3_COMPOSICOES_DE_ENCONTROS.md). Famílias de três
+ondas normais organizam os papéis sem mudar a lista de tipos após `GoalSupply`,
+sua ordem/tamanho, a cadência ou as três metas. A formação agrupa apenas novos
+spawns fora da câmera atual; não reposiciona os inimigos presentes.
+
+Quotas por família: um Arauto na Escolta, até dois arqueiros na Vigília, um
+Destilador na Destilaria e um morcego na Revoada exclusiva da Ninhada. Patrulha
+mantém papéis básicos. Os limites por onda/mundo continuam vigentes; a criação
+real consome a quota. Papéis sem capacidade ou tempo de liberação viram básicos.
+O baralho de cada tentativa/sala tem aleatoriedade própria, sem afetar dádivas,
+recompensas ou bandos; presságios alteram suas cartas e preservam a variação de
+tipos. O registro local reinicia ao retomar o começo da sala, sem novo schema.
+
+Neste lote da campanha, as quotas planejadas substituem as chances por slot
+descritas nos históricos dos lotes 1/2 abaixo. A demo e os helpers legados
+mantêm o comportamento anterior. Os novos grupos não somam geração nem
+aumentam o limite dos rápidos. Arauto e Destilador não são acrescentados juntos;
+Destilaria também evita controlador com mais de oito rápidos ativos ou mais
+de um rápido na onda. Novas partidas usam `submundo-2026-12-07-composicoes-r1`.
+**862 testes unitários sem falhas, erros ou testes ignorados, OpenGL
+focado/completo e execução nativa do ZIP Windows auditado aprovados.** Pressão,
+duração e variedade continuam nos playtests paralelos.
+[Retomada](RETOMADA_E3_COMPOSICOES.md).
+
+**Atualização de 07/12/2026 — segundo lote E3, iniciado em 06/12:**
+[Destilador do Estige](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md), tecnicamente
+verificado: **844 testes unitários sem falhas, OpenGL focado/completo e execução
+nativa do pacote Windows aprovados**. Vida 22,
+contato 4, caminhada 20, campo 8, XP 4, Almas 3 e força 2,2. Vida/dano recebem
+a dificuldade atual na criação, como os demais inimigos.
+
+O aviso trava na posição do jogador por 1,5 s, raio 22; depois ativa uma poça
+por 3,4 s. Até dois campos contando avisos compartilham uma recarga de dano de
+0,8 s, sem somar impactos sobrepostos. O emissor recupera por 2 s. A colocação
+exige visão/ocupação e fuga livre: 16 destinos a raio 36, com margem corporal 13
+e fora dos outros campos.
+O Guerreiro com guarda anda 27,5/s e pode escapar no aviso sem dash. O dano de
+chão não permite defesa/parry e usa a máscara alfa real do jogador.
+
+No lote 2, conversão de Comum em onda normal da campanha após 30 s, chance inicial de 14%,
+máximo um vivo/um por onda. Controladores e arqueiros dividem seis vivos/dois
+por onda. O Arauto não protege esse papel. Morte/descarte/saída da visão cancela
+campos; WARNING/HORDE/RECOVERY suspendem o lançamento e limpam as áreas no
+tempo exato da janela, sem consumir lotes da horda. Metas e bandos são preservados.
+
+Novas partidas usam `submundo-2026-12-06-terreno-r1`; retomadas mantêm seu contexto
+inicial. Schemas seguem checkpoint 3, jogador 2, dádivas 1 e parry 1, sem mudar
+o fingerprint. Campos são locais e não pagam recompensa por nascer/desaparecer;
+a derrota continua sendo a origem de XP/Almas. Equilíbrio/leitura seguem em
+playtests paralelos; as composições estão no terceiro lote acima e a arena do
+Guardião está tecnicamente verificada no quarto lote acima.
+
+**Atualização de 06/12/2026 — primeiro lote E3:**
+[Arauto do Tártaro e entrada do Carrasco](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md)
+implementados e tecnicamente verificados: **824 testes unitários sem falhas,
+OpenGL focado/completo e execução nativa do pacote Windows aprovados**. Novas
+partidas daquele lote usaram `submundo-2026-12-06-encontros-r1`; checkpoints
+retomados mantêm o contexto registrado. Arauto: vida 18, contato 5, caminhada
+22, XP 3 e Almas 2; protege até dois comuns/tanks normais com 30% menos dano,
+por 3 s após aviso de 0,9 s, seguido de recuperação de 6 s. Não cura, acelera
+ou empilha a redução. Sair da tela ou matar o emissor encerra o benefício.
+
+No lote 1, seu slot continuou Comum: chance inicial de 18% após 20 s da sala, apenas em
+ondas normais da campanha, máximo um vivo/um por onda. As três metas, seus
+suprimentos e as quatro hordas homogêneas permanecem. A chegada do Carrasco
+congela o combate, não causa dano e não concede recompensa; há proteção local
+de retomada de 0,6 s. Material e semente continuam dependendo da derrota real.
+Schemas vigentes e fingerprint da região não mudam. Valores/ritmo ainda
+dependem dos playtests paralelos. O controlador veio no segundo lote acima;
+as composições estão no terceiro lote e a arena do Guardião está no quarto lote acima.
+
+**Atualização de 03/12/2026:** [E2 — dádivas e sinergias](E2_DADIVAS_E_SINERGIAS.md)
+está implementado e tecnicamente verificado. O catálogo tem **25 dádivas**:
+Aparo de Atena, Rastro de Héstia e Foco de Apolo se somam às 22 anteriores;
+Maré do Estige e Tempestade de Cinzas ativam ao reunir seus componentes.
+O lote E2 usou a revisão `submundo-2026-12-03-dadivas-r1`. E3 começou pelo lote
+descrito acima; variações de hordas continuam planejadas e o controlador está no segundo lote;
+o cozinheiro com mezzaluna aguarda a definição da sub-área da “2ª fase”.
+**801 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows aprovados em 03/12/2026**; os playtests humanos de equilíbrio
+e leitura permanecem pendentes e acompanham o desenvolvimento.
+
 ## Marco 1 implementado e próximos incrementos
 
-O [roteiro de melhorias](ROTEIRO_DE_MELHORIAS.md) define a sequência M1–M7.
+O [roteiro de melhorias](ROTEIRO_DE_MELHORIAS.md) conserva M1–M7 como histórico
+e define a sequência atual E1–E6.
 Implementado em 14/10/2026: HUD essencial com XP em barra, áudio do Carrasco
 apenas quando visível e Guardião mais exigente. Dano/ataques/s e detalhes ficam
 em Tab; frações de XP permanecem no estado. Barra do dash e mensagem de fôlego
@@ -44,6 +182,22 @@ O feedback de **04/11/2026** gerou um novo lote de hordas periódicas, Morcego
 do Estige e Guardião mais exigente. Pesos, limites e ritmo atuais estão no
 [contrato do lote](MARCO_7_HORDAS_E_VOADORES.md). As tabelas do primeiro baseline
 permanecem históricas; não medem essa nova geração.
+Em **19/11/2026**, o [ajuste de fornecimento](MARCO_7_FLUXO_DAS_METAS.md) passou
+a considerar abates + vivos para favorecer uma meta atrasada, trocando no
+máximo um membro por onda normal. Metas e limites permanecem. O comparativo
+pareado com/sem essa prioridade está em `build/balance-baseline/horde-comparison.csv`.
+
+O incremento de [presságios nas rotas](MARCO_7_PRESSAGIOS_E_ROTAS.md) acrescentou
+efeitos nas salas opcionais. No lote E3 de composições, Ninhada usa duas cartas
+de Revoada, com até um morcego por família e dez vivos; Procissão mantém a
+composição Marcha pesada; Vigília acrescenta uma carta de arqueiros, conservando
+seis vivos e dois por onda. Essas quotas substituem as chances históricas de
+35% e 40%. O primeiro bando usa respectivamente voadores, tanks ou comuns.
+Os bônus base são 6 Óbolos, 8 Óbolos e 20 Almas, recebidos uma única vez junto
+da recompensa da sala e escalados pela dificuldade. O cap de dez impede novas
+conversões normais; não restringe as posições dos bandos dedicados.
+Checkpoints antigos continuam sem presságios. Relatórios novos registram o
+evento e a variação efetiva por sala; os antigos não recebem dados inferidos.
 
 ## Base visual e expansão do elenco atual
 
@@ -135,6 +289,11 @@ Perfis e progresso compartilhado usam formato **2**, lendo os arquivos de
 formato **1**. O checkpoint tem sua própria versão e identifica personagem,
 tentativa, sequência e conteúdo da região. Conteúdo incompatível bloqueia a
 continuação e oferece descarte confirmado somente da tentativa.
+E2 grava checkpoint **3**, jogador **2**, dádivas **1** e aparo **1**, lendo os
+formatos legados com os novos estados inicialmente vazios. Ranks, cargas e
+recargas acompanham o ponto seguro; restaurar não dispara novamente os poderes.
+As áreas locais pertencem à sala. Uma nova tentativa limpa os poderes
+temporários, preservando altar e forja permanente. [Contrato](E2_DADIVAS_E_SINERGIAS.md#checkpoints-e-reset).
 Morte, vitória e abandono gravam um recibo pessoal e depois o crédito compartilhado;
 um registro durável de sequências consumidas impede créditos repetidos após recarga,
 mesmo fora do histórico visual de 20 relatórios. Falhas pausam as transições ou
@@ -183,6 +342,26 @@ dádivas e níveis, dano efetivo por origem, causa da morte, ressurreições e m
 Setas laterais trocam páginas e acima/baixo percorrem tentativas do personagem.
 O arquivo compartilhado conserva as 20 últimas tentativas de todos os saves.
 
+Em **21/11/2026**, foi implementado o registro automático do **contexto inicial**
+das tentativas novas: início em UTC, revisão de balanceamento,
+os seis níveis do altar e raridade inicial da arma. A revisão inicial é
+`submundo-2026-11-21-r1`; ela identifica as regras usadas na coleta, sem mudar
+vida, dano, chances ou recompensas. Contexto é congelado depois da preparação
+do personagem, incluindo sua arma permanente, e acompanha checkpoints e retorno.
+Forjar durante a tentativa não reescreve a raridade inicial. Retomar depois
+de uma atualização conserva a revisão e a data originalmente registradas.
+
+O incremento de dádivas de **03/12/2026** usa
+`submundo-2026-12-03-dadivas-r1` nas tentativas novas. Relatórios anteriores e
+retomadas mantêm a revisão original; não são reclassificados como E2.
+
+Relatórios e checkpoints antigos sem contexto continuam **desconhecidos**:
+não recebem a data atual, a revisão atual nem altar zero por inferência.
+Zero é um nível conhecido quando foi capturado numa tentativa nova. O horário
+de exportação também não substitui o início da tentativa. Este incremento passou
+em **631 testes de lógica, OpenGL completo e Windows nativo**, com os arquivos
+do pacote conferidos por hash. [Logs e retomada](RETOMADA_CONTEXTO_DAS_PARTIDAS.md).
+
 Desde **04/11/2026**, **E / Exportar histórico** nessa tela gera `history.json`,
 `attempts.csv` e `rooms.csv` numa pasta própria em
 `%LOCALAPPDATA%\ParadiseInHell\exports\`. A exportação inclui o histórico global
@@ -199,6 +378,12 @@ profissões/armas e do fornecimento de inimigos das metas, em
 `build/balance-baseline/`. O piso de fornecimento usa abates instantâneos e não
 equivale ao tempo de conclusão por um jogador. Os 17 relatórios locais iniciais,
 todos da Média e sem data/bases iniciais, orientam hipóteses sem provar dominância.
+
+Quando se lê um histórico pelo baseline, o resumo agora separa profissão,
+dificuldade, revisão, seis níveis iniciais do altar e raridade inicial. Datas
+conhecidas aparecem como intervalo UTC por grupo. Legados ficam num grupo
+desconhecido, separado de altar zero registrado. Rotas, dádivas e habilidade
+do jogador ainda podem diferir dentro de um grupo; comparar também os CSVs.
 
 Nesse lote, a varinha corrige uma recarga secundária maior que o intervalo do
 tiro: a explosão acompanha o intervalo e usa `getDano()/6` por vizinho válido.
@@ -278,6 +463,22 @@ intervalo mínimo da arma. Cura imediata, cura por abate, XP e poderes como a au
 mantêm suas regras próprias; não são bônus ao atributo base da arma.
 
 ## Escolhas, consulta e maldição em área
+
+E2 acrescenta Aparo de Atena (Épica/1, janela 0,18 s, recarga 1,8 s,
+15 de estamina com devolução de 8 no sucesso), Rastro de Héstia (Rara/1,
+35% do DPS/s por 2 s em raio 26 na origem do dash, recarga 3 s) e Foco de
+Apolo (Rara/1, 0,75 s parado para explosão de 45% do DPS em raio 28 no próximo
+acerto direto, recarga 3 s). Aparo usa Defesa/GUARD remapeável e só é oferecido
+a armas curtas/varinha; ataques de chão ficam excluídos. Foco perde carga ao mover.
+
+Maré do Estige (Poseidon + Eco) acrescenta 35% do DPS por rank do Eco em raio
+56 junto ao personagem no dash, mantendo o eco original e compartilhando seus
+3 s de recarga. Tempestade de Cinzas (Faísca + Brasa) consome queimadura
+anterior para explosão de 45% do DPS em raio 32, recarga 2 s. São pares
+automáticos, sem novo sorteio; seus danos secundários não disparam outros
+gatilhos de acerto. Tab → Combinações/J mostra os requisitos e o estado.
+As regras foram tecnicamente verificadas; os valores continuam sujeitos aos
+playtests humanos realizados em paralelo.
 
 Cada escolha de nível e cada dádiva extra das Sombras espera **1,5 s** antes
 de aceitar entrada. Após essa espera, o botão de ataque precisa estar solto;
@@ -406,12 +607,24 @@ verificar a redução de proeminência sem alongar a sala ou ampliar a XP de for
 indesejada. O novo contrato traz a tabela das nove combinações e seus limites.
 Os 534 testes de lógica passaram; OpenGL e execução nativa do pacote Windows foram aprovados.
 
+O ajuste posterior de **19/11/2026** reduz esse gargalo: Estige/Hordas mistas
+passa de 142,08 para **94,17 s**, com **184,85 XP base potencial média** em vez
+de 391,37. O grupo com menor proporção de abates + vivos sobre sua meta recebe
+até uma substituição por onda normal, quando estiver ausente. Inimigos vivos
+evitam reposição redundante, mas não contam como abates. Após liberar a saída,
+a composição volta integralmente ao sorteio habitual. **547 testes de lógica,
+integração OpenGL e execução nativa Windows deste ajuste aprovados**.
+O ganho técnico reduz o excedente de XP; avaliar também as dádivas disponíveis
+e a pressão dos rápidos em partidas. [Tabela e limites](MARCO_7_FLUXO_DAS_METAS.md).
+
 ## Arqueiro do Estige
 
 Variação de comum: vida 14, velocidade 28, contato 6, flecha 10, XP/Almas 3/3.
 Aviso fixo de 1 s e recuperação de 2 s; não dispara fora da tela.
 Vida e ambos os danos seguem a escala e Fúria. A partir de 15 s de campanha
-(60 s na demo), chance de 20% entre comuns elegíveis, até 2 por onda e 6 ativos.
+(60 s na demo), a chance inicial era de 20%, até 2 por onda e 6 ativos.
+Na campanha atual, as famílias de Vigília reservam até dois arqueiros em três
+ondas; a demo conserva seu sorteio anterior.
 Flechas respeitam paredes, máscara visível e escudo frontal.
 Metas, saves e profissões permanecem compatíveis.
 Regras e matriz de validação manual: [ARQUEIRO_DO_ESTIGE.md](ARQUEIRO_DO_ESTIGE.md).
@@ -478,6 +691,26 @@ nem conceder XP duas vezes.
 
 O ímã acompanha a tentativa entre salas e desaparece na próxima tentativa.
 Pausa e seleção de dádiva congelam o movimento dos cristais.
+
+### Compactação da XP em sessões longas — 25/11/2026
+
+O incremento implementado reduz cristais repetidos no mesmo espaço quando
+a lista passa de 256 objetos. A grade usa centros e células de 8×8 unidades;
+somente cristais fora do raio de atração atual mais a diagonal da célula
+(cerca de 11,32 unidades) podem ser agrupados. A primeira posição é preservada.
+Cristais próximos ou sendo atraídos continuam individuais, assim como listas
+menores. O valor do grupo é a soma exata da XP base; um overflow mantém outro
+cristal, sem saturar ou descartar a XP. Não se trata de um teto global fixo.
+
+Atena continua multiplicando a XP no momento da coleta. A Fúria já definiu a
+XP base no drop, sem ser aplicada outra vez no agrupamento. Coleta automática
+ao sair, fila de escolhas de nível e remoção por distância além de 900 unidades
+conservam suas regras. Não há novo custo, recompensa ou fórmula de atributos.
+
+**641 testes de lógica, integração OpenGL, ensaio sustentado e Windows nativo
+aprovados.** O cenário de 600 segundos simulados e dez ciclos de telas mede
+contagens/recursos, sem provar ritmo humano ou equilíbrio. [Contrato e limites](MARCO_7_ESTABILIDADE_E_XP.md) e
+[retomada](RETOMADA_ESTABILIDADE_E_XP.md).
 
 ## Escala linear dos inimigos
 

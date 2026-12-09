@@ -12,10 +12,26 @@ Cinzas e Sombras agora têm recompensas próprias e eventos de hordas:
 
 ## Mini-boss entre as hordas
 
+**Pedido de 01/12 implementado e tecnicamente verificado no lote E3 de 06/12/2026:**
+o Carrasco é arremessado para dentro da tela após a convocação do Guardião com
+retrato e a fala original do autor. O diálogo congela o combate; segue um voo
+de 0,7 s e pouso de 0,45 s, sem dano ou hitbox ofensiva. O mini-boss de combate
+só nasce ao final, com proteção local de retomada de 0,6 s. Esc pula para o
+pouso, preservando o encontro e sem conceder recompensas. A chegada não é um
+ataque de movimento. [Contrato da apresentação](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md).
+
+O lote passou em 824 testes unitários sem falhas, OpenGL focado/completo e
+execução nativa do pacote Windows. Ritmo e leitura da apresentação continuam
+em avaliação nas partidas paralelas.
+Também foi pedido um sub-boss cozinheiro com mezzaluna e giro, em uma sub-área
+da “2ª fase”, cuja localização ainda será definida:
+[conceito do cozinheiro](DESIGN_DO_JOGO.md#cozinheiro-com-mezzaluna).
+
 O **Carrasco das Sombras** surge uma vez por sala após 45 segundos locais de
-combate, em posição livre, alcançável e próxima. Se não houver posição válida,
-a tentativa de colocação continua nos quadros seguintes. A geração normal de
-hordas permanece ativa. O mini-boss usa a navegação dos inimigos e persegue
+combate, aguardando a fase NORMAL das hordas, uma posição livre/visível/alcançável
+e ausência de subida de nível pendente. Se não houver posição válida, a tentativa
+de colocação continua nos quadros seguintes. A geração e o combate ficam
+congelados durante a apresentação, retomando depois do pouso. O mini-boss usa a navegação dos inimigos e persegue
 durante recuperação; fica parado durante os avisos e ataques.
 
 | Atributo | Valor base |

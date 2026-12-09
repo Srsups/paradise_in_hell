@@ -1,0 +1,11 @@
+Use case: stylized-concept. Asset type: production pixel-art game character animation sprite sheet with genuine transparent background.
+Create a NEW original enemy called the Herald of Tartarus for a top-down 2D Greek underworld roguelite. One compact humanoid revenant, weathered bronze Greek funerary mask with two glowing teal eye slits, dark purple and muted teal tattered knee-length robes, bronze greaves, a small torn pennant attached to his back, and a curved bronze signal horn held in his hands. Horn and pennant belong to the character silhouette in every frame, never separate floating equipment. No skull-like placeholder, no protagonist likeness. Intricate but clean readable small pixel art, dark outline, warm bronze highlights, hand-pixeled clusters, comparable 1990s polished 2D action sprite games. The figure should still read at 32 pixels tall.
+EXACT SHEET LAYOUT: 8 equal columns by 5 equal rows, exactly 40 separate sprites. Uniform transparent cells, generous transparent gutters, no grid lines, no labels, no text. Every cell uses the SAME camera scale and the same feet anchor at 78% of cell height and central body at 50% cell width. Keep all sprites entirely inside their cells.
+ROW 1: facing straight DOWN, face and chest visible.
+ROW 2: facing straight UP, back visible.
+ROW 3: facing LEFT, profile, mask and horn aimed left.
+ROW 4: facing UP-LEFT, three-quarter back.
+ROW 5: facing DOWN-LEFT, three-quarter front, visibly different from LEFT.
+COLUMNS 1-4 in EVERY ROW: four smoothly phased WALK-cycle frames (left step, passing, right step, passing). Small stride and robe motion; fixed body root, no jumping, no camera shift, no stretching.
+COLUMNS 5-8 in EVERY ROW: four subtly distinct IDLE-breathing frames with small shoulder rise and robe settling; same stance and feet/root anchor, horn held low. No running, attack, projectile or spell effects.
+Maintain the same individual, proportions, mask, robe, horn, colors and body scale in all 40 sprites. The horn must not swap hands or duplicate. Flat transparent RGBA, no floor, no backdrop, no shadow blob, no decorative page border, no watermark. Crisp sprite pixels, not a contact sheet of painterly illustrations.

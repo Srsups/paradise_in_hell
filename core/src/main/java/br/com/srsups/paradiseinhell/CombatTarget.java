@@ -11,6 +11,8 @@ public interface CombatTarget {
     default boolean dead() { return health() <= 0; }
     default boolean targetable() { return !dead(); }
     default boolean floorBoss() { return false; }
+    /** Null means this target does not participate in the optional Centelha pilot. */
+    default DivineWard divineWard() { return null; }
     default void push(float dx, float dy, CombatEffects.LineOfSight line) { }
 }
 

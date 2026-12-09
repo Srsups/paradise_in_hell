@@ -1,0 +1,5 @@
+Use case: stylized-concept
+Asset type: transparent flying-projectile sprite animation for a 2D game, exactly 2 columns by 2 rows, four identical square cells.
+Input image 1: exact vessel material/style reference only. Isolate the ONE squat Greek terracotta amphora carried by the stocky distiller. Copper rim, two small handles, Greek-key band, dark violet stain at the mouth. No character or hands.
+Show a four-frame tumbling cycle: upright, rotated 90 degrees clockwise, upside down, rotated 270 degrees clockwise. Same amphora, proportions, scale and center in every cell. ONE urn per cell, no duplicated objects. Clear dark outline and crisp shaded pixel-art clusters, copper/terracotta/violet palette matching the reference.
+Entire urn inside every cell with generous transparent margins; no trail, impact, liquid pool, fragments or smoke. Genuine transparent alpha background and gutters, not black/white/checkerboard backing. Uniform 2x2 layout, no captions, labels, grid, numbers, text, border, floor shadow or watermark.

@@ -12,17 +12,25 @@ import java.util.Map;
 /** Authored reactions share one atlas. Living bodies own their mutable hitbox placements. */
 public final class ReactionArt implements com.badlogic.gdx.utils.Disposable {
     public static final String[] ACTORS={"cacador","ferreiro","vigilante","apostador","feiticeira","sacerdote",
-        "necromante","guerreiro","farmer-rake","farmer-scythe","common","fast","tank","archer","carrasco","guardian","flyer"};
+        "necromante","guerreiro","farmer-rake","farmer-scythe","common","fast","tank","archer","carrasco","guardian","flyer","herald","distiller"};
     private final TextureAtlas atlas=new TextureAtlas(Gdx.files.internal("visual/m6-reactions.atlas"));
     private final Map<String,Frames> clips=new HashMap<>();
     private final FlyerArt flyer;
     private final boolean ownsFlyer;
+    private final HeraldArt herald;
+    private final boolean ownsHerald;
+    private final DistillerArt distiller;
+    private final boolean ownsDistiller;
     private record Frames(TextureRegion[] frames,SpriteHitbox.Shape[] masks,int count) {}
 
-    public ReactionArt(){this(new FlyerArt(),true);}
-    public ReactionArt(FlyerArt flyer){this(flyer,false);}
-    private ReactionArt(FlyerArt flyer,boolean ownsFlyer) {
+    public ReactionArt(){this(new FlyerArt(),new HeraldArt(),new DistillerArt(),true,true,true);}
+    public ReactionArt(FlyerArt flyer){this(flyer,new HeraldArt(),new DistillerArt(),false,true,true);}
+    public ReactionArt(FlyerArt flyer,HeraldArt herald){this(flyer,herald,new DistillerArt(),false,false,true);}
+    public ReactionArt(FlyerArt flyer,HeraldArt herald,DistillerArt distiller){this(flyer,herald,distiller,false,false,false);}
+    private ReactionArt(FlyerArt flyer,HeraldArt herald,DistillerArt distiller,boolean ownsFlyer,boolean ownsHerald,boolean ownsDistiller) {
         this.flyer=java.util.Objects.requireNonNull(flyer);this.ownsFlyer=ownsFlyer;
+        this.herald=java.util.Objects.requireNonNull(herald);this.ownsHerald=ownsHerald;
+        this.distiller=java.util.Objects.requireNonNull(distiller);this.ownsDistiller=ownsDistiller;
         var pixels=new java.util.IdentityHashMap<Texture,Pixmap>();
         try {
             for(Texture texture:atlas.getTextures()) {
@@ -31,13 +39,19 @@ public final class ReactionArt implements com.badlogic.gdx.utils.Disposable {
             for(Texture texture:flyer.atlas().getTextures()) {
                 var data=texture.getTextureData();if(!data.isPrepared())data.prepare();pixels.put(texture,data.consumePixmap());
             }
+            for(Texture texture:herald.atlas().getTextures()) {
+                var data=texture.getTextureData();if(!data.isPrepared())data.prepare();pixels.put(texture,data.consumePixmap());
+            }
+            for(Texture texture:distiller.atlas().getTextures()) {
+                var data=texture.getTextureData();if(!data.isPrepared())data.prepare();pixels.put(texture,data.consumePixmap());
+            }
             for(String actor:ACTORS)for(ActorReaction.State state:new ActorReaction.State[]{ActorReaction.State.HURT,ActorReaction.State.DEATH}) {
                 int count=count(state);var frames=new TextureRegion[count*8];
                 var masks=state==ActorReaction.State.HURT?new SpriteHitbox.Shape[frames.length]:null;
                 var shapes=new HashMap<String,SpriteHitbox.Shape>();
                 for(var direction:ActorAnimation.Direction.values())for(int frame=0;frame<count;frame++) {
                     String name=actor+"-"+action(state)+"-"+direction.authored().key()+"-"+frame;
-                    var region=(actor.equals("flyer")?flyer.atlas():atlas).findRegion(name);
+                    var region=(actor.equals("flyer")?flyer.atlas():actor.equals("herald")?herald.atlas():actor.equals("distiller")?distiller.atlas():atlas).findRegion(name);
                     if(region==null)throw new IllegalStateException("Missing reaction sprite "+name);
                     TextureRegion sampled=region;
                     if(direction.mirrored()){sampled=new TextureRegion(region);sampled.flip(true,false);}
@@ -103,5 +117,5 @@ public final class ReactionArt implements com.badlogic.gdx.utils.Disposable {
             ReactionArt.this.draw(batch,actor,reaction.state(),direction,reaction.progress(),x,y,bodySize);
         }
     }
-    @Override public void dispose(){atlas.dispose();if(ownsFlyer)flyer.dispose();clips.clear();}
+    @Override public void dispose(){atlas.dispose();if(ownsFlyer)flyer.dispose();if(ownsHerald)herald.dispose();if(ownsDistiller)distiller.dispose();clips.clear();}
 }

@@ -79,20 +79,21 @@ public class Jogador {
         reaction.advance(delta);syncReaction();
         float beforeX=x,beforeY=y;
         stats.advance(delta);
-        if(combatAllowed&&controls.pressed(ControlAction.ATTACK)&&stats.tryShoot()){
-            visual.attack(stats.attacksPerSecond(),stats.getWeapon());emitter.attack(x+8,y+8);
-        }
+        if(combatAllowed&&controls.justPressedOrBuffered(ControlAction.GUARD))
+            stats.tryParry((float)Math.cos(Math.toRadians(aimAngle)),(float)Math.sin(Math.toRadians(aimAngle)));
         Vector2 movimento = new Vector2();
         if (controls.pressed(ControlAction.MOVE_UP)) movimento.y += 1;
         if (controls.pressed(ControlAction.MOVE_DOWN)) movimento.y -= 1;
         if (controls.pressed(ControlAction.MOVE_LEFT)) movimento.x -= 1;
         if (controls.pressed(ControlAction.MOVE_RIGHT)) movimento.x += 1;
 
+        // Consume even without movement: a buffered dash must not fire on a later, unrelated step.
+        boolean dashPressed = controls.justPressedOrBuffered(ControlAction.DASH);
         if (movimento.len() > 0) {
             movimento.nor();
 
             // Dash só pode ser iniciado se houver movimento
-            if (controls.justPressed(ControlAction.DASH)) {
+            if (dashPressed) {
                 stats.tryDash();
             }
             float velocidadeFinal = stats.movementSpeed();
@@ -101,9 +102,9 @@ public class Jogador {
 
             // Check all four corners before moving along each axis.
             boolean colideX = tileMap.ehSolido(novaX + 1, y + 1) || tileMap.ehSolido(novaX + 15, y + 1) || tileMap.ehSolido(novaX + 1, y + 15) || tileMap.ehSolido(novaX + 15, y + 15);
-            boolean colideY = tileMap.ehSolido(x + 1, novaY) || tileMap.ehSolido(x + 15, novaY) || tileMap.ehSolido(x + 1, novaY + 15) || tileMap.ehSolido(x + 15, novaY + 15);
-
             if (!colideX) x = novaX;
+            // Use the applied X so two individually free axes cannot enter a solid diagonal corner.
+            boolean colideY = tileMap.ehSolido(x + 1, novaY) || tileMap.ehSolido(x + 15, novaY) || tileMap.ehSolido(x + 1, novaY + 15) || tileMap.ehSolido(x + 15, novaY + 15);
             if (!colideY) y = novaY;
 
             // Animação
@@ -116,10 +117,16 @@ public class Jogador {
             direcaoAtual = Direcao.PARADO;
         }
         motion.advance(delta,x-beforeX,y-beforeY);
-        boolean aiming=combatAllowed&&(controls.pressed(ControlAction.ATTACK)||visual.attacking()||stats.guarding());
-        look.advance(delta,aiming?(float)Math.cos(Math.toRadians(aimAngle)):x-beforeX,
-            aiming?(float)Math.sin(Math.toRadians(aimAngle)):y-beforeY);
-        visual.select(motion,look.direction(),combatAllowed&&stats.guarding(),stats.getWeapon());
+        if(combatAllowed)stats.boons().observeMotion(delta,Vector2.dst2(x,y,beforeX,beforeY)>.0001f);
+        if(combatAllowed&&controls.pressedOrBuffered(ControlAction.ATTACK)&&stats.tryShoot()){
+            visual.attack(stats.attacksPerSecond(),stats.getWeapon());emitter.attack(x+8,y+8);
+        }
+        boolean parrying=combatAllowed&&stats.parry().active();
+        boolean aiming=combatAllowed&&(controls.pressed(ControlAction.ATTACK)||visual.attacking()||stats.guarding()||parrying);
+        float facing=parrying?stats.parry().angle():aimAngle;
+        look.advance(delta,aiming?(float)Math.cos(Math.toRadians(facing)):x-beforeX,
+            aiming?(float)Math.sin(Math.toRadians(facing)):y-beforeY);
+        visual.select(motion,look.direction(),combatAllowed&&(stats.guarding()||parrying),stats.getWeapon());
     }
 
 
@@ -155,6 +162,13 @@ public class Jogador {
     /** Idle preview during refuge panels: no input, stats, shots or movement. */
     public void idle(float delta){
         visual.advance(delta);motion.advance(0,0,0);visual.select(motion,look.direction(),false,stats.getWeapon());
+    }
+    /** Cosmetic positioning by a scene director. Never reads controls or advances player attributes. */
+    public void directed(float delta,float centerX,float centerY,ActorAnimation.Direction facing,boolean moving){
+        x=centerX-8;y=centerY-8;stateTime+=delta;visual.advance(delta);
+        float dx=(float)Math.cos(Math.toRadians(facing.angle)),dy=(float)Math.sin(Math.toRadians(facing.angle));
+        motion.advance(delta,moving?dx:0,moving?dy:0);look.advance(delta,dx,dy);
+        visual.select(motion,facing,false,stats.getWeapon());
     }
     /** Observe actual damage after the combat tick, including damage followed by healing. */
     public void syncReaction() {

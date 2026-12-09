@@ -53,14 +53,14 @@ class CombatReadabilityTest {
         assertEquals(0,effects.trackedTargets());
     }
     @Test void boonListPaginatesAcquiredRanksAndResetsWithTheAttempt() {
-        RunSession run = RunSession.demo();
+        RunSession run = RunSession.demo(Profession.FERREIRO);
         BoonPanel panel = new BoonPanel(run); assertTrue(panel.acquired().isEmpty()); assertEquals(1,panel.pageCount());
         for(Upgrade upgrade : Upgrade.values()) run.applyUpgrade(upgrade);
         run.applyUpgrade(Upgrade.FORCA);
-        panel.toggle(); assertTrue(panel.open()); assertEquals(22,panel.acquired().size());
-        assertEquals(2,run.rank(Upgrade.FORCA)); assertEquals(4,panel.pageCount());
-        panel.movePage(1); panel.movePage(1); panel.movePage(1);panel.movePage(1); assertEquals(3,panel.page());
-        assertEquals(Upgrade.ECO_DO_ESTIGE,panel.acquired().getLast());
+        panel.toggle(); assertTrue(panel.open()); assertEquals(25,panel.acquired().size());
+        assertEquals(2,run.rank(Upgrade.FORCA)); assertEquals(5,panel.pageCount());
+        panel.movePage(1); panel.movePage(1); panel.movePage(1);panel.movePage(1); assertEquals(4,panel.page());
+        assertEquals(Upgrade.FOCO_DE_APOLO,panel.acquired().getLast());
         panel.close(); assertFalse(panel.open());
         assertTrue(new BoonPanel(run.newAttempt()).acquired().isEmpty());
     }

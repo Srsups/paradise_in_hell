@@ -15,7 +15,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
 /** Safe refuge; it owns a fresh preview player and never retains the previous run. */
-public final class RefugeScreen extends ScreenAdapter {
+public final class RefugeScreen extends ScreenAdapter implements FocusInputScreen {
     private enum State { WALKING, DIALOGUE, SHOP }
     private final Main game;
     private final TutorialGuide tutorial = new TutorialGuide(false);
@@ -27,6 +27,7 @@ public final class RefugeScreen extends ScreenAdapter {
         new Rectangle(35, 145, 280, 225), new Rectangle(340, 145, 280, 225), new Rectangle(645, 145, 280, 225)
     };
     private final Rectangle legendaryButton = new Rectangle(35, 375, 890, 28);
+    private final Rectangle[] traversalCards={new Rectangle(35,145,425,225),new Rectangle(500,145,425,225)};
     private final Rectangle talkButton = new Rectangle(25, 42, 215, 45), shopButton = new Rectangle(255, 42, 215, 45),
         savesButton = new Rectangle(485, 42, 215, 45), startButton = new Rectangle(715, 42, 220, 45);
     private SpriteBatch batch;
@@ -44,10 +45,18 @@ public final class RefugeScreen extends ScreenAdapter {
     private String notice = "";
     private float noticeTimer, visualTime;
     private int shopPage;
+    private float traversalDelay;
+    private boolean traversalReleased;
+    private boolean sheetOpen,sheetReleased;
+    private int sheetPage;
+    private float sheetDelay;
+    private CharacterSheet sheet;
     private static final int SHOP_PER_PAGE=3;
     private final Rectangle previousShopPage=new Rectangle(35,113,125,28),nextShopPage=new Rectangle(800,113,125,28);
     public int shopPage(){return shopPage;}
-    public int shopPageCount(){return (PermanentAttribute.values().length+SHOP_PER_PAGE-1)/SHOP_PER_PAGE;}
+    private int attributePages(){return (PermanentAttribute.values().length+SHOP_PER_PAGE-1)/SHOP_PER_PAGE;}
+    public int shopPageCount(){return attributePages()+1;}
+    private boolean traversalPage(){return shopPage==attributePages();}
     private boolean disposed;
 
     public RefugeScreen(Main game) {
@@ -69,6 +78,7 @@ public final class RefugeScreen extends ScreenAdapter {
     }
     private void refreshPlayer() {
         stats = new PlayerState(game.profiles().profile().profession());
+        stats.setTraversalStyle(game.profiles().profile().traversalStyle());
         game.profiles().profile().bonuses().apply(stats);
         if (game.profiles().profile().weaponRarity() == WeaponRarity.RARE) stats.forgeWeapon();
         if (player != null) player = new Jogador(player.x, player.y, atlas, stats, (x, y) -> {}, game.visuals(), game.controls());
@@ -83,6 +93,26 @@ public final class RefugeScreen extends ScreenAdapter {
         if (controlsPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { videoPanel.suspendInput();draw(); return; }
         if (videoPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { draw(); return; }
         if (tutorialPanel.input(hud.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())))) { draw(); return; }
+        if(sheetOpen) {
+            sheetDelay=Math.max(0,sheetDelay-(Float.isFinite(delta)?Math.max(0,delta):0));
+            sheetReleased|=!Gdx.input.isButtonPressed(Input.Buttons.LEFT)
+                &&!game.controls().physicallyPressed(ControlAction.ATTACK)
+                &&!game.controls().physicallyPressed(ControlAction.BOONS)
+                &&!Gdx.input.isKeyPressed(Input.Keys.ESCAPE);
+            if(sheetDelay==0&&sheetReleased) {
+                if(game.controls().justPressed(ControlAction.BOONS)||Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                    sheetOpen=false;sheet=null;game.controls().blockUntilReleased();
+                } else {
+                    if(Gdx.input.isKeyJustPressed(Input.Keys.LEFT))sheetPage=Math.max(0,sheetPage-1);
+                    if(Gdx.input.isKeyJustPressed(Input.Keys.RIGHT))sheetPage=Math.min(CharacterSheetView.PAGE_COUNT-1,sheetPage+1);
+                }
+            }
+            draw();return;
+        }
+        if(state==State.WALKING&&game.controls().justPressed(ControlAction.BOONS)) {
+            sheet=game.refugeCharacterSheet();sheetOpen=true;sheetPage=0;sheetDelay=.2f;sheetReleased=false;
+            game.controls().blockUntilReleased();draw();return;
+        }
         if(state==State.WALKING && Gdx.input.isKeyJustPressed(Input.Keys.O)) {
             game.setScreen(new AudioSettingsScreen(game,()->new RefugeScreen(game)));return;
         }
@@ -93,6 +123,10 @@ public final class RefugeScreen extends ScreenAdapter {
         if (noticeTimer == 0) notice = "";
         Vector2 pointer = hud.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
         boolean clicked = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
+        if(state==State.SHOP&&traversalPage()){
+            traversalDelay=Math.max(0,traversalDelay-visualDelta);
+            traversalReleased|=!traversalInputsHeld();
+        }
         if(Gdx.input.isKeyJustPressed(Input.Keys.S)) {
             if(!game.profiles().error().isEmpty()) game.profiles().retrySave();
             if(!game.shared().error().isEmpty()) game.shared().retrySave();
@@ -117,9 +151,13 @@ public final class RefugeScreen extends ScreenAdapter {
             }
             case SHOP -> {
                 if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.L)) state = State.WALKING;
-                else if(Gdx.input.isKeyJustPressed(Input.Keys.LEFT)||clicked&&previousShopPage.contains(pointer))shopPage=Math.max(0,shopPage-1);
-                else if(Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)||clicked&&nextShopPage.contains(pointer))shopPage=Math.min(shopPageCount()-1,shopPage+1);
-                else if (Gdx.input.isKeyJustPressed(Input.Keys.N) || clicked && legendaryButton.contains(pointer)) unlockLegendary();
+                else if(Gdx.input.isKeyJustPressed(Input.Keys.LEFT)||clicked&&previousShopPage.contains(pointer))changeShopPage(-1);
+                else if(Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)||clicked&&nextShopPage.contains(pointer))changeShopPage(1);
+                else if (!traversalPage()&&(Gdx.input.isKeyJustPressed(Input.Keys.N) || clicked && legendaryButton.contains(pointer))) unlockLegendary();
+                else if(traversalPage()){
+                    if(traversalDelay==0&&traversalReleased)for(int index=0;index<traversalCards.length;index++)
+                        if(numberPressed(index)||clicked&&traversalCards[index].contains(pointer))selectTraversal(TraversalStyle.values()[index]);
+                }
                 else for (int index = 0; index < shopCards.length; index++) {
                     int attribute=shopPage*SHOP_PER_PAGE+index;
                     if(attribute<PermanentAttribute.values().length&&(numberPressed(index)||clicked&&shopCards[index].contains(pointer)))
@@ -165,6 +203,26 @@ public final class RefugeScreen extends ScreenAdapter {
     private boolean numberPressed(int index) {
         return Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + index) || Gdx.input.isKeyJustPressed(Input.Keys.NUMPAD_1 + index);
     }
+    private boolean traversalInputsHeld(){
+        return Gdx.input.isButtonPressed(Input.Buttons.LEFT)||game.controls().physicallyPressed(ControlAction.ATTACK)
+            ||Gdx.input.isKeyPressed(Input.Keys.NUM_1)||Gdx.input.isKeyPressed(Input.Keys.NUM_2)
+            ||Gdx.input.isKeyPressed(Input.Keys.NUMPAD_1)||Gdx.input.isKeyPressed(Input.Keys.NUMPAD_2);
+    }
+    private void changeShopPage(int amount){
+        shopPage=Math.max(0,Math.min(shopPageCount()-1,shopPage+amount));
+        if(traversalPage()){traversalDelay=.2f;traversalReleased=false;game.controls().blockUntilReleased();}
+    }
+    private void selectTraversal(TraversalStyle style){
+        CampaignProfile profile=game.profiles().profile();
+        if(style!=TraversalStyle.NORMAL&&!profile.traversalUnlocked())
+            notify("Vença o pacto de Caronte e saia da sala com vida para liberar este passo.");
+        else if(profile.checkpoint()!=null||profile.pendingSettlement()!=null)
+            notify("Finalize ou descarte a tentativa em aberto antes de trocar o passo.");
+        else if(game.profiles().selectTraversalStyle(style)){
+            refreshPlayer();notify(style.title+" selecionado para a próxima tentativa.");
+        }else notify(game.profiles().error().isEmpty()?"Não foi possível trocar o passo.":game.profiles().error());
+        traversalDelay=.2f;traversalReleased=false;game.controls().blockUntilReleased();
+    }
     private boolean near(float x, float y) { return Vector2.dst2(player.x + 8, player.y + 8, x, y) < 38 * 38; }
     private void notify(String text) { notice = text; noticeTimer = 3.5f; }
     private void talk() { notice = ""; noticeTimer = 0; conversation = CaronteDialogue.select(game.profiles().profile()); line = 0;
@@ -183,6 +241,7 @@ public final class RefugeScreen extends ScreenAdapter {
         else notify("Compra não concluída. Seus óbolos foram preservados.");
     }
     private void draw() {
+        if(sheetOpen){drawSheet();return;}
         ScreenUtils.clear(0.045f, 0.055f, 0.085f, 1); world.apply();
         batch.setProjectionMatrix(world.getCamera().combined);
         batch.begin(); map.draw(batch); batch.end();
@@ -228,7 +287,10 @@ public final class RefugeScreen extends ScreenAdapter {
         text("C: conversar", 62, 71, 1, Color.WHITE); text("L: altar", 321, 71, 1, Color.WHITE);
         text("P: saves", 536, 71, 1, Color.WHITE); text("ENTER: partir", 755, 71, 1, Color.GOLD);
         tutorialPanel.footer(batch,font,tutorialContext());
-        if(state==State.WALKING)text(game.hasUnderworldEpilogue()?"I: abertura | V: Centelha":"I: rever abertura",700,112,.85f,Color.GOLD);
+        if(state==State.WALKING)text(game.controls().label(ControlAction.BOONS)+": ficha | "
+            +(game.hasUnderworldEpilogue()?"I: abertura | V: Centelha":"I: rever abertura"),430,112,.85f,Color.GOLD);
+        if(state==State.WALKING&&profile.has(CampaignProfile.Event.INSURGENCE_SPARK_OBTAINED))
+            text("Na travessia: "+game.controls().label(ControlAction.SPARK)+" rompe proteções divinas.",25,145,.85f,Color.GOLD);
         batch.end();
         if (state != State.WALKING) drawOverlay();
         batch.begin();
@@ -239,21 +301,31 @@ public final class RefugeScreen extends ScreenAdapter {
         if(videoPanel.open())videoPanel.draw(batch,shapes,font);
         if(controlsPanel.open())controlsPanel.draw(batch,shapes,font);
     }
+    private void drawSheet() {
+        ScreenUtils.clear(UiTheme.INK);hud.apply();
+        batch.setProjectionMatrix(hud.getCamera().combined);shapes.setProjectionMatrix(hud.getCamera().combined);
+        CharacterSheetView.draw(batch,shapes,font,sheet,sheetPage,game.controls().label(ControlAction.BOONS)
+            +" / ESC: fechar | Refúgio");
+        if(tutorialPanel.open())tutorialPanel.draw(batch,shapes,font);
+        if(videoPanel.open())videoPanel.draw(batch,shapes,font);
+        if(controlsPanel.open())controlsPanel.draw(batch,shapes,font);
+    }
     private void drawOverlay() {
         if(state==State.DIALOGUE){drawDialogue();return;}
         Gdx.gl.glEnable(GL20.GL_BLEND); Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled); shapes.setColor(0, 0, 0, 0.9f); shapes.rect(0, 92, 960, 348);
         if (state == State.SHOP) {
-            shapes.setColor(0.13f, 0.16f, 0.23f, 1); for (Rectangle card : shopCards) rect(card);
+            shapes.setColor(0.13f, 0.16f, 0.23f, 1); for (Rectangle card : traversalPage()?traversalCards:shopCards) rect(card);
             rect(previousShopPage);rect(nextShopPage);
         }
         shapes.end(); Gdx.gl.glDisable(GL20.GL_BLEND);
         batch.begin();
-            text("ALTAR: ATRIBUTOS PERMANENTES", 210, 425, 1.4f, Color.GOLD);
-            text(game.necromancerUnlocked() ? "Necromante lendário disponível para novos personagens."
+            text(traversalPage()?"ALTAR: ESTILO DE TRAVESSIA":"ALTAR: ATRIBUTOS PERMANENTES", 210, 425, 1.4f, Color.GOLD);
+            if(!traversalPage())text(game.necromancerUnlocked() ? "Necromante lendário disponível para novos personagens."
                 : "[N / clique] Desbloquear Necromante: "+SharedProgress.necromancerCostText()+" (saldo compartilhado)", 65, 395, 1, Color.MAGENTA);
             CampaignProfile profile = game.profiles().profile();
-            for (int index = 0; index < shopCards.length; index++) {
+            if(traversalPage())drawTraversal(profile);
+            else for (int index = 0; index < shopCards.length; index++) {
                 int attributeIndex=shopPage*SHOP_PER_PAGE+index;
                 if(attributeIndex>=PermanentAttribute.values().length)continue;
                 PermanentAttribute attribute = PermanentAttribute.values()[attributeIndex];
@@ -270,8 +342,22 @@ public final class RefugeScreen extends ScreenAdapter {
             }
             text("Anterior",55,133,.9f,shopPage>0?Color.WHITE:Color.GRAY);
             text("Próxima",829,133,.9f,shopPage+1<shopPageCount()?Color.WHITE:Color.GRAY);
-            text("1, 2, 3 / clique: comprar | Setas: página "+(shopPage+1)+"/"+shopPageCount()+" | ESC / L: fechar",205,133,.85f,Color.WHITE);
+            text((traversalPage()?"1, 2 / clique: selecionar":"1, 2, 3 / clique: comprar")+" | Setas: página "+(shopPage+1)+"/"+shopPageCount()+" | ESC / L: fechar",205,133,.85f,Color.WHITE);
         batch.end();
+    }
+    private void drawTraversal(CampaignProfile profile){
+        for(int index=0;index<traversalCards.length;index++){
+            TraversalStyle style=TraversalStyle.values()[index];Rectangle card=traversalCards[index];
+            boolean available=style==TraversalStyle.NORMAL||profile.traversalUnlocked();
+            font.getData().setScale(1.1f);font.setColor(available?Color.GOLD:Color.LIGHT_GRAY);
+            font.draw(batch,"["+(index+1)+"] "+style.title,card.x+18,card.y+195,card.width-36,8,true);
+            font.getData().setScale(.95f);font.setColor(Color.WHITE);
+            font.draw(batch,style.description,card.x+18,card.y+151,card.width-36,8,true);
+            font.getData().setScale(.9f);font.setColor(available?Color.GREEN:Color.LIGHT_GRAY);
+            String status=profile.traversalStyle()==style?"SELECIONADO":available?"Gratuito: selecionar para a próxima tentativa."
+                :"Vença o pacto de Caronte e saia da sala com vida.";
+            font.draw(batch,status,card.x+18,card.y+53,card.width-36,8,true);
+        }
     }
     private void drawDialogue() {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
@@ -293,6 +379,11 @@ public final class RefugeScreen extends ScreenAdapter {
     }
     private void text(String value, float x, float y, float scale, Color color) {
         font.getData().setScale(scale); font.setColor(color); font.draw(batch, value, x, y);
+    }
+    @Override public void suspendFocusInput() {
+        videoPanel.suspendInput();controlsPanel.suspendInput();
+        if(state==State.SHOP&&traversalPage()){traversalDelay=.2f;traversalReleased=false;}
+        if(sheetOpen){sheetDelay=.2f;sheetReleased=false;}
     }
     @Override public void pause() { videoPanel.suspendInput(); }
     @Override public void dispose() {

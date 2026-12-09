@@ -1,5 +1,11 @@
 # Áudio provisório e leitura do combate
 
+**Atualização de 30/11/2026:** o [piloto sonoro de E1](E1_AUDIO_PILOTO.md)
+revê sete cues próprios, mantendo formato/durações, mixer e volumes. A
+[entrega de impacto](E1_IMPACTO_DO_COMBATE.md) acrescenta pausa seletiva,
+tremor ajustável e densidade dos números; câmera lógica e avisos ficam estáveis.
+Audição e conforto visual continuam em avaliação humana paralela.
+
 Implementado em 12/10/2026. Sons e trilhas são provisórios; a audição com jogadores,
 alto-falantes e fones continua necessária para revisar timbre, mixagem e fadiga.
 

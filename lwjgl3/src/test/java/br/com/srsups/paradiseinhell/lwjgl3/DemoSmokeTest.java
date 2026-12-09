@@ -18,6 +18,23 @@ public final class DemoSmokeTest {
 
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return;
+        boolean sceneOnly=java.util.Arrays.asList(args).contains("--guardian-scene-only");
+        boolean galleryOnly=java.util.Arrays.asList(args).contains("--scene-gallery-only");
+        boolean contextOnly=java.util.Arrays.asList(args).contains("--context-report-only");
+        boolean xpOnly=java.util.Arrays.asList(args).contains("--xp-compaction-only");
+        boolean diagnosticsOnly=java.util.Arrays.asList(args).contains("--diagnostics-only");
+        boolean journeyOnly=java.util.Arrays.asList(args).contains("--campaign-journey-only");
+        boolean movementOnly=java.util.Arrays.asList(args).contains("--player-movement-only");
+        boolean sheetOnly=java.util.Arrays.asList(args).contains("--character-sheet-only");
+        boolean focusOnly=java.util.Arrays.asList(args).contains("--focus-pause-only");
+        boolean impactOnly=java.util.Arrays.asList(args).contains("--combat-impact-only");
+        boolean sparkOnly=java.util.Arrays.asList(args).contains("--spark-only");
+        boolean boonBehaviorOnly=java.util.Arrays.asList(args).contains("--boon-behavior-only");
+        boolean encountersOnly=java.util.Arrays.asList(args).contains("--encounters-only");
+        boolean distillerOnly=java.util.Arrays.asList(args).contains("--distiller-only");
+        boolean compositionOnly=java.util.Arrays.asList(args).contains("--composition-only");
+        boolean guardianArenaOnly=java.util.Arrays.asList(args).contains("--guardian-arena-only");
+        boolean pactOnly=java.util.Arrays.asList(args).contains("--pact-only");
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setWindowedMode(960, 540);
         config.setInitialVisible(false);
@@ -30,16 +47,55 @@ public final class DemoSmokeTest {
             }
             @Override public void render() {
                 try {
-                    verify(this);
+                    if(sceneOnly)GuardianSceneSmoke.verify();else if(galleryOnly)SceneGallerySmoke.verify();else if(contextOnly)ContextReportSmoke.verify();else if(xpOnly)XpCompactionSmoke.verify();else if(diagnosticsOnly)DiagnosticsSmoke.verify();else if(journeyOnly)CampaignJourneySmoke.verify();else if(movementOnly)PlayerMovementSmoke.verify();else if(sheetOnly)CharacterSheetSmoke.verify();else if(focusOnly)FocusPauseSmoke.verify();else if(impactOnly)CombatImpactSmoke.verify();else if(sparkOnly)InsurgenceSparkSmoke.verify();else if(boonBehaviorOnly)BoonBehaviorSmoke.verify();else if(encountersOnly)E3EncounterSmoke.verify();else if(distillerOnly)DistillerSmoke.verify();else if(compositionOnly)CompositionSmoke.verify();else if(guardianArenaOnly)GuardianArenaSmoke.verify();else if(pactOnly)PactSmoke.verify();else verify(this);
                 } catch (Throwable error) { failure = error; }
                 Gdx.app.exit();
             }
         }, config);
         if (failure != null) throw new AssertionError("Demo integration check failed", failure);
+        if(sceneOnly){System.out.println("GUARDIAN_SCENE_ONLY_OK");return;}
+        if(galleryOnly){System.out.println("SCENE_GALLERY_ONLY_OK");return;}
+        if(contextOnly){System.out.println("CONTEXT_REPORT_ONLY_OK");return;}
+        if(xpOnly){System.out.println("XP_COMPACTION_ONLY_OK");return;}
+        if(diagnosticsOnly){System.out.println("DIAGNOSTICS_ONLY_OK");return;}
+        if(journeyOnly){System.out.println("CAMPAIGN_JOURNEY_ONLY_OK");return;}
+        if(movementOnly){System.out.println("PLAYER_MOVEMENT_ONLY_OK");return;}
+        if(sheetOnly){System.out.println("CHARACTER_SHEET_ONLY_OK");return;}
+        if(focusOnly){System.out.println("FOCUS_PAUSE_ONLY_OK");return;}
+        if(impactOnly){System.out.println("COMBAT_IMPACT_ONLY_OK");return;}
+        if(sparkOnly){System.out.println("INSURGENCE_SPARK_ONLY_OK");return;}
+        if(boonBehaviorOnly){System.out.println("BOON_BEHAVIOR_ONLY_OK");return;}
+        if(encountersOnly){System.out.println("ENCOUNTERS_ONLY_OK");return;}
+        if(distillerOnly){System.out.println("DISTILLER_ONLY_OK");return;}
+        if(compositionOnly){System.out.println("COMPOSITION_ONLY_OK");return;}
+        if(guardianArenaOnly){System.out.println("GUARDIAN_ARENA_ONLY_OK");return;}
+        if(pactOnly){System.out.println("PACT_ONLY_OK");return;}
         System.out.println("DEMO_SMOKE_OK: menu, upgrades, pause, resize, victory, defeat, retry, professions, weapons, XP by type, kill goals, continuous waves, boss access, boss attacks, phase two, boss weapons, resurrection, refuge, dialogue, permanent purchases, reset, profile reload, chests, save slots, locked profession, timed notice, magnet pickup, percentage bonuses, enemy scaling, mini-boss spin/stones, persistent material, blacksmith forging, rare weapon powers, fourth save, fists, weighted boon rarities, permanent region material cap, permanent forged weapons, route rewards, fixed arena variations, eight save slots, second profession page, legendary unlock, spell splash, curses, resurrected allies, shield guard and retaliation, elemental synergies, divine fury, boss leap, continuous tracking circle, red lock, airborne immunity, phase-two walking pressure, timed dash escape, visible sprite contact, attacks per second, protected boon input, paged Tab boon list, area curses, shared Souls, 1000-Soul legendary unlock, run reports, damage origins, report history browsing, report persistence, Stygian archers, fixed aim, arrow walls, shield arrow retaliation, archer rewards, archer weapons for all nine professions, simultaneous guard and attacks in hordes and boss, confirmed save reset, cancelled reset, slot reuse, reset on second page, shared progress preserved, character history isolation, fast burst recovery and crowd caps, audio controls and persistence, mute and live gain, audio panel freezes both arenas and choice input, weapon sounds and hit effects, actual block/hurt/invulnerability cues, boss warning once, cleanup, fixed difficulty creation and cancellation, reward fractions, difficulty persistence and reports, protected Camponesa encounter, personal seed quest across death, global epic unlock, three profession pages, farmer rake/scythe attacks, shared cooldown and permanent forge");
     }
 
+    /**
+     * These legacy fixtures advance entity clocks directly and use zero-time ticks to inspect
+     * state transitions, so their controlled timing intentionally omits presentation pauses.
+     * CombatImpactSmoke has its own default-ON fixture and exercises real impact timing,
+     * buffering, menus, simulation remainders and the explicit OFF preference.
+     */
+    private static Main legacyFrameTiming(Main game) {
+        game.hudSettings().apply(game.hudSettings().value().withHitStop(false));
+        return game;
+    }
+    /** Legacy combat fixtures explicitly finish the presentation; they never bypass its single spawn commit. */
+    static MiniBossEncounter completeCarrascoArrival(GameScreen screen)throws Exception {
+        CarrascoArrival arrival=(CarrascoArrival)field(screen,"arrival");
+        check(arrival!=null&&field(screen,"miniBoss")==null,"A scheduled Carrasco first enters its presentation");
+        arrival.skipToLanding();
+        for(int frame=0;frame<20&&field(screen,"miniBoss")==null;frame++)screen.render(.05f);
+        MiniBossEncounter mini=(MiniBossEncounter)field(screen,"miniBoss");
+        check(mini!=null&&arrival.finished()&&field(screen,"arrival")==null,"Finishing the entrance commits exactly one live Carrasco");
+        check(!arrival.takeLandingCommit(),"The arrival spawn commit cannot be consumed twice");
+        return mini;
+    }
     private static void verify(Main game) throws Exception {
+        legacyFrameTiming(game);
         game.getScreen().render(1f / 60);
         screenshot("menu");
         press(game.getScreen(), Input.Keys.ENTER);
@@ -139,6 +195,24 @@ public final class DemoSmokeTest {
         CheckpointSmoke.verify();
         BalanceSmoke.verify();
         HordeSmoke.verify();
+        OmenSmoke.verify();
+        GuardianSceneSmoke.verify();
+        SceneGallerySmoke.verify();
+        ContextReportSmoke.verify();
+        XpCompactionSmoke.verify();
+        DiagnosticsSmoke.verify();
+        PlayerMovementSmoke.verify();
+        CampaignJourneySmoke.verify();
+        CharacterSheetSmoke.verify();
+        FocusPauseSmoke.verify();
+        CombatImpactSmoke.verify();
+        InsurgenceSparkSmoke.verify();
+        BoonBehaviorSmoke.verify();
+        E3EncounterSmoke.verify();
+        DistillerSmoke.verify();
+        CompositionSmoke.verify();
+        GuardianArenaSmoke.verify();
+        PactSmoke.verify();
     }
     @SuppressWarnings("unchecked")
     private static void verifyCampaign(Main game) throws Exception {
@@ -189,6 +263,7 @@ public final class DemoSmokeTest {
         check(session.arenaComplete(), "All three quotas must unlock access");
         // The scripted 400-second jump lands in a horde's respite; normal generation resumes afterward.
         session.advance(HordeSchedule.RECOVERY_SECONDS+1);screen.render(0);
+        if(field(screen,"arrival")!=null)completeCarrascoArrival(screen);
         check(((HordeSchedule)field(screen,"hordes")).allowsRegularSpawns(),"The post-goal fixture reaches a regular spawn window");
         int before = enemies.size();
         set(screen, "spawnTimer", session.spawnInterval() * 2);
@@ -218,6 +293,7 @@ public final class DemoSmokeTest {
         game.getScreen().render(0.3f);
         press(game.getScreen(), Input.Keys.NUM_1);
         check(game.getScreen() instanceof RouteScreen, "Claiming the extra boon must resume route selection");
+        legacyBossFixture(session);
         game.getScreen().render(0.3f);
         press(game.getScreen(), Input.Keys.NUM_1);
         check(game.getScreen() instanceof BossRoomScreen, "Completed goals must allow entering the boss room");
@@ -320,6 +396,13 @@ public final class DemoSmokeTest {
             Gdx.files.internal(RegionDefinition.PROTOTYPE_ASSET).readString("UTF-8"));
         RunSession session = RunSession.campaign(region, profession);
         meetGoals(session); session.enterArena("portoes");
+        return legacyBossFixture(session);
+    }
+
+    /** Old combat fixtures emulate a pre-cutscene checkpoint; GuardianSceneSmoke exercises the new introduction itself. */
+    static RunSession legacyBossFixture(RunSession session) {
+        try {set(session,"guardianIntroState",RunSceneState.LEGACY);}
+        catch(Exception failure) {throw new AssertionError("Cannot configure the legacy boss fixture",failure);}
         return session;
     }
 
@@ -577,13 +660,16 @@ public final class DemoSmokeTest {
         while(!pacing.allowsRegularSpawns()) {
             session.advance(pacing.secondsRemaining()+.05f);screen.render(0);
         }
+        if(field(screen,"arrival")!=null)completeCarrascoArrival(screen);
         set(screen, "spawnTimer", session.spawnInterval() * 2); screen.render(0);
         java.util.List<Inimigo> enemies = (java.util.List<Inimigo>) field(screen, "enemies");
         check(!enemies.isEmpty(), "Continuous hordes must still spawn with scaled stats");
         for (Inimigo enemy : enemies) {
-            check(Math.abs(enemy.vida - (enemy.isArcher() ? ArcherAttack.HEALTH : enemy.getType().health) * session.enemyDifficulty().healthMultiplier()) < 0.001f,
+            float baseHealth=enemy.isController()?StygianDistiller.HEALTH:enemy.isSupport()?StygianHerald.HEALTH:enemy.isFlyer()?StygianFlyer.HEALTH:enemy.isArcher()?ArcherAttack.HEALTH:enemy.getType().health;
+            float baseDamage=enemy.isController()?StygianDistiller.CONTACT_DAMAGE:enemy.isSupport()?StygianHerald.CONTACT_DAMAGE:enemy.isFlyer()?StygianFlyer.CONTACT_DAMAGE:enemy.isArcher()?ArcherAttack.CONTACT_DAMAGE:enemy.getType().damage;
+            check(Math.abs(enemy.vida - baseHealth * session.enemyDifficulty().healthMultiplier()) < 0.001f,
                 "New enemy health must use total attempt time");
-            check(Math.abs(enemy.getDano() - (enemy.isArcher() ? ArcherAttack.CONTACT_DAMAGE : enemy.getType().damage) * session.enemyDifficulty().damageMultiplier()) < 0.001f,
+            check(Math.abs(enemy.getDano() - baseDamage * session.enemyDifficulty().damageMultiplier()) < 0.001f,
                 "New enemy damage must use the linear curve");
         }
         Inimigo target = enemies.get(0); target.sofrerDano(1); float damagedLife = target.vida;
@@ -605,7 +691,7 @@ public final class DemoSmokeTest {
         RunSession session = RunSession.campaign(game.campaignRegion(), Profession.VIGILANTE, PermanentBonuses.NONE, new Rolls(0.01f, 0.01f));
         GameScreen screen = new GameScreen(game, session); game.setScreen(screen);
         session.advance(45); set(screen, "spawnTimer", session.spawnInterval() * 2); screen.render(0);
-        MiniBossEncounter mini = (MiniBossEncounter) field(screen, "miniBoss");
+        MiniBossEncounter mini = completeCarrascoArrival(screen);
         check(mini != null && mini.health() > 180, "The campaign must spawn a scaled mini-boss");
         java.util.List<Inimigo> enemies = (java.util.List<Inimigo>) field(screen, "enemies");
         check(!enemies.isEmpty(), "Normal hordes must remain alongside the mini-boss");
@@ -652,6 +738,7 @@ public final class DemoSmokeTest {
         check(session.progress().elapsed() == time, "The safe encounter must not increase enemy difficulty");
         smith.resize(800, 600); smith.render(0); smith.resize(960, 540); smith.render(0); screenshot("blacksmith-forged");
         press(smith, Input.Keys.ENTER); check(game.getScreen() instanceof RouteScreen, "Leaving the forge must continue the route");
+        legacyBossFixture(session);
         game.getScreen().render(0.5f); press(game.getScreen(), Input.Keys.NUM_1);
         check(game.getScreen() instanceof BossRoomScreen && session.player().getWeaponRarity() == WeaponRarity.RARE, "Rarity must continue into the boss room");
         BossRoomScreen room = (BossRoomScreen) game.getScreen(); BossEncounter boss = (BossEncounter) field(room, "boss");
@@ -780,8 +867,10 @@ public final class DemoSmokeTest {
         RunSession full = RunSession.campaign(game.campaignRegion(), Profession.APOSTADOR, PermanentBonuses.NONE, new Rolls(0.5f));
         meetGoals(full); full.enterArena("cinzas"); game.setScreen(new GameScreen(game, full));
         meetGoals(full); press(game.getScreen(), Input.Keys.E); game.getScreen().render(0.5f);
-        int earned = full.earnedObols(); press(game.getScreen(), Input.Keys.F);
-        check(full.earnedObols() == earned + 5, "A guaranteed recovery chest at full health must grant currency");
+        int earned = full.earnedObols(),expected=earned+full.previewChestObols(5+full.omen().bonusObols());
+        int expectedSouls=full.earnedSouls()+full.omen().bonusSouls();press(game.getScreen(), Input.Keys.F);
+        check(full.earnedObols() == expected&&full.earnedSouls()==expectedSouls,
+            "A guaranteed recovery chest at full health must grant its currency and disclosed omen bonus");
         game.finishRun(full, RunOutcome.ABANDONED);
 
         RunSession risk = RunSession.campaign(game.campaignRegion(), Profession.APOSTADOR, PermanentBonuses.NONE, new Rolls(0.5f));
@@ -813,9 +902,10 @@ public final class DemoSmokeTest {
             for (int i = 0; i < boon.maxRank; i++) exhausted.applyUpgrade(boon);
         game.setScreen(new GameScreen(game, exhausted)); meetGoals(exhausted); press(game.getScreen(), Input.Keys.E);
         game.getScreen().render(0.5f); screenshot("sombras-exhausted-reward");
-        earned = exhausted.earnedObols(); press(game.getScreen(), Input.Keys.NUM_1);
-        check(game.getScreen() instanceof RouteScreen && exhausted.earnedObols() == earned + 8,
-            "Exhausted rare categories must turn the extra reward into currency");
+        earned = exhausted.earnedObols();expected=earned+exhausted.previewChestObols(8+exhausted.omen().bonusObols());
+        expectedSouls=exhausted.earnedSouls()+exhausted.omen().bonusSouls();press(game.getScreen(), Input.Keys.NUM_1);
+        check(game.getScreen() instanceof RouteScreen && exhausted.earnedObols() == expected&&exhausted.earnedSouls()==expectedSouls,
+            "Exhausted rare categories must grant fallback currency and their disclosed omen bonus");
         game.finishRun(exhausted, RunOutcome.ABANDONED);
     }
 
@@ -873,7 +963,7 @@ public final class DemoSmokeTest {
                 check(army.allies().size()==1 && run.progress().kills()==1,"Necromancer must convert the defeated enemy and count its death only once");
                 float life=second.vida; screen.render(.05f); check(second.vida<life,"Resurrected ally must fight alongside the player");
                 screenshot("necromancer-allies");
-                meetGoals(run); press(screen,Input.Keys.E); game.getScreen().render(.5f); press(game.getScreen(),Input.Keys.NUM_1);
+                legacyBossFixture(run);meetGoals(run); press(screen,Input.Keys.E); game.getScreen().render(.5f); press(game.getScreen(),Input.Keys.NUM_1);
                 check(game.getScreen() instanceof BossRoomScreen && army.allies().size()==1,"Allies must carry into the guardian room");
                 ((BossEncounter)field(game.getScreen(),"boss")).hurt(100000);
                 game.getScreen().render(0); check(army.allies().isEmpty(),"Ending a run must release allies");
@@ -962,11 +1052,11 @@ public final class DemoSmokeTest {
         clickChoice(room,.01f,true,true);
         check(field(room,"state").toString().equals("PLAYING"),"A fresh click after release must choose once");
         check(java.util.Arrays.stream(Upgrade.values()).mapToInt(run::rank).sum()==1,"One click must award one boon");
-        for(Upgrade boon:Upgrade.values()) if(run.rank(boon)==0)run.applyUpgrade(boon);
+        for(Upgrade boon:Upgrade.values()) if(run.rank(boon)==0&&(boon!=Upgrade.APARO||run.player().parryEligible()))run.applyUpgrade(boon);
         press(room,Input.Keys.TAB);
         BoonPanel panel=(BoonPanel)field(room,"boonPanel");
         elapsed=run.progress().elapsed(); room.render(.5f);
-        check(run.progress().elapsed()==elapsed && panel.acquired().size()==22,"Tab must list every chosen boon without advancing combat");
+        check(run.progress().elapsed()==elapsed && panel.acquired().size()==Upgrade.values().length-1,"Tab must list every compatible chosen boon without advancing combat");
         screenshot("boons-page-one"); press(room,Input.Keys.RIGHT); screenshot("boons-page-two");
         check(panel.page()==1,"Tab list must page with arrow keys");
         press(room,Input.Keys.TAB); room.render(.05f);
@@ -1066,7 +1156,7 @@ public final class DemoSmokeTest {
         selectSave(game,1,false);
         check(game.shared().progress().souls()==souls+3,"Changing character must preserve the shared Soul balance");
         game.getScreen().render(0); screenshot("shared-souls-refuge");
-        Main reloaded=new Main(TEST_SAVES);
+        Main reloaded=legacyFrameTiming(new Main(TEST_SAVES));
         check(reloaded.shared().progress().souls()==souls+3 && reloaded.necromancerUnlocked(),"Souls and legendary access must survive reload");
         check(reloaded.shared().progress().latest(0).outcome()==RunOutcome.ABANDONED,"Saved history must survive reload");
     }
@@ -1172,7 +1262,7 @@ public final class DemoSmokeTest {
 
     @SuppressWarnings("unchecked")
     private static void verifyRequestedChanges() throws Exception {
-        Main game=new Main(SaveSlots.memory());
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory()));
         try {
             game.create();
             for(int i=0;i<SaveSlots.COUNT;i++)game.profileAt(i).chooseProfession(Profession.values()[i],true);
@@ -1314,7 +1404,7 @@ public final class DemoSmokeTest {
     @SuppressWarnings("unchecked")
     private static void verifyAudioAndFeedback() throws Exception {
         AudioSettingsStore preferences=AudioSettingsStore.memory();RecordedAudio output=new RecordedAudio();
-        Main game=new Main(SaveSlots.memory(),preferences,output);
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),preferences,output));
         try {
             game.create();check(output.track==AudioBackend.Track.REFUGE,"Menus must start the calm loop");
             press(game.getScreen(),Input.Keys.O);
@@ -1333,7 +1423,7 @@ public final class DemoSmokeTest {
             check(output.played.getLast()==SoundCue.BLOCK && output.musicGain==.35f,"Unmute must restore gains and preview");
             press(game.getScreen(),Input.Keys.ESCAPE);
             check(game.getScreen() instanceof MenuScreen,"Audio back must return to the menu");
-            Main loaded=new Main(SaveSlots.memory(),preferences,new RecordedAudio());
+            Main loaded=legacyFrameTiming(new Main(SaveSlots.memory(),preferences,new RecordedAudio()));
             check(loaded.audioSettings().value().equals(game.audioSettings().value()),"Volumes must persist across a new application");
             game.profileAt(0).chooseProfession(Profession.GUERREIRO,true);
             for(Profession profession:Profession.values()) {
@@ -1415,7 +1505,7 @@ public final class DemoSmokeTest {
     @SuppressWarnings("unchecked")
     private static void verifyMilestoneOne() throws Exception {
         RecordedAudio output=new RecordedAudio();
-        Main game=new Main(SaveSlots.memory(),AudioSettingsStore.memory(),output);
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),AudioSettingsStore.memory(),output));
         try {
             game.create();game.profiles().chooseProfession(Profession.CACADOR);
             RunSession run=RunSession.campaign(game.campaignRegion());
@@ -1550,7 +1640,7 @@ public final class DemoSmokeTest {
     @SuppressWarnings("unchecked")
     private static void verifyMilestoneTwo() throws Exception {
         SaveSlots slots = SaveSlots.memory();
-        Main game = new Main(slots, AudioSettingsStore.memory(), new RecordedAudio());
+        Main game = legacyFrameTiming(new Main(slots, AudioSettingsStore.memory(), new RecordedAudio()));
         try {
             game.create();
             for (GameDifficulty mode : GameDifficulty.values()) {
@@ -1593,7 +1683,7 @@ public final class DemoSmokeTest {
                 game.startCampaign();
                 room = (GameScreen)game.getScreen(); run = (RunSession)field(room,"session");
                 check(run.difficulty() == mode && run.earnedSouls() == 0, "Restart preserves mode and clears pending rewards");
-                meetGoals(run); run.enterArena("portoes"); game.setScreen(new BossRoomScreen(game,run));
+                meetGoals(run); run.enterArena("portoes"); legacyBossFixture(run);game.setScreen(new BossRoomScreen(game,run));
                 BossEncounter boss = (BossEncounter)field(game.getScreen(),"boss");
                 check(Math.abs(boss.maxHealth() - BossEncounter.MAX_HEALTH * run.enemyDifficulty().healthMultiplier()) < .001f, "Boss room uses composed health scaling");
                 check(Math.abs((float)field(boss,"damageMultiplier") - run.enemyDifficulty().damageMultiplier()) < .001f, "Boss attacks use composed damage scaling");
@@ -1615,7 +1705,7 @@ public final class DemoSmokeTest {
                 if (fail[0]) throw new java.io.IOException("test"); saved = profile.copy();
             }
         };
-        Main retryGame = new Main(new SaveSlots(first), AudioSettingsStore.memory(), new RecordedAudio());
+        Main retryGame = legacyFrameTiming(new Main(new SaveSlots(first), AudioSettingsStore.memory(), new RecordedAudio()));
         try {
             retryGame.create(); selectSave(retryGame,0,false); press(retryGame.getScreen(),Input.Keys.NUM_1);
             press(retryGame.getScreen(),Input.Keys.NUM_3); retryGame.getScreen().render(.21f);
@@ -1633,12 +1723,14 @@ public final class DemoSmokeTest {
         SaveSlots slots=SaveSlots.memory();CampaignProfile profile=new CampaignProfile();
         profile.createCharacter(Profession.GUERREIRO,GameDifficulty.MEDIUM);
         slots.store(0).save(CampaignProfile.fromJson(profile.toJson().replace("\"obols\": 0","\"obols\": 200")));
-        Main game=new Main(slots,AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(slots,AudioSettingsStore.memory(),new RecordedAudio()));
         try{
             game.create();selectSave(game,0,false);RefugeScreen refuge=(RefugeScreen)game.getScreen();
-            press(refuge,Input.Keys.L);check(refuge.shopPage()==0&&refuge.shopPageCount()==2,"Six altar purchases use two pages");
+            press(refuge,Input.Keys.L);check(refuge.shopPage()==0&&refuge.shopPageCount()==3,"Six altar purchases retain two pages plus the new traversal choice page");
             screenshot("m4-altar-base");press(refuge,Input.Keys.RIGHT);press(refuge,Input.Keys.RIGHT);
-            check(refuge.shopPage()==1,"Altar pages clamp at the final page");
+            check(refuge.shopPage()==2,"Altar pages reach the final traversal choice page");
+            press(refuge,Input.Keys.RIGHT);check(refuge.shopPage()==2,"Altar pages clamp at the new final page");
+            press(refuge,Input.Keys.LEFT);check(refuge.shopPage()==1,"The legacy purchase fixture returns to the second attribute page");
             clickM4(refuge,100,300);press(refuge,Input.Keys.NUM_2);press(refuge,Input.Keys.NUM_3);
             for(PermanentAttribute attribute:new PermanentAttribute[]{PermanentAttribute.ENDURANCE,PermanentAttribute.RECOVERY,PermanentAttribute.ARMOR})
                 check(game.profiles().profile().rank(attribute)==1,"Every new permanent purchase must work by keyboard/mouse: "+attribute);
@@ -1697,7 +1789,7 @@ public final class DemoSmokeTest {
             choicesRun.player().ganharXP(10);choicesRoom.render(0);
             set(choicesRoom,"choices",java.util.List.of(Upgrade.ECO_DO_ESTIGE,Upgrade.CONVERGENCIA,Upgrade.EMBOSCADA));
             choicesRoom.render(1.6f);screenshot("m4-new-boon-choices");
-            for(Upgrade boon:Upgrade.values())choicesRun.applyUpgrade(boon);
+            for(Upgrade boon:Upgrade.values())if(boon!=Upgrade.APARO||choicesRun.player().parryEligible())choicesRun.applyUpgrade(boon);
             press(choicesRoom,Input.Keys.TAB);for(int i=0;i<3;i++)press(choicesRoom,Input.Keys.RIGHT);
             check(((BoonPanel)field(choicesRoom,"boonPanel")).page()==3,"Tab reaches the regional boon on page four");
             screenshot("m4-boons-page-four");
@@ -1707,7 +1799,7 @@ public final class DemoSmokeTest {
     private static void verifyMilestoneFive() throws Exception {
         SaveSlots slots=SaveSlots.memory();CampaignProfile profile=new CampaignProfile();
         profile.createCharacter(Profession.CACADOR,GameDifficulty.MEDIUM);slots.store(0).save(profile);
-        Main game=new Main(slots,AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(slots,AudioSettingsStore.memory(),new RecordedAudio()));
         try {
             game.create();game.instantDialogue(true);selectSave(game,1,false);
             ProfessionScreen professions=(ProfessionScreen)game.getScreen();
@@ -1756,7 +1848,7 @@ public final class DemoSmokeTest {
             check(field(hunt,"session")==quest&&quest.farmerQuest()==FarmerQuest.ACCEPTED,"The promise follows the player into the next combat room");
             Jogador hunter=(Jogador)field(hunt,"player");TileMap huntMap=(TileMap)field(hunt,"map");
             huntMap.gerarAreaInicialSegura(hunter.x,hunter.y,20);quest.advance(45);hunt.render(0);
-            MiniBossEncounter mini=(MiniBossEncounter)field(hunt,"miniBoss");
+            MiniBossEncounter mini=completeCarrascoArrival(hunt);
             check(mini!=null,"The seed objective uses an actual spawned mini-boss");
             ((java.util.List<Inimigo>)field(hunt,"enemies")).clear();
             hunter.x=mini.centerX()-43;hunter.y=mini.centerY()-8;mini.hurt(mini.health()-1);
@@ -1781,7 +1873,7 @@ public final class DemoSmokeTest {
             RunSession victory=RunSession.campaign(game.campaignRegion(),Profession.CACADOR,PermanentBonuses.NONE,new Rolls(.5f));
             game.setScreen(new GameScreen(game,victory));
             check(victory.farmerQuest()==FarmerQuest.SEED_FOUND,"A fresh attempt restores the personal seed objective");
-            meetGoals(victory);victory.enterArena("portoes");BossRoomScreen finalRoom=new BossRoomScreen(game,victory);game.setScreen(finalRoom);
+            meetGoals(victory);victory.enterArena("portoes");legacyBossFixture(victory);BossRoomScreen finalRoom=new BossRoomScreen(game,victory);game.setScreen(finalRoom);
             BossEncounter guardian=(BossEncounter)field(finalRoom,"boss");Jogador rescuer=(Jogador)field(finalRoom,"player");
             rescuer.x=guardian.x()+32;rescuer.y=guardian.y()-8;guardian.hurt(guardian.health()-1);
             fireAtBoss(finalRoom,guardian);
@@ -1847,7 +1939,7 @@ public final class DemoSmokeTest {
             check(farmer.player().getWeaponRarity()==WeaponRarity.RARE&&Math.abs(farmer.player().getDano()-commonDamage*1.25f)<.001f
                 &&slots.store(1).load().weaponRarity()==WeaponRarity.RARE,"One forge purchase persists for the farmer's entire equipment");
             press(smith,Input.Keys.Q);check(farmer.player().getWeapon()==WeaponType.SCYTHE,"The safe forge ignores combat tool input");
-            press(smith,Input.Keys.ENTER);game.getScreen().render(.3f);press(game.getScreen(),Input.Keys.NUM_1);
+            press(smith,Input.Keys.ENTER);legacyBossFixture(farmer);game.getScreen().render(.3f);press(game.getScreen(),Input.Keys.NUM_1);
             BossRoomScreen bossRoom=(BossRoomScreen)game.getScreen();press(bossRoom,Input.Keys.Q);
             check(farmer.player().getWeapon()==WeaponType.RAKE&&farmer.player().meleeReach()==64&&farmer.player().getWeaponRarity()==WeaponRarity.RARE,
                 "Q works in the guardian room and the rake shares the same persistent rarity");
@@ -1870,7 +1962,7 @@ public final class DemoSmokeTest {
     }
     private static void verifyNpcDialoguePolish() throws Exception {
         DialogueSmokeStore store=new DialogueSmokeStore();SaveSlots slots=new SaveSlots(store);
-        Main game=new Main(slots,AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(slots,AudioSettingsStore.memory(),new RecordedAudio()));
         try {
             game.create();selectSave(game,0,false);
             store.writes=0;store.attempts=0; // The cinematic setup is tested separately from NPC transactions.
@@ -2056,13 +2148,18 @@ public final class DemoSmokeTest {
     private static void verifyDialoguePortraitCatalog(PilotArt art) {
         var pixels=new java.util.IdentityHashMap<com.badlogic.gdx.graphics.Texture,Pixmap>();var hashes=new java.util.HashSet<Long>();
         try {
-            check(DialoguePortrait.values().length==13,"Twelve NPC expressions and the protagonist have stable portrait IDs");
+            check(DialoguePortrait.values().length==14,"Twelve NPC expressions, protagonist and Guardian have stable portrait IDs");
             for(DialoguePortrait portrait:DialoguePortrait.values()) {
                 var region=art.expanded().region(portrait.regionName());var data=region.getTexture().getTextureData();
                 Pixmap source=pixels.get(region.getTexture());
                 if(source==null){if(!data.isPrepared())data.prepare();source=data.consumePixmap();pixels.put(region.getTexture(),source);}
                 check(hashes.add(regionHash(region,source)),"Every portrait expression has distinct visible pixels: "+portrait);
-                if(portrait!=DialoguePortrait.PROTAGONIST) {
+                if(portrait==DialoguePortrait.GUARDIAN){
+                    int width=region.getRegionWidth(),height=region.getRegionHeight(),opaque=0;
+                    check(width>=256&&width==height,"The dedicated Guardian portrait has complete square source dimensions");
+                    for(int y=0;y<height;y++)for(int x=0;x<width;x++)if((regionPixel(region,source,x,y)&255)>=96)opaque++;
+                    check(opaque>width*height/20&&opaque<width*height,"The Guardian portrait contains visible artwork and transparent surrounding space");
+                } else if(portrait!=DialoguePortrait.PROTAGONIST) {
                     check(region.getRegionWidth()==256&&region.getRegionHeight()==256,"New portrait cells retain their authored resolution");
                     int opaque=0;
                     for(int y=0;y<256;y++)for(int x=0;x<256;x++)if((regionPixel(region,source,x,y)&255)>=96)opaque++;
@@ -2076,7 +2173,7 @@ public final class DemoSmokeTest {
             com.badlogic.gdx.utils.ScreenUtils.clear(.035f,.045f,.065f,1);batch.begin();font.setColor(com.badlogic.gdx.graphics.Color.GOLD);
             font.getData().setScale(1.4f);font.draw(batch,"EXPRESSÕES DOS NPCs",30,525);font.getData().setScale(.8f);
             for(DialoguePortrait portrait:DialoguePortrait.values()) {
-                if(portrait==DialoguePortrait.PROTAGONIST)continue;
+                if(portrait==DialoguePortrait.PROTAGONIST||portrait==DialoguePortrait.GUARDIAN)continue;
                 int i=portrait.ordinal();float x=30+i%4*235,y=460-i/4*155;
                 batch.draw(art.expanded().region(portrait.regionName()),x+40,y-120,128,128);
                 font.setColor(com.badlogic.gdx.graphics.Color.WHITE);font.draw(batch,portrait.name(),x,y-135);
@@ -2128,7 +2225,7 @@ public final class DemoSmokeTest {
         try{screen.render(.05f);}finally{Gdx.input=actual;}
     }
     private static void verifyMilestoneThree() throws Exception {
-        Main game=new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio()));
         PilotArt art=null;
         try {
             game.create();game.getScreen().render(0);screenshot("m3-menu");
@@ -2214,7 +2311,7 @@ public final class DemoSmokeTest {
 
     @SuppressWarnings("unchecked")
     private static void verifyExpandedVisuals() throws Exception {
-        Main game=new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio()));
         try {
             game.create();game.profiles().chooseProfession(Profession.CACADOR);
             PilotArt art=game.visuals();ExpandedArt expanded=art.expanded();
@@ -2280,7 +2377,7 @@ public final class DemoSmokeTest {
             check(((ChestVisuals)field(room,"chestVisuals")).active()==1,"Opening animation persists independently of the reward");
             for(int i=0;i<5;i++)room.render(.05f);screenshot("visual-chest-opening");press(room,Input.Keys.F);
             check(run.earnedObols()==3,"Opening animation must not duplicate the chest reward");
-            for(Upgrade boon:Upgrade.values())run.applyUpgrade(boon);
+            for(Upgrade boon:Upgrade.values())if(boon!=Upgrade.APARO||run.player().parryEligible())run.applyUpgrade(boon);
             var atlas=(com.badlogic.gdx.graphics.Texture)field(room,"atlas");
             var enemies=(java.util.List<Inimigo>)field(room,"enemies");
             Inimigo first=new Inimigo(player.x+36,player.y,atlas,art),second=new Inimigo(player.x+55,player.y+10,atlas,art);
@@ -2297,7 +2394,7 @@ public final class DemoSmokeTest {
             check(cards[0].width>800 && cards[0].y>cards[1].y && !cards[0].overlaps(cards[1]),"Choice hit areas match full-width rows");
             room.resize(800,600);room.render(0);screenshot("visual-boon-fullscreen-800");room.resize(960,540);
             RunSession late=RunSession.demo();
-            for(Upgrade boon:Upgrade.values())if(boon!=Upgrade.CURA)for(int i=0;i<boon.maxRank;i++)late.applyUpgrade(boon);
+            for(Upgrade boon:Upgrade.values())if(boon!=Upgrade.CURA&&(boon!=Upgrade.APARO||late.player().parryEligible()))for(int i=0;i<boon.maxRank;i++)late.applyUpgrade(boon);
             room=new GameScreen(game,late);game.setScreen(room);late.player().ganharXP(4);room.render(.01f);
             check(((java.util.List<?>)field(room,"choices")).size()==1,"Late-run selection can contain only the remaining heal");
             room.render(0);screenshot("visual-boon-single-choice");press(room,Input.Keys.NUM_1);
@@ -2331,7 +2428,7 @@ public final class DemoSmokeTest {
             batch.end();screenshot("visual-catalog-enemies");
             com.badlogic.gdx.utils.ScreenUtils.clear(.035f,.052f,.075f,1);batch.begin();
             for(Upgrade boon:Upgrade.values()) {
-                int i=boon.ordinal();float x=5+i%6*160,y=530-i/6*130;
+                int i=boon.ordinal();float x=5+i%6*160,y=530-i/6*102;
                 batch.draw(art.boonIcon(boon),x+44,y-77,64,64);font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
                 font.getData().setScale(.8f);
                 font.draw(batch,boon.title,x,y-92,150,com.badlogic.gdx.utils.Align.center,true);
@@ -2342,7 +2439,7 @@ public final class DemoSmokeTest {
 
     @SuppressWarnings("unchecked")
     private static void verifyEquippedVisuals() throws Exception {
-        Main game=new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio()));
         try {
             game.create();game.profiles().chooseProfession(Profession.CACADOR);
             PilotArt art=game.visuals();EquippedArt equipped=art.equipped();
@@ -2515,7 +2612,7 @@ public final class DemoSmokeTest {
     }
     @SuppressWarnings("unchecked")
     private static void verifySceneryAndRoutes() throws Exception {
-        Main game=new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(SaveSlots.memory(),AudioSettingsStore.memory(),new RecordedAudio()));
         SceneryArt art=null;
         try {
             game.create();game.profiles().chooseProfession(Profession.CACADOR);art=game.visuals().scenery();
@@ -2734,7 +2831,7 @@ public final class DemoSmokeTest {
     @SuppressWarnings("unchecked")
     private static void verifyDamageAndDeathVisuals() throws Exception {
         SaveSlots slots=SaveSlots.memory();
-        Main game=new Main(slots,AudioSettingsStore.memory(),new RecordedAudio());
+        Main game=legacyFrameTiming(new Main(slots,AudioSettingsStore.memory(),new RecordedAudio()));
         try {
             game.create();game.profiles().chooseProfession(Profession.CACADOR);
             verifyReactionAtlas(game.visuals());
@@ -2801,7 +2898,7 @@ public final class DemoSmokeTest {
             check(deaths.size()==0,"Death and fade expire without requiring another kill");
             enemies.clear();((java.util.List<OrbeXP>)field(room,"orbs")).clear();
 
-            run.advance(45);room.render(0);MiniBossEncounter mini=(MiniBossEncounter)field(room,"miniBoss");
+            run.advance(45);room.render(0);MiniBossEncounter mini=completeCarrascoArrival(room);
             check(mini!=null,"Reaction checks require a real spawned mini-boss");
             enemies.forEach(Inimigo::dispose);enemies.clear();
             actor.x=mini.centerX()+25-8;actor.y=mini.centerY()-8;

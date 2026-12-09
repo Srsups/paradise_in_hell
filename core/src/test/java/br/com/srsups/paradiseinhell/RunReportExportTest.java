@@ -74,6 +74,37 @@ class RunReportExportTest {
         assertEquals("0.0",field(bossCsv,1,"time_after_unlock_seconds"));
     }
 
+    private static RunReport withContext(RunReport value,RunContext context) {
+        return new RunReport(value.id(),value.saveSlot(),value.demo(),value.profession(),value.rarity(),value.outcome(),
+            value.duration(),value.level(),value.kills(),value.obols(),value.souls(),value.deathCause(),value.dealt(),value.received(),
+            value.rooms(),value.boons(),value.resurrections(),value.characterId(),value.difficulty(),context);
+    }
+    @Test void contextColumnsDistinguishUnknownFromKnownZeroAndInitialFromFinalWeaponRarity() {
+        RunContext context=new RunContext("2026-11-21T14:05:06Z",RunContext.CURRENT_REVISION,
+            new PermanentBonuses(0,1,2,3,4,5),WeaponRarity.COMMON);
+        RunReport evolved=withContext(report(1),context);
+        RunReport base=withContext(report(2),new RunContext("2026-11-21T14:06:07Z",RunContext.CURRENT_REVISION,
+            PermanentBonuses.NONE,WeaponRarity.COMMON));
+        RunReport legacy=report(3);String before=evolved.toJson();
+        RunReportExport bundle=export(List.of(evolved,base,legacy),evolved);List<List<String>> attempts=csv(bundle.attemptsCsv());
+        assertEquals("2026-11-21T14:05:06Z",field(attempts,1,"started_at_utc"));
+        assertEquals(RunContext.CURRENT_REVISION,field(attempts,1,"balance_revision"));
+        assertEquals("COMMON",field(attempts,1,"weapon_rarity_initial"));assertEquals("RARE",field(attempts,1,"weapon_rarity_final"));
+        assertEquals("vitality=0;strength=1;agility=2;endurance=3;recovery=4;armor=5",field(attempts,1,"initial_permanent_bonuses"));
+        List<String> ranks=List.of("initial_vitality_rank","initial_strength_rank","initial_agility_rank",
+            "initial_endurance_rank","initial_recovery_rank","initial_armor_rank");
+        for(int index=0;index<ranks.size();index++){
+            assertEquals(Integer.toString(index),field(attempts,1,ranks.get(index)));
+            assertEquals("0",field(attempts,2,ranks.get(index)));
+            assertEquals("",field(attempts,3,ranks.get(index)));
+        }
+        for(String column:List.of("initial_permanent_bonuses","balance_revision","started_at_utc","weapon_rarity_initial"))
+            assertEquals("",field(attempts,3,column));
+        var reports=new JsonReader().parse(bundle.json()).get("reports");
+        assertEquals(evolved,RunReport.fromJson(reports.get(0)));assertEquals(context,RunReport.fromJson(reports.get(0)).context());
+        assertNull(RunReport.fromJson(reports.get(2)).context());assertEquals(before,evolved.toJson());
+    }
+
     @Test void csvQuotesMultilineUnicodeAndNeutralizesSpreadsheetFormulaTextWhileJsonKeepsOriginalText() {
         String title="  \t=HYPERLINK(\"arquivo\",\"Ação do Guardião\")\nsegunda linha, com vírgula";
         List<RunReport> reports=new ArrayList<>();

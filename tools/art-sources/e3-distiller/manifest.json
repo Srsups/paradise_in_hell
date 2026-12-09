@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06",
+  "tool": "built-in image_gen",
+  "mode": "integrated tool, no CLI/API script",
+  "canonicalDirections": ["down","up","left","up-left","down-left"],
+  "clips": {"walk":4,"idle":4,"throw":6,"hurt":3,"death":4},
+  "effects": {"warning":6,"pool":4,"amphora":4},
+  "sources": [{"file":"walk-idle-original.png","sha256":"058475fa05a351848f106db246d20d70857b36c9a9d55c73fdfa4b493aed7aef","dimensions":[1586,992],"grid":[8,5],"scale":0.27118644,"xCuts":[0, 198, 396, 595, 793, 991, 1189, 1388, 1586],"yCuts":[0, 198, 397, 595, 794, 992]},{"file":"throw-original.png","sha256":"ca95c4b47867ed421afe1851c6517619ec03f8282b55d187848a46d3d035bc56","dimensions":[1374,1145],"grid":[6,5],"scale":0.22566372,"xCuts":[0, 229, 458, 687, 916, 1145, 1374],"yCuts":[0, 223, 458, 676, 906, 1145]},{"file":"reactions-original.png","sha256":"3f8b35ea13baf54805e8a35e60526a7057e320076d12decc0c86656b732d802f","dimensions":[1484,1060],"grid":[7,5],"scale":0.25263158,"xCuts":[0, 212, 424, 636, 848, 1049, 1252, 1484],"yCuts":[0, 212, 425, 636, 848, 1060]},{"file":"warning-alpha-v2.png","sha256":"901d5e2ffdf5f356ab1a7237297a4746fbc9aae8a7477333cfae171d6418e4aa","dimensions":[1536,1024],"grid":[3,2],"scale":0.14778325,"fixedRingReference":true},{"file":"pool-original.png","sha256":"250bc1d167e8d08dbd8c4b5fcbd8f6cd80a71917fde86f16604c2d810c7babcd","dimensions":[1774,887],"grid":[2,2],"scale":0.13605442,"fixedRingReference":false},{"file":"amphora-original.png","sha256":"bd95939e5b908964c8d2b2bbeeaad98c1cb055203429144c222dcdecc6853cb8","dimensions":[1774,887],"grid":[2,2],"scale":0.15686275,"fixedRingReference":false}],
+  "prompts": ["walk-idle-prompt.txt","throw-prompt.txt","reactions-prompt.txt","warning-prompt.txt","warning-alpha-edit-prompt.txt","pool-prompt.txt","amphora-prompt.txt"],
+  "unusedVariants": {"files":["effects-unused-v1.png","warning-opaque-v1.png"],"prompts":["effects-prompt.txt","warning-prompt.txt"],"reason":"Combined FX layout had unwanted backdrop pixels; first isolated warning had excessive diffuse alpha glow. Built-in background-extraction edit produced warning-alpha-v2.png; no manual alpha removal."},
+  "registration": "registration.csv",
+  "bodyRegistration": "Central opaque torso fixes X; standing feet fix Y. Per-sheet constant scale normalizes living body height. Fallen poses preserve first hurt-pose root.",
+  "fieldRegistration": "Warning uses the same center and scale from its first ring in all six frames: 60px diameter, center32,32. Pool bounds centered with one constant scale; amphora frames centered at constant scale48px maximum.",
+  "targetBodyRoot": [32,53],
+  "fieldOuterRadiusPixels":30,
+  "operations": ["transparent-gutter crop","root registration","nearest-neighbor reduction","atlas packing"],
+  "preserveGeneratedAlpha":true,"paintOrRecolor":false,"manualBackgroundRemoval":false,
+  "packed": {"atlas":"../../../core/assets/visual/e3-distiller.atlas","page":"../../../core/assets/visual/e3-distiller.png","regions":119,"authoredBodyFrames":105,"logicalBodyPosesWithMirrors":168,"frameDimensions":[64,64],"dimensions":[1024,528],"rgbaBytes":2162688,"sha256":"203e560ef81fdbcedda35ce2e2ebea45c9d170d967458e6f52293d330cb150d3"},
+  "tooling":"../../DistillerAtlasBaker.java"
+}

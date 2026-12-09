@@ -81,7 +81,8 @@ public final class ArenaRewardScreen extends ScreenAdapter {
         if(!recovery) {
             viewport.apply();shapes.setProjectionMatrix(viewport.getCamera().combined);batch.setProjectionMatrix(viewport.getCamera().combined);
             BoonChoiceView.draw(batch,shapes,font,game.visuals(),session,choices,cards,"RECOMPENSA DAS SOMBRAS",
-                choiceGuard.ready()?"Dádiva extra Rara ou superior.":choiceGuard.notice(),"abandonar",visualTime,game.controls().label(ControlAction.BOONS));
+                choiceGuard.ready()?"Dádiva extra Rara ou superior."+(session.omen()==RoomOmen.NONE?"":" Extra: "+session.omenBonusDescription(choices.isEmpty()?8:0))
+                    :choiceGuard.notice(),"abandonar",visualTime,game.controls().label(ControlAction.BOONS));
             if(boonPanel.open())boonPanel.draw(batch,shapes,font,game.visuals());
             else safeExit.draw(batch,shapes,font,pointer);
             return;
@@ -106,8 +107,12 @@ public final class ArenaRewardScreen extends ScreenAdapter {
                 font.setColor(Color.GOLD);
                 font.draw(batch, "[" + (i + 1) + "] " + (i == 0 ? "Recuperação" : "Óbolos"), card.x + 18, card.y + 100);
                 font.setColor(Color.WHITE);
-                font.draw(batch, i == 0 ? full ? "Vida cheia: receba " + session.previewChestObols(5) + " Óbolos ao retornar."
-                    : "Recupere até 40 de vida para a próxima luta." : "Receba " + session.previewChestObols(5) + " Óbolos ao retornar ao refúgio.",
+                boolean healing=i==0&&!full;
+                String description=healing?"Recupere até 40 de vida para a próxima luta."
+                    :(i==0?"Vida cheia: receba ":"Receba ")+session.previewChestObols(5+session.omen().bonusObols())+" Óbolos ao retornar.";
+                if(session.omen()!=RoomOmen.NONE&&(healing||session.omen().bonusSouls()>0))
+                    description+="\nExtra: "+session.omenBonusDescription(healing?0:5)+".";
+                font.draw(batch,description,
                     card.x + 18, card.y + 65, card.width - 36, 8, true);
             } else if (choices.isEmpty()) {
                 font.setColor(Color.GOLD); font.draw(batch, "[1] Reserva de Óbolos", card.x + 18, card.y + 155);
@@ -125,6 +130,11 @@ public final class ArenaRewardScreen extends ScreenAdapter {
             }
         }
         font.setColor(Color.LIGHT_GRAY);
+        if(session.omen()!=RoomOmen.NONE) {
+            font.setColor(UiTheme.TEAL);font.getData().setScale(.9f);
+            font.draw(batch,session.omen().label+": bônus incluído nas escolhas.",160,296,640,1,true);
+            font.getData().setScale(1);font.setColor(Color.LIGHT_GRAY);
+        }
         font.draw(batch, "Vida: " + CombatNumbers.format(session.player().getVida()) + "/"
             + CombatNumbers.format(session.player().getVidaMaxima()) + " | Óbolos ao retornar: " + session.earnedObols(), 180, 110);
         font.draw(batch, recovery ? game.controls().label(ControlAction.OPEN_CHEST)+" / ENTER: recuperação | 1, 2 ou clique: escolher | "

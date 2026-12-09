@@ -22,7 +22,10 @@ public enum Upgrade {
     RASTRO("Rastro de Deméter", "Dash atrai XP: +96 de raio e +120 de atração por 1,5s. Recarga: 3s.", 1, BoonRarity.RARE),
     EMBOSCADA("Emboscada de Ártemis", "Após dash, o próximo ataque ganha 45% do DPS por nível em um alvo. Janela/recarga: 2s.", 2, BoonRarity.RARE),
     CONVERGENCIA("Convergência de Hefesto", "Arma em alvo já queimando/amaldiçoado explode: 30% do DPS por nível. Raio 28; recarga 1,5s.", 2, BoonRarity.EPIC),
-    ECO_DO_ESTIGE("Eco do Estige", "Dash deixa um eco: após 0,35s, causa 60% do DPS por nível em raio 44. Recarga: 3s.", 2, BoonRarity.EPIC);
+    ECO_DO_ESTIGE("Eco do Estige", "Dash deixa um eco: após 0,35s, causa 60% do DPS por nível em raio 44. Recarga: 3s.", 2, BoonRarity.EPIC),
+    APARO("Aparo de Atena", "Defesa apara por 0,18s. Custo: 15; recarga: 1,8s. Sucesso devolve 8 de estamina.", 1, BoonRarity.EPIC),
+    RASTRO_DE_BRASA("Rastro de Héstia", "Dash deixa fogo por 2s: 35% do DPS por segundo em raio 26. Recarga: 3s.", 1, BoonRarity.RARE),
+    FOCO_DE_APOLO("Foco de Apolo", "Parado por 0,75s, o próximo impacto da arma explode: 45% do DPS em raio 28. Mover desfaz a carga. Recarga: 3s.", 1, BoonRarity.RARE);
 
     public static final float ATHENA_XP_BONUS = 1.5f;
 
@@ -36,14 +39,17 @@ public enum Upgrade {
         this.maxRank = maxRank; this.rarity = rarity;
     }
     public String description(PlayerState player) {
+        if(this==APARO)return description+"\n"+(player.getWeapon()==WeaponType.WAND?"Forma um escudo mágico.":"Apara com "+player.getWeapon().label.toLowerCase(java.util.Locale.ROOT)+".");
         return this == CADENCIA ? description + "\n" + CombatNumbers.formatRate(player.attacksPerSecond())
             + " para " + CombatNumbers.formatRate(player.attacksPerSecondAfterCadence()) + " ataques/s." : description;
     }
     public String originLabel(){return this==ECO_DO_ESTIGE?"Exclusiva do Submundo":"Dádiva geral";}
     public boolean availableIn(RunSession session){
+        if(this==APARO&&!parryEligible(session.player().getWeapon()))return false;
         if(this==ECO_DO_ESTIGE&&(session.isDemo()||!RegionDefinition.PROTOTYPE_ID.equals(session.region().id())))return false;
         return this!=CONVERGENCIA||session.player().burnRank()>0||session.player().getWeapon()==WeaponType.CURSE;
     }
+    public static boolean parryEligible(WeaponType weapon){return weapon!=null&&(weapon.isMelee()||weapon==WeaponType.WAND);}
     public void apply(PlayerState player) {
         switch (this) {
             case FORCA -> player.aumentarDano(0.20f);
@@ -61,7 +67,11 @@ public enum Upgrade {
             case QUEIMADURA -> player.addBurn();
             case IMPACTO -> player.addImpact();
             case RESSURREICAO -> player.ganharRessurreicao();
-            case AMPARO,FUROR,FOLEGO,RASTRO,EMBOSCADA,CONVERGENCIA,ECO_DO_ESTIGE -> player.boons().learn(this);
+            case APARO -> {
+                if(!parryEligible(player.getWeapon()))throw new IllegalArgumentException("Esta arma não permite aparar.");
+                player.boons().learn(this);
+            }
+            case AMPARO,FUROR,FOLEGO,RASTRO,EMBOSCADA,CONVERGENCIA,ECO_DO_ESTIGE,RASTRO_DE_BRASA,FOCO_DE_APOLO -> player.boons().learn(this);
         }
     }
 }

@@ -7,6 +7,63 @@ O lote anterior de [baseline e exportação](MARCO_7_BALANCEAMENTO_SUBMUNDO.md)
 permanece como registro histórico; os números daquela primeira medição não
 descrevem o novo ritmo de geração.
 
+**Atualização de 19/11/2026:** o [fornecimento das metas](MARCO_7_FLUXO_DAS_METAS.md)
+acrescenta prioridade nas ondas normais e reduz a espera medida abaixo. Esta
+tabela continua sendo o registro do primeiro lote de hordas, antes da correção.
+Horários/quantidades dos bandos, arte, limites e Guardião seguem este contrato.
+
+**Lote E3 de 06/12/2026:** o
+[Arauto e a entrada do Carrasco](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md) estão
+implementados e tecnicamente verificados: 824 testes unitários sem falhas,
+OpenGL focado/completo e execução nativa do pacote Windows aprovados. A
+avaliação de pressão e leitura nas partidas continua. O Arauto converte apenas
+um slot Comum de onda normal da campanha,
+após a assistência às metas. Não entra nas hordas homogêneas deste documento:
+os quatro papéis, horários, pausas, formação e limites permanecem. A apresentação
+do Carrasco aguarda a fase NORMAL e congela o combate/relógio das hordas até o
+pouso. Não há nova variante de horda neste lote. Controlador de terreno e novas
+composições constavam como próximos lotes; o controlador foi acrescentado no lote abaixo.
+
+**E3 — segundo lote iniciado em 06/12/2026, tecnicamente verificado em 07/12:** o
+[Destilador do Estige](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md) passou em
+844 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows. Converte um
+Comum de onda normal após 30 s de sala, mantendo as três metas e a quantidade da
+onda. Há no máximo um controlador; ele compartilha o limite de seis fontes à
+distância/dois por onda com arqueiros. Não recebe proteção do Arauto.
+
+Seus campos de chão só existem durante **NORMAL**. O helper puro
+`HordeSchedule.allowsRegularAt` consulta o instante atual sem consumir lotes ou
+aleatoriedade; a pausa começa exatamente aos 32 s do primeiro ciclo, mesmo se
+o estado de apresentação ainda refletia o frame anterior. WARNING, HORDE e
+RECOVERY cancelam avisos/poças e suspendem novos lançamentos. Não há novo tipo
+de bando, mudança das formações ou redução do fornecimento de rápidos/tanks.
+O perigo é temporário, fixo, limitado a dois campos e tem fuga andando; detalhes
+e resultados em [RETOMADA_E3_CONTROLE_DE_TERRENO.md](RETOMADA_E3_CONTROLE_DE_TERRENO.md).
+
+**E3 — terceiro lote implementado e tecnicamente verificado em 07/12/2026:**
+[composições de encontros](E3_COMPOSICOES_DE_ENCONTROS.md). Famílias de três
+ondas **normais** organizam Patrulha, Escolta, Vigília, Destilaria e Revoada da
+Ninhada. Os slots mantêm tipo, ordem e quantidade depois de `GoalSupply`, com
+os mesmos intervalos. A aproximação agrupada dos novos spawns é rebaseada na
+câmera atual e procura posições livres/navegáveis quando a faixa está bloqueada.
+Não reposiciona os inimigos já presentes.
+
+O diretor não é chamado em WARNING/HORDE/RECOVERY: não avança índice, consome
+quota ou cria dívida de inimigos nessas janelas. O caminho de `GroupFormation`
+dos quatro bandos permanece intacto, assim como seus horários e limites.
+No grupo normal, papéis indisponíveis viram básicos e só aparecem dentro das
+capacidades existentes. Revoada normal continua restrita à Ninhada; o Morcego
+dos bandos mantém sua identidade e seu fluxo próprio.
+
+Na campanha, quotas por família substituem os sorteios por slot dos lotes
+anteriores. A demo preserva seu comportamento. As decisões do diretor usam
+semente própria e não consomem RNG das hordas/recompensas/dádivas. Checkpoint de
+início da sala reinicia o estado local sem novo schema. **862 testes unitários
+sem falhas, erros ou testes ignorados, OpenGL focado/completo e execução nativa
+do ZIP Windows auditado aprovados.** Playtests continuam em paralelo e a arena
+do Guardião segue como próximo lote. [Retomada](RETOMADA_E3_COMPOSICOES.md).
+
 ## Ritmo de combate
 
 A primeira horda começa aos **35 s de combate ativo da sala**. As seguintes

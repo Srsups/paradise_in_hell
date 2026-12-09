@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "tool": "built-in image_gen",
+  "mode": "integrated tool, no CLI/API script",
+  "canonicalDirections": ["down", "up", "left", "up-left", "down-left"],
+  "clips": {"walk":4,"idle":4,"channel":6,"hurt":3,"death":4},
+  "sources": [{"file":"walk-idle-original.png","sha256":"693cc650a12cdf17c6568e23f118912a91d3e2cb420c38b1d2159e7d1f0cefae","dimensions":[1586,992],"grid":[8,5],"scale":0.27118644,"xCuts":[0, 198, 396, 595, 793, 991, 1189, 1388, 1586],"yCuts":[0, 198, 397, 595, 794, 992]},{"file":"channel-original.png","sha256":"ab9aaaccc7002305f423476109df047109898113279d3ee6aaffc6d1627fc1a3","dimensions":[1374,1145],"grid":[6,5],"scale":0.23529412,"xCuts":[0, 229, 458, 687, 916, 1145, 1374],"yCuts":[0, 229, 455, 673, 902, 1145]},{"file":"reactions-original.png","sha256":"675d879b5a6323844f767a62d116547616589ff7bce5f3c18b63e2f28d07cd5e","dimensions":[1484,1060],"grid":[7,5],"scale":0.25628141,"xCuts":[0, 212, 424, 636, 848, 1050, 1272, 1484],"yCuts":[0, 220, 430, 636, 846, 1060]}],
+  "prompts": ["walk-idle-prompt.txt","channel-prompt.txt","reactions-prompt.txt"],
+  "unusedVariants": {"files":["hurt-original-v1.png","hurt-alpha-edit-v2.png"],"prompts":["hurt-prompt.txt","hurt-alpha-edit-prompt.txt"],"reason":"Generated with an opaque backdrop; excluded in favor of transparent reactions-original.png. No manual background removal."},
+  "registration": "registration.csv",
+  "registrationRule": "Central opaque torso measures root X, standing feet fix root Y. Per-sheet constant scale normalizes live height; fallen poses preserve the first hurt pose root. Both painting and recoloring are forbidden.",
+  "targetRoot": [32,53],
+  "operations": ["transparent-gutter crop","root registration","nearest-neighbor reduction","atlas packing"],
+  "preserveGeneratedAlpha": true,
+  "paintOrRecolor": false,
+  "packed": {"atlas":"../../../core/assets/visual/e3-herald.atlas","page":"../../../core/assets/visual/e3-herald.png","regions":105,"logicalPosesWithMirrors":168,"frameDimensions":[64,64],"dimensions":[1024,512],"rgbaBytes":2097152,"sha256":"6aa9239ee62b8b0b69f0eeba7aeb55968f0681d37f9e4438c8413f642471265c"},
+  "tooling": "../../HeraldAtlasBaker.java"
+}

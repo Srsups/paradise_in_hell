@@ -29,16 +29,17 @@ class NpcDialogueTest {
             assertFalse(line.text().isBlank());assertTrue(line.text().length()<=200);assertFalse(line.text().contains("{weapon}"));
         }
     }
-    @Test void portraitIdentifiersMapToThirteenDistinctNamedRegionsWithoutLoadingGraphics() {
+    @Test void portraitIdentifiersIncludeEveryDialogueCharacterWithoutLoadingGraphics() {
         String[] expected={"portrait-charon-neutral","portrait-charon-amused","portrait-charon-concerned","portrait-charon-pleased",
             "portrait-blacksmith-neutral","portrait-blacksmith-amused","portrait-blacksmith-concerned","portrait-blacksmith-pleased",
-            "portrait-camponesa-neutral","portrait-camponesa-amused","portrait-camponesa-concerned","portrait-camponesa-pleased","portrait-protagonist"};
+            "portrait-camponesa-neutral","portrait-camponesa-amused","portrait-camponesa-concerned","portrait-camponesa-pleased","portrait-protagonist","portrait-guardian"};
         String[] actual=Arrays.stream(DialoguePortrait.values()).map(DialoguePortrait::regionName).toArray(String[]::new);
-        assertArrayEquals(expected,actual);assertEquals(13,Arrays.stream(actual).distinct().count());
+        assertArrayEquals(expected,actual);assertEquals(14,Arrays.stream(actual).distinct().count());
         assertEquals(DialoguePortrait.CHARON_NEUTRAL,new DialogueLine("Caronte","Olá.").portrait());
         assertEquals(DialoguePortrait.BLACKSMITH_NEUTRAL,new DialogueLine("Ferreiro Errante","Olá.").portrait());
         assertEquals(DialoguePortrait.CAMPONESA_NEUTRAL,new DialogueLine("Camponesa das Cinzas","Olá.").portrait());
         assertEquals(DialoguePortrait.PROTAGONIST,new DialogueLine("Protagonista","Olá.").portrait());
+        assertEquals(DialoguePortrait.GUARDIAN,new DialogueLine("Guardião do Tártaro","Olá.").portrait());
     }
     @Test void genericPlaybackRevealsUnicodeWithoutAdvancingAndKeepsTheChosenExpression() {
         DialoguePlayback playback=new DialoguePlayback(List.of(

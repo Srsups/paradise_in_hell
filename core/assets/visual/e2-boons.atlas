@@ -1,0 +1,26 @@
+e2-boons.png
+size: 256, 64
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+boon-aparo
+  rotate: false
+  xy: 1, 1
+  size: 62, 62
+  orig: 62, 62
+  offset: 0, 0
+  index: -1
+boon-rastro_de_brasa
+  rotate: false
+  xy: 65, 1
+  size: 62, 62
+  orig: 62, 62
+  offset: 0, 0
+  index: -1
+boon-foco_de_apolo
+  rotate: false
+  xy: 129, 1
+  size: 62, 62
+  orig: 62, 62
+  offset: 0, 0
+  index: -1

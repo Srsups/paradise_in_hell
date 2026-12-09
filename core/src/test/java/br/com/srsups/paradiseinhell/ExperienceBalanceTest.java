@@ -138,9 +138,10 @@ class ExperienceBalanceTest {
             if (UpgradeChoices.draw(base, 1, a).getFirst() == Upgrade.INTELIGENCIA) standard++;
             if (UpgradeChoices.draw(boosted, 1, b).getFirst() == Upgrade.INTELIGENCIA) lucky++;
         }
-        // One of three Epic effects: 6% / 3 = 2%; lucky tier weight = 96 / 322.
+        // Hunter has three available Epic effects; Gambler also has the parry.
+        // Lucky Epic tier weight remains 96 / 322, divided among four effects.
         assertEquals(.02f, standard / (float) draws, .004f);
-        assertEquals(96f / 322 / 3, lucky / (float) draws, .009f);
+        assertEquals(96f / 322 / 4, lucky / (float) draws, .009f);
         assertTrue(standard / (float) draws < .23f / 7); // Former Rare pool had seven effects.
         assertTrue(lucky > standard * 3);
         assertTrue(Upgrade.INTELIGENCIA.description.contains("+150%"));

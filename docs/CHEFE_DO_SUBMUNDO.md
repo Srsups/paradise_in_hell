@@ -5,6 +5,11 @@ narrativa, sprite e números são provisórios. Sua função é testar a transi�
 hordas para uma luta com padrões legíveis; vencer encerra o trecho atual,
 sem concluir o resgate ou a história de Zeus.
 
+**Lote E3 de 07/12/2026 implementado e tecnicamente verificado:**
+[selos temporários nas bordas da segunda fase](E3_ARENA_DO_GUARDIAO.md).
+Esse incremento tem provas próprias: **877 testes unitários sem falhas,
+incluindo 15 novos, OpenGL focado/completo e execução nativa Windows aprovados**.
+
 ## Acesso e regras
 
 No menu, escolha a campanha e seu save; responda ao narrador se for um personagem
@@ -72,6 +77,35 @@ queimadura, choque e aliados. As durações de efeitos continuam passando; aliad
 seguem o jogador enquanto aguardam o retorno do chefe. A queda atravessa a defesa
 frontal do escudo, como as marcas no chão, mas respeita resistência, Égide e
 proteção de ressurreição. A fase do salto é definida no início do ataque.
+
+### Selos nas bordas — segunda fase
+
+Com metade da vida ou menos, o Guardião alterna círculos fixos nas laterais e
+nas extremidades. Cada selo tem raio **22**, com **2,4 s de aviso**, **3 s de
+atividade** e **2,2 s de descanso**. São seis centros por lateral ou onze por
+extremidade. A posição e o raio desenhados correspondem à colisão com a
+silhueta opaca do jogador. O dano base **10** acompanha a escala da entrada;
+os círculos compartilham **0,8 s de recarga**, sem somar impactos sobrepostos.
+
+O centro x=54..426, y=54..186 fica livre desses selos. Essa região continua
+sujeita a marcas, investida, projéteis e contato do chefe. Os selos não mudam
+o mapa, não bloqueiam a caminhada e permitem sair andando sem bônus, inclusive
+com a guarda do Guerreiro. O chão não pode ser defendido/aparado; resistência,
+Égide e proteção de ressurreição continuam funcionando.
+
+**Toda a Queda**, incluindo preparação, impacto e recuperação, cancela os
+selos. O próximo aviso alterna a orientação e dura novamente 2,4 s completos,
+preservando a rota de esquiva e o dash aprovado. Menus, foco, cutscene e handoff
+congelam o ciclo. Derrota e encerramento limpam o perigo; checkpoints não
+serializam selos ou dano pendente.
+
+O visual reutiliza sprites de aviso/poça em âmbar e vermelho, sob os atores.
+Não acrescenta contador no HUD nem aumenta vida/dano dos quatro ataques.
+Os números e a pressão conjunta são iniciais para playtests paralelos.
+A verificação cobre fuga real andando dos quatro lados/cantos, guarda/exaustão,
+máscara opaca, pausa/foco, queda completa, checkpoint e liquidação sem duplicação.
+Resultados técnicos em
+[RETOMADA_E3_ARENA_DO_GUARDIAO.md](RETOMADA_E3_ARENA_DO_GUARDIAO.md).
 
 Projéteis causam 12/14 de dano base nas fases 1/2, capturado ao lançar. Contato causa 10 durante recuperação e ataques
 exceto investida/queda, que usam seus próprios impactos, com intervalo próprio;

@@ -1,0 +1,37 @@
+{
+  "id": "guardian-intro-v1",
+  "actions": [
+    {"type":"MOVE","id":"approach","actor":"player","x":240,"y":96,"speed":38},
+    {"type":"FACE","id":"look-up","actor":"player","direction":"UP"},
+    {"type":"FACE","id":"look-down","actor":"guardian","direction":"DOWN"},
+    {"type":"CAMERA","id":"frame-conversation","x":240,"y":110,"zoom":0.98,"seconds":0.65},
+    {
+      "type":"SAY","id":"credential","actorId":"guardian",
+      "line":{"speaker":"Guardião do Tártaro","text":"Credencial de morto, por favor.","portrait":"GUARDIAN"},
+      "minReadSeconds":1.5,"voiceFallbackSeconds":1.2
+    },
+    {
+      "type":"SAY","id":"curse","actorId":"player",
+      "line":{"speaker":"Protagonista","text":"Zeus me amaldiçoou. Serve como documento?","portrait":"PROTAGONIST"},
+      "minReadSeconds":1.5,"voiceFallbackSeconds":1.8
+    },
+    {"type":"WAIT_EVENT","id":"hear-curse","eventId":"curse.voice-ended","timeoutSeconds":2},
+    {
+      "type":"SAY","id":"bureaucracy","actorId":"guardian",
+      "line":{"speaker":"Guardião do Tártaro","text":"Serve. Mas a autorização para passar exige uma pequena luta.","portrait":"GUARDIAN"},
+      "minReadSeconds":1.5,"voiceFallbackSeconds":2.2
+    },
+    {"type":"WAIT_EVENT","id":"hear-answer","eventId":"bureaucracy.voice-ended","timeoutSeconds":2.5},
+    {"type":"GESTURE","id":"stamp-gesture","actor":"guardian","clip":"cast","seconds":0.65,"markerId":"guardian.stamp","markerAt":0.65},
+    {"type":"WAIT_EVENT","id":"release-stamp","eventId":"guardian.stamp","timeoutSeconds":0.8},
+    {"type":"PROP","id":"falling-stamp","propId":"stamp","x":240,"y":146,"seconds":0.45},
+    {"type":"SOUND","id":"stamp-impact","cue":"HIT"},
+    {"type":"CAMERA","id":"restore-camera","x":240,"y":135,"zoom":1,"seconds":0.55},
+    {"type":"END","id":"begin-fight"}
+  ],
+  "finalState": {
+    "playerX":240,"playerY":96,"playerFacing":"UP",
+    "guardianX":240,"guardianY":172,"guardianFacing":"DOWN",
+    "cameraX":240,"cameraY":135,"zoom":1
+  }
+}

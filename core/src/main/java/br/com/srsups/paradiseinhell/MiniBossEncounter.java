@@ -19,6 +19,7 @@ public final class MiniBossEncounter extends EnemyNavigation.Body implements Com
         private Stone(float x, float y, float vx, float vy) { this.x = x; this.y = y; this.vx = vx; this.vy = vy; }
     }
     private final float maxHealth, damageMultiplier;
+    private final DivineWard ward = new DivineWard();
     private float health, timer = 1.5f, angle, contactCooldown, flashTimer;
     private boolean hitResolved;
     private State state = State.RECOVERY;
@@ -38,6 +39,7 @@ public final class MiniBossEncounter extends EnemyNavigation.Body implements Com
         hits.add(new CombatHit(amount * damageMultiplier, sx, sy, kind,NAME+" / "+cause));
     }
     public float health() { return health; }
+    @Override public DivineWard divineWard() { return ward; }
     public float maxHealth() { return maxHealth; }
     public float centerX() { return x + 8; }
     public float centerY() { return y + 8; }
@@ -52,7 +54,7 @@ public final class MiniBossEncounter extends EnemyNavigation.Body implements Com
     public void hurt(float amount) {
         if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid damage");
         if (defeated()) return;
-        health = Math.max(0, health - amount); flashTimer = 0.12f;
+        health = Math.max(0, health - amount * ward.damageMultiplier()); flashTimer = 0.12f;
         if (health == 0) { state = State.DEFEATED; stones.clear(); }
     }
     public float update(float delta, float playerX, float playerY, EnemyNavigation navigation) {
@@ -70,6 +72,7 @@ public final class MiniBossEncounter extends EnemyNavigation.Body implements Com
         return damage * damageMultiplier;
     }
     private float step(float delta, float playerX, float playerY, EnemyNavigation navigation, boolean bodyContact) {
+        ward.advance(delta);
         flashTimer = Math.max(0, flashTimer - delta);
         contactCooldown = Math.max(0, contactCooldown - delta);
         float damage = updateStones(delta, playerX, playerY, navigation);

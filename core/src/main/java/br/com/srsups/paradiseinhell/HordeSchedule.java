@@ -26,13 +26,15 @@ public final class HordeSchedule {
         public Batch {java.util.Objects.requireNonNull(kind);if(count<=0||count>kind.size())throw new IllegalArgumentException("Invalid horde batch");}
     }
     private final long seed;
+    private final RoomOmen omen;
     private float elapsed,remaining=FIRST_HORDE_SECONDS-WARNING_SECONDS;
     private Phase phase=Phase.NORMAL;
     private Kind kind=Kind.COMMON;
     private long selectedHorde=-1;
     private long consumedHorde=-1;
     private int consumedSlots;
-    public HordeSchedule(long seed){this.seed=seed;}
+    public HordeSchedule(long seed){this(seed,RoomOmen.NONE);}
+    public HordeSchedule(long seed,RoomOmen omen){this.seed=seed;this.omen=java.util.Objects.requireNonNull(omen);}
     /** Stable across processes without depending on String/UUID identity or on encounter/boon RNG. */
     public static long seedFor(String runId,String arenaId){
         java.util.Objects.requireNonNull(runId);java.util.Objects.requireNonNull(arenaId);
@@ -44,6 +46,16 @@ public final class HordeSchedule {
     public Kind kind(){return kind;}
     public float secondsRemaining(){return remaining;}
     public boolean allowsRegularSpawns(){return phase==Phase.NORMAL;}
+    /** Read the current boundary without selecting a horde or consuming any formation slots. */
+    public static boolean allowsRegularAt(float roomElapsed){
+        if(!Float.isFinite(roomElapsed)||roomElapsed<0)throw new IllegalArgumentException("Invalid horde time");
+        double firstWarning=FIRST_HORDE_SECONDS-WARNING_SECONDS;
+        if(roomElapsed+EPSILON<firstWarning)return true;
+        double index=Math.floor((roomElapsed-firstWarning+EPSILON)/PERIOD_SECONDS);
+        if(index>Long.MAX_VALUE)throw new IllegalArgumentException("Horde time is too large");
+        double local=roomElapsed-(FIRST_HORDE_SECONDS+index*PERIOD_SECONDS);
+        return local+EPSILON>=HORDE_SECONDS+RECOVERY_SECONDS;
+    }
     public float elapsed(){return elapsed;}
 
     /**
@@ -81,10 +93,11 @@ public final class HordeSchedule {
     }
     private Kind choose(long index,boolean campaign,float combatAtStart){
         if(!campaign&&combatAtStart<60)return Kind.COMMON;
-        if(index==0||!campaign&&index==1)return Kind.FLYER;
+        if(index==0)return campaign?omen.firstHorde():Kind.FLYER;
+        if(!campaign&&index==1)return Kind.FLYER;
         long position=index-(campaign?1:2),deck=position/Kind.values().length;
         Kind[] order=deck(deck);
-        Kind previous=deck==0?Kind.FLYER:deck(deck-1)[Kind.values().length-1];
+        Kind previous=deck==0?(campaign?omen.firstHorde():Kind.FLYER):deck(deck-1)[Kind.values().length-1];
         if(order[0]==previous){Kind swap=order[0];order[0]=order[1];order[1]=swap;}
         Kind selected=order[(int)(position%order.length)];
         return !campaign&&combatAtStart<120&&selected==Kind.TANK?Kind.COMMON:selected;

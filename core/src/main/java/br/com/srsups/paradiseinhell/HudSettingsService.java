@@ -3,7 +3,7 @@ package br.com.srsups.paradiseinhell;
 import java.io.IOException;
 import java.util.Objects;
 
-/** Apply changes the logical size immediately; failed disk writes remain explicitly retryable. */
+/** Apply changes presentation immediately; failed disk writes remain explicitly retryable. */
 public final class HudSettingsService {
     private final HudSettingsStore store;
     private HudSettings value;
@@ -14,7 +14,7 @@ public final class HudSettingsService {
         try{value=Objects.requireNonNull(store.load());}
         catch(IOException|RuntimeException failure) {
             value=HudSettings.DEFAULT;writable=false;
-            error="Não foi possível ler o tamanho do HUD salvo. Preferência apenas nesta sessão; arquivo preservado.";
+            error="Não foi possível ler HUD e efeitos salvos. Preferências apenas nesta sessão; arquivo preservado.";
         }
     }
     public HudSettings value(){return value;}
@@ -31,7 +31,7 @@ public final class HudSettingsService {
         if(!pendingSave)return true;
         try{store.save(value);pendingSave=false;error="";return true;}
         catch(IOException|RuntimeException failure) {
-            error="Tamanho do HUD aplicado; não foi salvo. Pressione S para tentar novamente.";
+            error="HUD e efeitos aplicados; não foram salvos. Pressione S para tentar novamente.";
             return false;
         }
     }

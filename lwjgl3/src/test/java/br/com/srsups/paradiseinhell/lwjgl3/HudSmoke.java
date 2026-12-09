@@ -150,7 +150,8 @@ public final class HudSmoke {
     private static void verifyArenaAndGraphics()throws Exception {
         try(Fixture fixture=new Fixture()) {
             fixture.character();Main game=fixture.game;
-            game.controlSettings().apply(ControlSettings.DEFAULT.withBinding(ControlAction.ATTACK,0,InputBinding.key(Input.Keys.SPACE)));
+            game.controlSettings().apply(ControlSettings.DEFAULT.withBinding(ControlAction.SPARK,0,InputBinding.key(Input.Keys.F4))
+                .withBinding(ControlAction.ATTACK,0,InputBinding.key(Input.Keys.SPACE)));
             RunSession run=RunSession.campaign(game.campaignRegion(),Profession.CACADOR);
             GameScreen room=new GameScreen(game,run);game.setScreen(room);release(room,0);
             Jogador actor=(Jogador)field(room,"player");PlayerState stats=run.player();

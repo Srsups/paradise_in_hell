@@ -73,6 +73,7 @@ public final class HordeSmoke {
         verifyAuthoredFlight();
         verifyQuietWindowsAndFormation();
         verifyDemoAndContinuousSpawning();
+        verifyGoalSupply();
         System.out.println("HORDE_SMOKE_OK: authored bat flight, quiet warning/recovery, homogeneous offscreen formations, frozen overlays, shared fast caps and continued spawning");
     }
 
@@ -173,6 +174,38 @@ public final class HordeSmoke {
             check(total>160&&fixture.game.getScreen()==fixture.room,"The simultaneous workload cap does not limit the total enemies generated in a run");
             check(fixture.run.progress().kills()==0,"Removing test entities to measure supply does not invent gameplay kills or rewards");
         }
+    }
+
+    /** Exercise the production spawning path, including enemies that already exist but have not been killed. */
+    private static void verifyGoalSupply()throws Exception {
+        Method spawn=GameScreen.class.getDeclaredMethod("spawnEnemies",float.class);spawn.setAccessible(true);
+        try(Fixture fixture=new Fixture(false)) {
+            for(EnemyType type:new EnemyType[]{EnemyType.COMMON,EnemyType.TANK})
+                for(int i=0;i<fixture.run.arena().killGoals().get(type);i++)fixture.run.recordKill(type);
+            // With rolls fixed at zero every unassisted wave is COMMON, regardless of its room variation.
+            set(field(fixture.room,"waves"),"random",new java.util.Random(){@Override public float nextFloat(){return 0;}});
+            for(int i=0;i<EnemyWaves.MAX_FAST;i++) {
+                set(fixture.room,"spawnTimer",fixture.run.spawnInterval());spawn.invoke(fixture.room,0f);
+            }
+            check(fixture.enemies.size()==EnemyWaves.MAX_FAST&&fixture.enemies.stream().allMatch(enemy->enemy.getType()==EnemyType.FAST),
+                "The live screen can supply a missing fast goal even when raw rolls never select it");
+            set(fixture.room,"spawnTimer",fixture.run.spawnInterval());spawn.invoke(fixture.room,0f);
+            check(fixture.enemies.size()==EnemyWaves.MAX_FAST+1&&fixture.enemies.get(fixture.enemies.size()-1).getType()==EnemyType.COMMON,
+                "Goal assistance cannot bypass the shared sixteen-live-fast cap");
+            // Fourteen kills plus sixteen living fast enemies already supply all thirty required units.
+            for(int i=0;i<14;i++)fixture.run.recordKill(EnemyType.FAST);
+            fixture.enemies.get(0).dispose();fixture.enemies.remove(0);fixture.run.recordKill(EnemyType.FAST);
+            check(!fixture.run.arenaComplete(),"Living supplies never count as completed kills or unlock the exit");
+            set(fixture.room,"spawnTimer",fixture.run.spawnInterval());spawn.invoke(fixture.room,0f);
+            check(fixture.enemies.get(fixture.enemies.size()-1).getType()==EnemyType.COMMON,
+                "The fifteen surviving fast enemies prevent redundant assistance for the fifteen remaining kills");
+            for(int i=0;i<15;i++)fixture.run.recordKill(EnemyType.FAST);
+            check(fixture.run.arenaComplete(),"The three original kill goals still unlock access only on actual recorded kills");
+            set(fixture.room,"spawnTimer",fixture.run.spawnInterval());spawn.invoke(fixture.room,0f);
+            check(fixture.enemies.get(fixture.enemies.size()-1).getType()==EnemyType.COMMON,
+                "Unlocking access disables assistance and leaves normal spawning active");
+        }
+        System.out.println("GOAL_SUPPLY_SMOKE_OK: live goal assistance, existing enemies, shared fast cap and continued normal waves after unlocking");
     }
 
     private static final class FlightCatalog extends ScreenAdapter {

@@ -50,6 +50,8 @@ public final class ControlsPanel {
         if(open)game.controls().blockUntilReleased();
         open=false;capture=null;
     }
+    /** Keep the draft and capture target, but require a fresh release before accepting input. */
+    public void suspendInput(){if(open)resetGuard();}
     private void resetGuard(){delay=INPUT_DELAY;mouseReleased=false;captureReleased=false;}
     private int pages(){return (ControlAction.values().length+ROWS-1)/ROWS;}
     private ControlAction action(int row){int index=page*ROWS+row;return index<ControlAction.values().length?ControlAction.values()[index]:null;}

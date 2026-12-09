@@ -113,12 +113,72 @@ public final class ProfileService {
     public boolean buy(PermanentAttribute attribute) {
         return profile.canBuy(attribute) && commit(candidate -> candidate.buy(attribute));
     }
+    /** A personal side choice is free, durable and only affects a future attempt. */
+    public boolean selectTraversalStyle(TraversalStyle style){
+        java.util.Objects.requireNonNull(style);
+        if(!writable||!profile.professionChosen())return false;
+        if(profile.checkpoint()!=null||profile.pendingSettlement()!=null){
+            error="Finalize ou descarte a tentativa em aberto antes de trocar o passo.";return false;
+        }
+        if(style!=TraversalStyle.NORMAL&&!profile.traversalUnlocked()){
+            error="Vença o pacto de Caronte e saia da sala com vida para liberar este passo.";return false;
+        }
+        if(profile.traversalStyle()==style){error="";return true;}
+        return commit(candidate->candidate.selectTraversalStyle(style));
+    }
     public void prepareRun(RunSession session) {
         session.bindCharacter(profile.characterId());
+        session.prepareSpark(profile.has(CampaignProfile.Event.INSURGENCE_SPARK_OBTAINED));
         if (session.isDemo()) return;
         session.prepareFarmerQuest(profile.farmerQuest());
         if (!profile.canClaimForgeMaterial(session.region().id())) session.encounters().blockRegionMaterial();
         if (profile.weaponRarity() == WeaponRarity.RARE && session.player().canForgeWeapon()) session.player().forgeWeapon();
+        session.prepareTraversalStyle(profile.traversalStyle());
+        session.captureInitialContext();
+    }
+    /** The offered decision and its safe snapshot commit together before the live run changes. */
+    public boolean decidePact(RunSession session,boolean accept){
+        java.util.Objects.requireNonNull(session);
+        RunCheckpoint old=currentPactCheckpoint(session);
+        if(old==null||session.pact().status()!=PactTrial.Status.OFFERED)return false;
+        try{
+            PactTrial persisted=PactTrial.fromCheckpointState(SnapshotJson.required(old.state(),"pact"));
+            if(persisted.status()!=PactTrial.Status.OFFERED||!persisted.destination().equals(session.pact().destination()))return false;
+            RunCheckpoint updated=updatedSafeCheckpoint(session,RunCheckpoint.Stage.ROUTE,run->run.decidePact(accept));
+            if(updated==null||!commit(candidate->candidate.checkpoint(updated)))return false;
+            session.decidePact(accept);return true;
+        }catch(IllegalArgumentException|IllegalStateException invalid){
+            error="O pacto não pertence ao ponto seguro atual desta tentativa.";return false;
+        }
+    }
+    /** Award and permanent access are in the same personal write; neither is exposed on failure. */
+    public boolean claimPact(RunSession session,RunCheckpoint.Stage stage){
+        java.util.Objects.requireNonNull(session);java.util.Objects.requireNonNull(stage);
+        RunCheckpoint old=currentPactCheckpoint(session);
+        if(old==null||session.pact().status()!=PactTrial.Status.READY
+            ||stage!=RunCheckpoint.Stage.ARENA_REWARD&&stage!=RunCheckpoint.Stage.ROUTE)return false;
+        try{
+            PactTrial persisted=PactTrial.fromCheckpointState(SnapshotJson.required(old.state(),"pact"));
+            if((persisted.status()!=PactTrial.Status.ACTIVE&&persisted.status()!=PactTrial.Status.READY)
+                ||!persisted.destination().equals(session.pact().destination()))return false;
+            RunCheckpoint updated=updatedSafeCheckpoint(session,stage,RunSession::claimPactReward);
+            if(updated==null||!commit(candidate->{candidate.unlockTraversalStyle();candidate.checkpoint(updated);}))return false;
+            session.claimPactReward();return true;
+        }catch(IllegalArgumentException|IllegalStateException invalid){
+            error="A recompensa do pacto não está disponível neste ponto seguro.";return false;
+        }
+    }
+    private RunCheckpoint currentPactCheckpoint(RunSession session){
+        RunCheckpoint checkpoint=profile.checkpoint();
+        if(!writable||session.isDemo()||session.finished()||session.player().estaMorto()
+            ||!currentCharacter(session.characterId())||session.attemptSequence()<=0
+            ||session.attemptSequence()!=profile.attemptSequence()||session.attemptSequence()<=profile.lastSettledSequence()
+            ||profile.pendingSettlement()!=null||checkpoint==null||checkpoint.sequence()!=session.attemptSequence()
+            ||!checkpoint.runId().equals(session.id())||session.player().getProfession()!=profile.profession()
+            ||session.difficulty()!=profile.difficulty()){
+            error="O pacto não pertence à tentativa ativa deste personagem.";return null;
+        }
+        return checkpoint;
     }
     public int collectForgeMaterials(RunSession session) {
         if (session.isDemo()) return 0;

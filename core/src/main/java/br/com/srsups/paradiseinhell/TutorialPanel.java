@@ -42,6 +42,8 @@ public final class TutorialPanel {
     public List<TutorialTopic> topics() { return page == 0 ? BASICS : CAMPAIGN; }
     public String detail(TutorialTopic topic) {
         ControlSettings controls=game.controlSettings().value();
+        if(topic==TutorialTopic.GUARDIAN&&game.profiles().profile().has(CampaignProfile.Event.INSURGENCE_SPARK_OBTAINED))
+            return "Esquive os avisos. "+controls.label(ControlAction.SPARK)+": mire de perto na proteção dourada para rompê-la. Recarga de 12 s; a proteção também acaba sozinha. A Centelha não atinge o chefe no ar.";
         if(topic==TutorialTopic.ATTACK && profession==Profession.GUERREIRO) {
             if(!TutorialGuide.changed(controls,ControlAction.ATTACK)&&!TutorialGuide.changed(controls,ControlAction.GUARD))
                 return "Mire e segure o botão esquerdo para atacar. O botão direito defende na direção da mira; você pode atacar defendendo. Solte o escudo para dar dash.";

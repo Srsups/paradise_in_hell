@@ -19,6 +19,10 @@ class ControlSettingsTest {
     @TempDir Path directory;
     private static final InputBinding SPACE = InputBinding.key(Input.Keys.SPACE);
     private static final InputBinding K = InputBinding.key(Input.Keys.K);
+    private static ControlSettings dashOnSpace(ControlSettings source) {
+        return source.withBinding(ControlAction.SPARK,0,InputBinding.key(Input.Keys.G))
+            .withBinding(ControlAction.DASH,0,SPACE);
+    }
 
     private static final class Store implements ControlSettingsStore {
         ControlSettings saved = ControlSettings.DEFAULT;
@@ -54,21 +58,30 @@ class ControlSettingsTest {
         edit.accept(value);
         return value.prettyPrint(JsonWriter.OutputType.json, 100);
     }
+    private static String legacy(ControlSettings current) {
+        JsonValue root=new JsonReader().parse(current.toJson());root.get("version").set(1L,null);
+        JsonValue actions=root.get("bindings");
+        for(int index=0;index<actions.size;index++)if(actions.get(index).getString("action").equals("SPARK")) {
+            actions.remove(index);break;
+        }
+        return root.prettyPrint(JsonWriter.OutputType.json,100);
+    }
 
     @Test void defaultsPreserveBothMovementAndDashAliasesAndAreImmutable() {
         ControlSettings defaults = ControlSettings.DEFAULT;
-        assertEquals(ControlAction.values().length, 11);
+        assertEquals(12,ControlAction.values().length);
         assertEquals(2, defaults.bindings(ControlAction.MOVE_UP).size());
         assertEquals(InputBinding.key(Input.Keys.UP), defaults.bindings(ControlAction.MOVE_UP).get(1));
         assertEquals(InputBinding.key(Input.Keys.SHIFT_RIGHT), defaults.bindings(ControlAction.DASH).get(1));
         assertEquals(InputBinding.key(Input.Keys.ENTER), defaults.bindings(ControlAction.INTERACT).get(1));
         assertEquals("Mouse esquerdo", defaults.label(ControlAction.ATTACK));
+        assertEquals(java.util.List.of(SPACE),defaults.bindings(ControlAction.SPARK));
         assertThrows(UnsupportedOperationException.class, () -> defaults.bindings(ControlAction.ATTACK).clear());
         assertEquals(defaults, ControlSettings.fromJson(defaults.toJson()));
     }
 
     @Test void replacementsAdditionsAndRemovalRetainAtLeastOneBindingWithoutMutatingTheSource() {
-        ControlSettings remapped = ControlSettings.DEFAULT.withBinding(ControlAction.DASH, 0, SPACE)
+        ControlSettings remapped = dashOnSpace(ControlSettings.DEFAULT)
             .withBinding(ControlAction.ATTACK, 0, K)
             .withBinding(ControlAction.ATTACK, 1, InputBinding.mouse(Input.Buttons.MIDDLE));
         assertEquals("Espaço / Shift direito", remapped.label(ControlAction.DASH));
@@ -137,7 +150,7 @@ class ControlSettingsTest {
             edited(root -> { root.get("bindings").get(0).get("inputs").remove(1); root.get("bindings").get(0).get("inputs").remove(0); })})
             assertThrows(RuntimeException.class, () -> ControlSettings.fromJson(json));
         assertThrows(ControlSettings.UnsupportedVersion.class,
-            () -> ControlSettings.fromJson("{\"version\":2,\"futureField\":true}"));
+            () -> ControlSettings.fromJson("{\"version\":3,\"futureField\":true}"));
         assertThrows(ControlSettings.UnsupportedVersion.class,
             () -> ControlSettings.fromJson("{\"version\":4294967296,\"futureField\":true}"));
         assertThrows(IllegalArgumentException.class,
@@ -149,7 +162,7 @@ class ControlSettingsTest {
         ControlSettingsService service = new ControlSettingsService(store);
         assertTrue(service.apply(ControlSettings.DEFAULT));
         assertEquals(0, store.writes);
-        ControlSettings changed = service.value().withBinding(ControlAction.DASH, 0, SPACE);
+        ControlSettings changed = dashOnSpace(service.value());
         store.failSave = true;
         assertFalse(service.apply(changed));
         assertEquals(changed, service.value());
@@ -171,7 +184,7 @@ class ControlSettingsTest {
         ControlSettingsService service = new ControlSettingsService(store);
         assertEquals(ControlSettings.DEFAULT, service.value());
         assertFalse(service.writable());
-        ControlSettings changed = service.value().withBinding(ControlAction.DASH, 0, SPACE);
+        ControlSettings changed = dashOnSpace(service.value());
         assertFalse(service.apply(changed));
         assertEquals(changed, service.value());
         assertTrue(service.pendingSave());
@@ -183,7 +196,7 @@ class ControlSettingsTest {
         Path file = directory.resolve("controls.json");
         FileControlSettingsStore store = new FileControlSettingsStore(file);
         assertEquals(ControlSettings.DEFAULT, store.load());
-        ControlSettings changed = ControlSettings.DEFAULT.withBinding(ControlAction.DASH, 0, SPACE);
+        ControlSettings changed = dashOnSpace(ControlSettings.DEFAULT);
         store.save(ControlSettings.DEFAULT); store.save(changed);
         Files.writeString(file, "broken");
         assertEquals(ControlSettings.DEFAULT, store.load());
@@ -197,8 +210,8 @@ class ControlSettingsTest {
         Path file = directory.resolve("controls.json");
         FileControlSettingsStore store = new FileControlSettingsStore(file);
         store.save(ControlSettings.DEFAULT);
-        store.save(ControlSettings.DEFAULT.withBinding(ControlAction.DASH, 0, SPACE));
-        String future = "{\"version\":2,\"futureField\":true}";
+        store.save(dashOnSpace(ControlSettings.DEFAULT));
+        String future = "{\"version\":3,\"futureField\":true}";
         Files.writeString(file, future);
         assertThrows(IOException.class, store::load);
         assertThrows(IOException.class, () -> store.save(ControlSettings.DEFAULT));
@@ -248,5 +261,50 @@ class ControlSettingsTest {
         input.button(Input.Buttons.LEFT); input.key(Input.Keys.SHIFT_LEFT);
         assertTrue(controls.pressed(ControlAction.GUARD));
         assertTrue(controls.justPressed(ControlAction.DASH));
+    }
+    @Test void legacyMigrationAddsSparkWithoutChangingTheElevenOriginalActions() {
+        ControlSettings migrated=ControlSettings.fromJson(legacy(ControlSettings.DEFAULT));
+        assertEquals(ControlSettings.DEFAULT,migrated);
+        assertEquals(2,new JsonReader().parse(migrated.toJson()).getInt("version"));
+        for(ControlAction action:ControlAction.values())if(action!=ControlAction.SPARK)
+            assertEquals(ControlSettings.DEFAULT.bindings(action),migrated.bindings(action));
+    }
+    @Test void legacySpaceDashAndItsAlternateRemainWhileSparkFindsAFreeKey() {
+        ControlSettings old=dashOnSpace(ControlSettings.DEFAULT)
+            .withBinding(ControlAction.ATTACK,1,InputBinding.mouse(Input.Buttons.MIDDLE));
+        ControlSettings migrated=ControlSettings.fromJson(legacy(old));
+        assertEquals(java.util.List.of(InputBinding.key(Input.Keys.G)),migrated.bindings(ControlAction.SPARK));
+        for(ControlAction action:ControlAction.values())if(action!=ControlAction.SPARK)
+            assertEquals(old.bindings(action),migrated.bindings(action));
+        assertEquals(migrated,ControlSettings.fromJson(migrated.toJson()));
+    }
+    @Test void crowdedLegacyPreferencesUseAnotherSupportedKeyWithoutOverwritingAnyInput() {
+        ControlSettings crowded=ControlSettings.DEFAULT.withBinding(ControlAction.SPARK,0,InputBinding.key(Input.Keys.F4));
+        int[] codes={Input.Keys.SPACE,Input.Keys.G,Input.Keys.K,Input.Keys.T,Input.Keys.X,Input.Keys.Z,Input.Keys.N,Input.Keys.B};
+        for(int index=0;index<codes.length;index++)
+            crowded=crowded.withBinding(ControlAction.values()[index],0,InputBinding.key(codes[index]));
+        ControlSettings migrated=ControlSettings.fromJson(legacy(crowded));
+        for(ControlAction action:ControlAction.values())if(action!=ControlAction.SPARK)
+            assertEquals(crowded.bindings(action),migrated.bindings(action));
+        InputBinding binding=migrated.bindings(ControlAction.SPARK).getFirst();
+        assertDoesNotThrow(()->ControlSettings.validateBinding(ControlAction.SPARK,binding));
+        for(ControlAction action:ControlAction.values())if(action!=ControlAction.SPARK)
+            assertFalse(migrated.bindings(action).contains(binding));
+    }
+    @Test void legacySchemaRejectsInjectedSparkAndIncompleteV2CannotSilentlyMigrate() {
+        assertThrows(IllegalArgumentException.class,()->ControlSettings.fromJson(edited(root->root.get("version").set(1L,null))));
+        JsonValue missingSpark=new JsonReader().parse(legacy(ControlSettings.DEFAULT));missingSpark.get("version").set(2L,null);
+        assertThrows(IllegalArgumentException.class,()->ControlSettings.fromJson(missingSpark.toJson(JsonWriter.OutputType.json)));
+        JsonValue missingOld=new JsonReader().parse(legacy(ControlSettings.DEFAULT));missingOld.get("bindings").remove(0);
+        assertThrows(IllegalArgumentException.class,()->ControlSettings.fromJson(missingOld.toJson(JsonWriter.OutputType.json)));
+    }
+    @Test void migratedFilesRemainUnchangedUntilSavedAndRetainTheirValidatedLegacyBackup()throws Exception {
+        Path file=directory.resolve("controls.json");String old=legacy(dashOnSpace(ControlSettings.DEFAULT));Files.writeString(file,old);
+        FileControlSettingsStore store=new FileControlSettingsStore(file);ControlSettings migrated=store.load();
+        assertEquals(old,Files.readString(file));
+        store.save(migrated);
+        assertEquals(2,new JsonReader().parse(Files.readString(file)).getInt("version"));
+        assertEquals(old,Files.readString(directory.resolve("controls.json.bak")));
+        assertEquals(migrated,store.load());
     }
 }

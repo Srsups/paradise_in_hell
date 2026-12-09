@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /** A layered story presentation. It owns its atlas and never creates a run or settles rewards. */
-public final class OpeningScreen extends ScreenAdapter {
+public final class OpeningScreen extends ScreenAdapter implements FocusInputScreen {
     public static final float SUBTITLE_SCALE = 1.15f, INPUT_DELAY = .2f;
     private final Main game;
     private final String characterId;
@@ -194,6 +194,7 @@ public final class OpeningScreen extends ScreenAdapter {
         font.draw(batch, inputDelay > 0 || !mouseReleased ? "Solte o botão do mouse para confirmar." : "Escolha uma opção para continuar.", 325, 168);
         font.getData().setScale(1); font.setColor(Color.WHITE); batch.end();
     }
+    @Override public void suspendFocusInput() {videoPanel.suspendInput();resetGuard();}
     @Override public void pause() {
         videoPanel.suspendInput();
         if (!playback.paused()) playback.togglePause();

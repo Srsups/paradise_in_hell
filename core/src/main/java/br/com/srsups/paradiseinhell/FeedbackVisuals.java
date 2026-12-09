@@ -28,7 +28,8 @@ public final class FeedbackVisuals {
                 batch.setColor(Color.WHITE);continue;
             }
             String key=switch(pulse.kind) {
-                case BLOCK->"attack-shield";case PROTECTED->"aegis";case RESURRECTION->"resurrect";
+                case BLOCK->"attack-shield";case PARRY->pulse.weapon==WeaponType.WAND?"aegis":"attack-"+WeaponVisuals.key(pulse.weapon);
+                case PROTECTED->"aegis";case RESURRECTION->"resurrect";
                 case RETALIATION->"lightning";default->"attack-"+WeaponVisuals.key(pulse.weapon);
             };
             float size=pulse.kind==CombatFeedback.Kind.RESURRECTION?48: pulse.kind==CombatFeedback.Kind.PROTECTED?28:16;
@@ -39,7 +40,7 @@ public final class FeedbackVisuals {
             } else {
                 batch.setColor(1,1,1,1-progress*.7f);
                 WeaponVisuals.sprite(batch,art.expanded().effect(key,progress),pulse.x,pulse.y,size,size,
-                    pulse.kind==CombatFeedback.Kind.ATTACK?(float)Math.toDegrees(Math.atan2(pulse.oy,pulse.ox)):0);
+                    pulse.kind==CombatFeedback.Kind.ATTACK||pulse.kind==CombatFeedback.Kind.PARRY?(float)Math.toDegrees(Math.atan2(pulse.oy,pulse.ox)):0);
             }
             batch.setColor(Color.WHITE);
         }
@@ -50,7 +51,7 @@ public final class FeedbackVisuals {
         for(int index=feedback.pulses().size()-1;index>=0;index--) {
             CombatFeedback.Pulse p=feedback.pulses().get(index);
             if(!drawn.add(p.kind))continue;
-            String text=switch(p.kind){case BLOCK->"DEFESA";case PROTECTED->"PROTEGIDO";case RETALIATION->"REVIDE";default->null;};
+            String text=switch(p.kind){case BLOCK->"DEFESA";case PARRY->"APARADO";case PROTECTED->"PROTEGIDO";case RETALIATION->"REVIDE";default->null;};
             if(text!=null){font.setColor(Color.SKY);font.draw(batch,text,p.x-15,p.y+23+p.progress()*9);}
         }
         font.setColor(Color.WHITE);

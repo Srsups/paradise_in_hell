@@ -1,19 +1,26 @@
 # Plano de conclusão e lançamento
 
-Avaliação inicial em 07/10/2026; prioridades revisadas em **13/10/2026** após os
-playtests do autor. Primeiro marco escolhido: **demo para Windows**, mantendo mira
+Avaliação inicial em 07/10/2026; prioridades revistas após os playtests do autor
+em 13/10 e o feedback externo de **30/11/2026**. Primeiro marco escolhido:
+**demo para Windows**, mantendo mira
 e tiro pelo mouse. Os sprites anteriores eram placeholders de terceiros.
 
 O plano atual de incrementos está em [ROTEIRO_DE_MELHORIAS.md](ROTEIRO_DE_MELHORIAS.md).
-Dificuldade fica fixa ao criar o save; Fazendeiro Épico será liberado por desafio
+Dificuldade fica fixa ao criar o save; Fazendeiro Épico já é liberado por desafio
 de um NPC sorteado por run. Este documento conserva o histórico implementado
 e os critérios de publicação; o roteiro detalha as novas entregas planejadas.
 
-O marco seguinte é a primeira região da campanha. O autor escolheu tentativas
+O foco atual é impacto, identidade e decisões na primeira região, com playtests
+**paralelos ao desenvolvimento**. O primeiro lote de E1 (impacto/áudio piloto)
+foi implementado e verificado, assim como a ativação piloto da Centelha em E2.
+O próximo lote amplia dádivas de comportamento e combinações. O autor escolheu tentativas
 completas de aproximadamente 30–40 minutos, com história e desbloqueios persistentes
 entre mortes. As decisões e propostas estão em [DESIGN_DO_JOGO.md](DESIGN_DO_JOGO.md).
 
 ## Diagnóstico
+
+O diagnóstico abaixo registra o início do projeto. Para a avaliação atual,
+consultar [ANALISE_DO_FEEDBACK_2026_11.md](ANALISE_DO_FEEDBACK_2026_11.md).
 
 O projeto já tinha movimento, combate, experiência e transições entre telas.
 O README anterior misturava implementação e intenção: anunciava combate automático
@@ -98,7 +105,7 @@ unitários aprovados e integração OpenGL para máscaras, escolhas e efeitos.
 - [x] Recolher o primeiro parecer do autor em partidas práticas e registrar prioridades.
 - [x] Aplicar M1: HUD essencial/barra de XP, som do Carrasco somente visível e revisão do Guardião.
 - [ ] Validar o ritmo do Guardião revisado em partidas completas com perfis novos/evoluídos.
-- [ ] Aplicar/validar os modos Fácil, Média e Difícil fixos na criação do save.
+- [x] Implementar Fácil, Média e Difícil fixos na criação do save; avaliação humana da curva continua abaixo.
 - [ ] Jogar a matriz de profissões/rotas e ajustar começo, meio e fim da curva.
 - [ ] Validar o catálogo ampliado e a dádiva regional, evitando combinações dominantes.
 - [x] Acrescentar sons/efeitos provisórios de tiro, impacto, XP, dash, dano e vitória/morte; revisão com jogadores pendente.
@@ -116,21 +123,28 @@ das escolhas e vontade de tentar novamente. Registrar tempo até a morte, nível
 dádivas escolhidas e trechos de dificuldade excessiva. Esses dados devem orientar
 o próximo ajuste; não há avaliação de balanceamento apenas por compilação.
 
-## Próximos incrementos após os playtests
+## Próximos incrementos com playtests em paralelo
 
-Concluir e apresentar bem a primeira região, começando pelos problemas percebidos
-na travessia atual. O [roteiro detalhado](ROTEIRO_DE_MELHORIAS.md) é a referência
-de ordem, propostas e critérios de aceite.
+Concluir e apresentar bem a primeira região, trabalhando em lotes jogáveis e
+incorporando observações sem bloquear tarefas independentes. O
+[roteiro E1–E6](ROTEIRO_DE_MELHORIAS.md#sequência-atual-de-desenvolvimento) é a
+referência vigente de ordem, escopo e critérios. Arte, áudio e rascunhos de
+divulgação começam em E1; fechar a demo e publicá-la são passos distintos.
 
 | Ordem | Incremento planejado | Resultado esperado |
 | --- | --- | --- |
-| M1 — implementado; playtests pendentes | HUD, áudio visível do Carrasco e Guardião | Barras/Tab, máscaras/culling, 500 de vida, rajada reforçada, recuperações menores e novas métricas |
-| M2 — implementado; playtests pendentes | Dificuldades fixas e economia | 222 testes/OpenGL, três modos, migração, frações e crédito único verificados |
-| M3 — piloto implementado; revisão artística pendente | Base visual e diálogo de Caronte | 228 testes/OpenGL; fontes, atlas/animação, molduras e conversa piloto |
-| M4 | Dádivas e altar | Mais escolhas, poder regional e três novas compras candidatas |
-| M5 | NPC de desafio e Fazendeiro Épico | Desbloqueio narrativo e troca ancinho/foice com funções distintas |
-| M6 | Arte/animação em todo o conteúdo | Profissões/inimigos próprios, efeitos por sprites e conversas polidas |
-| M7 | Submundo completo, variedade e expansão | Região testada e pipeline pronto para Ascensão/Olimpo |
+| E1 — primeiro lote implementado; avaliação humana pendente | Impacto e leitura, com amostra sonora | Pausa seletiva, preferências de tremor/números e sete sons piloto; [verificação e retomada](RETOMADA_E1_IMPACTO_DO_COMBATE.md) |
+| E2 — ativação piloto verificada; playtests em paralelo | Centelha e builds comportamentais | Ruptura de proteções, recarga persistente e controles migrados; dádivas e sinergias nos próximos lotes |
+| E3 | Inimigos e arena do Guardião | Dois papéis complementares, metas abastecidas e segunda fase legível |
+| E4 | Escolha opcional de risco e metaprogressão | Um pacto/desafio e um desbloqueio de opção, sem expandir toda a economia |
+| E5 | Demo pública representativa | Coerência de arte/áudio, revisão humana, hardware, licenças e materiais reais |
+| E6 | Expansão e modelo comercial | Uma região por vez, escopo de campanha e decisão consciente sobre Early Access |
+
+E1 tem seu primeiro lote verificado e E2 tem a ativação piloto implementada.
+Os lotes de dádivas/sinergias e E3–E6 continuam planejados. A ausência de novas
+partidas mantém o aceite humano aberto sem bloquear tarefas independentes. Falhas graves de
+progresso/saves/controle têm prioridade; publicação depende de um recorte revisado.
+Não há data comercial nem compromisso de concluir E1–E6 em 4–6 semanas.
 
 ### Situação do protótipo anterior à revisão
 
@@ -145,7 +159,7 @@ de ordem, propostas e critérios de aceite.
 | Implementado no protótipo | Rotas com recompensas e variação | Cinzas: baú; Sombras: dádiva Rara ou superior; eventos fixos e anunciados na rota |
 | Base implementada; revisão artística/auditiva pendente | Áudio e feedback | 24 sons, duas trilhas, volumes persistentes; sinais de dano, defesa, proteção e armas distintos |
 | Implementado no protótipo | Perfil e atributos permanentes | Óbolos, profissão, compras e eventos de Caronte sobrevivem ao retorno e à recarga do perfil |
-| Planejado nos M4/M5 | Fazendeiro Épico, dádivas regionais e mais melhorias permanentes | Novos pedidos incorporados; valores e desbloqueio em elaboração |
+| Implementado nos M4/M5; playtests pendentes | Fazendeiro Épico, dádiva regional e mais melhorias permanentes | Missão/NPC persistentes, ancinho/foice, catálogo de 22 dádivas e seis compras do altar |
 
 A base inicial da campanha foi implementada: estado da tentativa separado das telas,
 atributos em PlayerState, arenas/região definidas em JSON e escolha entre duas rotas.
@@ -197,23 +211,83 @@ de retorno da escolha e preservação de relatórios antigos. O feedback seguint
 motivou o M1, implementado em 14/10/2026. O M2 também foi implementado:
 [dificuldade fixa por save e economia](MARCO_2_DIFICULDADES_E_ECONOMIA.md).
 O M3 piloto foi implementado em 15/10/2026: [base visual e Caronte](MARCO_3_BASE_VISUAL.md).
-O próximo incremento é M4, dádivas regionais/gerais e altar. A matriz de partidas
-continua medindo rotas, builds e progresso do altar, agora também por dificuldade.
-O Fazendeiro amplia a matriz quando implementado; a arte e narrativa seguem
-os mesmos critérios de travessia e produção de conteúdo.
+M4/M5 já estão implementados. A matriz de partidas inclui as nove profissões,
+rotas, builds e progresso do altar por dificuldade. Não precisa ser concluída
+antes de começar o desenvolvimento da sequência E1–E6. As primeiras sessões
+externas devem observar compreensão e vontade de repetir; a comparação extensa
+de classes/progressão complementa essa avaliação, sem substituí-la.
+
+## Estabilidade do Submundo — incremento de 25/11/2026
+
+A base inclui contexto inicial dos relatórios e a compactação de cristais
+acumulados no mesmo espaço, preservando a XP base. O incremento passou em
+**641 testes, OpenGL completo, ensaio sustentado e execução nativa Windows**.
+[Contrato do lote](MARCO_7_ESTABILIDADE_E_XP.md) e
+[marcos de retomada](RETOMADA_ESTABILIDADE_E_XP.md).
+
+O ensaio controlado executou 600 segundos simulados e dez ciclos entre
+telas, comparando entidades/cache e recursos gerenciados após o aquecimento.
+As contagens gerenciadas retornaram à referência aquecida. Tempos de chamadas
+e amostras de heap Java não são FPS de apresentação, uso de VRAM ou homologação
+de hardware. O teste usa saves em memória e não substitui partidas completas.
+
+Conservar a rodada de playtests por profissão/dificuldade, com comparação de
+personagens novos/evoluídos e rotas. Depois, avaliar sessões longas, Alt+Tab,
+resoluções e retomada em hardware Windows real. O incremento de 28/11/2026
+acrescenta logs Java e diagnóstico/exportação manual pelo menu. Procedimento
+e limites em [diagnóstico local](MARCO_7_DIAGNOSTICO_LOCAL.md), com
+[validação por marcos](RETOMADA_DIAGNOSTICO_LOCAL.md).
+O preparo de arte/áudio e materiais de divulgação segue em paralelo ao Submundo;
+a expansão completa de regiões continua em E6, conforme o recorte consolidado.
 
 ## Preparação da versão comercial
 
+A proteção de [foco e retomada](MARCO_7_FOCO_E_PAUSA.md) suspende partida e menus
+ao Alt+Tab/minimizar. Os ensaios automatizados não substituem o teste visível em
+monitores/HiDPI e outro hardware. [Estado do incremento](RETOMADA_FOCO_E_PAUSA.md).
+
+A primeira entrega do inventário é a [ficha do personagem](MARCO_7_FICHA_DO_PERSONAGEM.md):
+consulta de equipamento, atributos e recursos com o jogo pausado. Não altera
+economia ou escopo de itens guardáveis. [Validação e retomada](RETOMADA_FICHA_DO_PERSONAGEM.md).
+
+Antes de ampliar regiões, a verificação de
+[travessia integrada](MARCO_7_TRAVESSIA_INTEGRADA.md) conecta os sistemas de
+campanha e corrige a colisão diagonal nas quinas. Os cenários sintéticos
+complementam a rodada humana; não a encerram. Estado técnico e pacote atual:
+[marcos de retomada](RETOMADA_TRAVESSIA_SUBMUNDO.md).
+
 - [x] Definir o formato da campanha: tentativas completas de 30–40 minutos, com progressão narrativa persistente.
 - [ ] Fechar o conteúdo da 1.0: quantidade de arenas, inimigos, chefes, armas e NPCs.
-- [ ] Criar configurações persistentes, modo de tela e opção de remapear controles.
-- [x] Salvar metaprogressão fora da instalação: perfil, compras e eventos; retomada da tentativa continua em discussão.
+- [x] Criar configurações persistentes de áudio/vídeo/HUD, três modos de tela e remapeamento de teclado/mouse; revisão em outro hardware continua pendente.
+- [x] Salvar metaprogressão fora da instalação e retomar tentativas por checkpoints entre salas/áreas seguras; preservar o contrato nas mecânicas futuras.
 - [ ] Planejar localização e usar textos externos ao código.
 - [ ] Medir desempenho e memória em partidas e navegação prolongadas.
-- [ ] Incluir logs de falhas e um procedimento simples de suporte.
+- [x] Incluir logs locais de falhas Java e um procedimento simples de suporte; conferir os limites no guia de diagnóstico.
 - [ ] Criar arte de loja, capturas reais, trailer e descrição correspondente ao jogo.
 - [ ] Integrar conquistas/Cloud/controles apenas se fizerem parte do escopo anunciado.
 - [ ] Homologar cada sistema operacional que será listado na loja.
+
+### Modelo comercial e divulgação
+
+A campanha completa continua planejada até Zeus; lançar uma parte em Early
+Access é uma alternativa aberta, não uma decisão incorporada automaticamente
+do parecer. Comparar conteúdo jogável atual, orçamento e capacidade de manter
+atualizações antes de escolher o modelo. A Valve orienta vender o valor do build
+disponível e não depender de promessas futuras para justificá-lo.
+[Orientação oficial de Early Access](https://partner.steamgames.com/doc/store/earlyaccess).
+
+Preparar logo/capa, capturas e trailer curto a partir dos lotes reais de gameplay,
+com texto que explique o diferencial da Centelha e o estado do conteúdo. A página
+da loja pode ser preparada antes da campanha inteira; aprovação/publicação e
+eventuais despesas serão tratados quando o material estiver revisável.
+
+Trabalhar com uma amostra artística/sonora coerente primeiro. Revisão humana ou
+contratação profissional são opções de produção conforme orçamento; declarar
+conteúdo pré-gerado por IA distribuído no jogo continua no checklist abaixo,
+sem pressupor que a plataforma exija substituir toda a arte. Fontes oficiais
+de IA e Early Access conferidas em **30/11/2026**; rever requisitos e calendário
+ao preparar a submissão. O [parecer analisado](ANALISE_DO_FEEDBACK_2026_11.md)
+separa recomendações artísticas das regras de plataforma.
 
 ## Steam: passos externos ao projeto
 

@@ -12,6 +12,14 @@ public final class DivineVisuals {
     }
     public static void player(SpriteBatch batch,PilotArt art,PlayerState player,float x,float y,float time) {
         float cycle=(time*3)%1;
+        if(player.parry().active()) {
+            String key=player.getWeapon()==WeaponType.WAND?"aegis":"attack-"+WeaponVisuals.key(player.getWeapon());
+            batch.setColor(1,1,1,.8f);
+            WeaponVisuals.sprite(batch,art.expanded().effect(key,1-player.parry().windowRemaining()/ParryState.WINDOW_SECONDS),
+                x,y,28,28,player.parry().angle());
+            batch.setColor(Color.WHITE);
+        }
+        if(player.boons().focusReady())ring(batch,art,"resurrect",x,y,12,cycle,.55f);
         if(player.possuiAura())ring(batch,art,"water",x,y,player.getRaioAura(),cycle,.65f);
         if(player.isEscudoAtivo())ring(batch,art,"aegis",x,y,12,cycle,.8f);
         if(player.possuiImaXp())ring(batch,art,"magnet",x,y,15,cycle,.24f);
@@ -20,6 +28,11 @@ public final class DivineVisuals {
         if(player.boons().ambushReady())ring(batch,art,"lightning",x,y,10,cycle,.3f);
         if(player.boons().furyActive(player.getVida(),player.getVidaMaxima()))
             ring(batch,art,"fire",x,y-3,10,cycle,.25f);
+    }
+    /** Ground areas render below actors, keeping silhouettes and enemy telegraphs readable. */
+    public static void ground(SpriteBatch batch,PilotArt art,CombatEffects effects,float time) {
+        for(CombatEffects.FireZone zone:effects.zones())
+            ring(batch,art,"fire",zone.x,zone.y,zone.radius,(time*3)%1,.25f*Math.min(1,zone.remaining()*3));
     }
     public static void effects(SpriteBatch batch,PilotArt art,CombatEffects effects,
                                java.util.List<? extends CombatTarget> targets,float time) {
@@ -45,8 +58,11 @@ public final class DivineVisuals {
                 batch.setColor(Color.WHITE);
             } else {
                 String key=switch(flash.kind){case CURSE->"attack-curse";case SPELL->"attack-wand";
-                    case FIRE,CONVERGENCE->"fire";case ECHO->"water";case AMBUSH->"lightning";default->"quake";};
+                    case FIRE,CONVERGENCE,FIRE_TRAIL,ASH_STORM->"fire";case ECHO,TIDE->"water";
+                    case FOCUS->"resurrect";case AMBUSH->"lightning";default->"quake";};
                 ring(batch,art,key,flash.x,flash.y,flash.ox,progress,1-progress*.5f);
+                if(flash.kind==CombatEffects.Kind.ASH_STORM)
+                    ring(batch,art,"lightning",flash.x,flash.y,flash.ox*.8f,progress,.75f*(1-progress));
             }
         }
     }
@@ -55,7 +71,8 @@ public final class DivineVisuals {
             case POSEIDON->"water";case EGIDE,RESISTENCIA->"aegis";case CHOQUE->"lightning";
             case QUEIMADURA->"fire";case RESSURREICAO->"resurrect";case CURA,VIDA,VAMPIRISMO->"heal";
             case MAGNETISMO,INTELIGENCIA,RASTRO->"magnet";case AMPARO->"aegis";
-            case FUROR,CONVERGENCIA->"fire";case FOLEGO->"heal";case EMBOSCADA->"lightning";case ECO_DO_ESTIGE->"water";default->"quake";
+            case FUROR,CONVERGENCIA,RASTRO_DE_BRASA->"fire";case FOLEGO->"heal";case EMBOSCADA->"lightning";
+            case ECO_DO_ESTIGE->"water";case APARO->"aegis";case FOCO_DE_APOLO->"resurrect";default->"quake";
         };
         ring(batch,art,key,x,y,18+progress*8,progress,1-progress);
     }

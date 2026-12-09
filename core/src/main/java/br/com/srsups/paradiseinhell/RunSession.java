@@ -12,12 +12,48 @@ public final class RunSession {
     private final RunProgress progress;
     private final TutorialGuide tutorial;
     public TutorialGuide tutorial() { return tutorial; }
+    private final InsurgenceSpark spark = new InsurgenceSpark();
+    public InsurgenceSpark spark() { return spark; }
+    /** The current character's durable narrative event is the authority, never another save or the demo. */
+    void prepareSpark(boolean obtained) { spark.setUnlocked(!isDemo() && obtained); }
     private final PermanentBonuses permanent;
+    private PactTrial pact;
+    public PactTrial pact(){return pact;}
+    /** Profile preference is sampled only before the first starting context is captured. */
+    void prepareTraversalStyle(TraversalStyle style){
+        java.util.Objects.requireNonNull(style);
+        if(!isDemo()&&contextCapturePending&&progress.elapsed()==0&&progress.kills()==0&&completedArenas==0)
+            player.setTraversalStyle(style);
+    }
+    private RunContext context;
+    private boolean contextCapturePending;
+    public RunContext context(){return context;}
+    /** Called after initial profile preparation. Restored/legacy attempts can never acquire new starting facts. */
+    void captureInitialContext(){
+        if(!contextCapturePending)return;
+        contextCapturePending=false;
+        if(finished||progress.elapsed()!=0||progress.kills()!=0||arenaElapsed!=0||completedArenas!=0||!ranks.isEmpty()
+            ||player.getNivel()!=1||player.getXpAtual()!=0||statistics.hasCombatActivity()
+            ||player.getVida()!=player.getVidaMaxima()||player.getEstaminaAtual()!=player.getEstaminaMaxima()
+            ||!isDemo()&&!arenaId.equals(region.start()))return;
+        context=new RunContext(java.time.Instant.now().toString(),RunContext.CURRENT_REVISION,permanent,player.getWeaponRarity(),player.traversalStyle());
+    }
     private final RunEncounters encounters;
     private FarmerQuest farmerQuest = FarmerQuest.NOT_STARTED;
+    private RunSceneState guardianIntroState;
     private final RunRandom farmerRandom = new RunRandom();
     public boolean questEnabled() { return !isDemo() && region.id().equals(RegionDefinition.PROTOTYPE_ID); }
     public FarmerQuest farmerQuest() { return farmerQuest; }
+    public RunSceneState guardianIntroState() { return guardianIntroState; }
+    /** Records only presentation; checkpoint persistence and the release of combat belong to the room. */
+    public void finishGuardianIntro(boolean skipped) {
+        if(guardianIntroState==RunSceneState.COMPLETED||guardianIntroState==RunSceneState.SKIPPED)return;
+        requireActive();
+        if(guardianIntroState!=RunSceneState.PENDING||isDemo()||arena().kind()!=ArenaDefinition.Kind.BOSS_ROOM
+            ||player.estaMorto()||arenaComplete||bossDefeated||arenaElapsed!=0||arenaKills.values().stream().anyMatch(count->count!=0))
+            throw new IllegalStateException("Guardian introduction unavailable");
+        guardianIntroState=skipped?RunSceneState.SKIPPED:RunSceneState.COMPLETED;
+    }
     void prepareFarmerQuest(FarmerQuest value) {
         if (questEnabled() && value.ordinal() > farmerQuest.ordinal()) farmerQuest = value;
     }
@@ -65,6 +101,7 @@ public final class RunSession {
     private final EnumMap<Upgrade, Integer> ranks = new EnumMap<>(Upgrade.class);
     private final EnumMap<EnemyType, Integer> arenaKills = new EnumMap<>(EnemyType.class);
     private final java.util.Map<String, ArenaVariation> variations = new java.util.HashMap<>();
+    private final java.util.Map<String, RoomOmen> omens = new java.util.HashMap<>();
     private final RunRandom rewardRandom = new RunRandom();
     private final RunRandom boonRandom = new RunRandom();
     public java.util.Random boonRandom(){return boonRandom;}
@@ -83,9 +120,12 @@ public final class RunSession {
                        java.util.random.RandomGenerator random,String id,PlayerState restoredPlayer) {
         java.util.UUID.fromString(id);this.id=id;
         this.region = region;
+        pact=region!=null&&region.id().equals(RegionDefinition.PROTOTYPE_ID)?new PactTrial():PactTrial.legacy();
+        guardianIntroState=region!=null&&region.id().equals(RegionDefinition.PROTOTYPE_ID)?RunSceneState.PENDING:RunSceneState.LEGACY;
         this.difficulty = java.util.Objects.requireNonNull(difficulty);
         encounters = new RunEncounters(random, profession.luckMultiplier);
         this.permanent = java.util.Objects.requireNonNull(permanent);
+        contextCapturePending=restoredPlayer==null;
         player = restoredPlayer==null?new PlayerState(profession):restoredPlayer;
         if(restoredPlayer==null)permanent.apply(player);
         progress = new RunProgress(region == null);
@@ -97,7 +137,10 @@ public final class RunSession {
             java.util.Random variationRandom = new RunRandom();
             for (ArenaDefinition arena : region.arenas())
                 if (arena.kind() == ArenaDefinition.Kind.COMBAT) variations.put(arena.id(), ArenaVariation.draw(variationRandom));
+            omens.putAll(RoomOmen.draw(region,HordeSchedule.seedFor(id,"room-omens")));
+            statistics.roomContext(waveVariation(),omen());
         }
+        if(region==null)captureInitialContext();
     }
     public static RunSession demo() { return demo(Profession.CACADOR); }
     public static RunSession demo(Profession profession) { return demo(profession, GameDifficulty.MEDIUM); }
@@ -137,6 +180,23 @@ public final class RunSession {
         region().arena(destination);
         return variations.getOrDefault(destination, ArenaVariation.BALANCED);
     }
+    public RoomOmen omen() { return isDemo() ? RoomOmen.NONE : omen(arenaId); }
+    public RoomOmen omen(String destination) {
+        region().arena(destination);
+        return omens.getOrDefault(destination,RoomOmen.NONE);
+    }
+    public ArenaVariation waveVariation() { return omen().effectiveVariation(variation()); }
+    public ArenaVariation waveVariation(String destination) { return omen(destination).effectiveVariation(variation(destination)); }
+    /** Exact marginal bonus after a possible base currency reward; keeps difficulty rounding shared with the attempt. */
+    public String omenBonusDescription(int baseRewardObols) {
+        if (omen().bonusObols()>0) return "+"+(previewChestObols(baseRewardObols+omen().bonusObols())-previewChestObols(baseRewardObols))+" Óbolos ao retornar";
+        if (omen().bonusSouls()>0) return "+"+(GameDifficulty.wholeReward(soulHundredths+difficulty.rewardHundredths(omen().bonusSouls()))-earnedSouls())+" Almas ao retornar";
+        return "";
+    }
+    private void claimOmenBonus() {
+        addChestObols(omen().bonusObols());
+        if (omen().bonusSouls()>0) addSouls(omen().bonusSouls());
+    }
     public boolean canClaimArenaReward() {
         return !finished && !isDemo() && arenaComplete && !arenaRewardClaimed && arena().reward() != ArenaReward.NONE;
     }
@@ -149,9 +209,12 @@ public final class RunSession {
         requireReward(ArenaReward.RECOVERY_CHEST);
         boolean heal = preferHealth && player.getVida() < player.getVidaMaxima();
         int before = earnedObols();
+        String bonus=omenBonusDescription(heal?0:5);
         if (heal) player.curar(40); else addChestObols(5);
+        claimOmenBonus();
         arenaRewardClaimed = true;
-        return heal ? "+40 de vida" : "+" + (earnedObols() - before) + " óbolos ao retornar";
+        String result=heal ? "+40 de vida" : "+" + (earnedObols() - before) + " óbolos ao retornar";
+        return bonus.isEmpty()||!heal&&omen().bonusObols()>0?result:result+" | "+bonus;
     }
     public void claimBoonReward(Upgrade boon) {
         var options = arenaRewardChoices();
@@ -162,6 +225,7 @@ public final class RunSession {
             if (!options.contains(boon)) throw new IllegalArgumentException("Not an offered reward");
             applyUpgrade(boon);
         }
+        claimOmenBonus();
         arenaRewardClaimed = true;
     }
     private void requireReward(ArenaReward reward) {
@@ -196,6 +260,7 @@ public final class RunSession {
     public void advance(float delta) {
         requireActive();
         progress.advance(delta);
+        spark.advance(delta);
         statistics.advance(delta);
         if (!isDemo()) {
             arenaElapsed += delta;
@@ -217,6 +282,7 @@ public final class RunSession {
             arenaComplete = true;
             statistics.unlockExit();
             completedArenas++;
+            pact.completeRoom(arenaId);
         }
     }
     public boolean goalsMet() {
@@ -240,14 +306,42 @@ public final class RunSession {
         if (isDemo() || !arenaComplete || !arena().exits().contains(destination))
             throw new IllegalStateException("Unavailable route: " + destination);
         if (canClaimArenaReward()) throw new IllegalStateException("Collect the arena reward first");
+        if(pact.status()==PactTrial.Status.OFFERED)throw new IllegalStateException("Decide the pact before entering a room");
+        if(pact.status()==PactTrial.Status.READY)throw new IllegalStateException("Claim the pact before leaving");
+        pact.enterRoom(destination);
         statistics.enterRoom(destination,region.arena(destination).title(),player.getVida());
         arenaId = destination;
+        statistics.roomContext(arena().kind()==ArenaDefinition.Kind.COMBAT?waveVariation():null,
+            arena().kind()==ArenaDefinition.Kind.COMBAT?omen():null);
         arenaRewardClaimed = false; rewardChoices = null;
         arenaElapsed = 0;
         arenaComplete = false;
         arenaKills.clear();
         encounters.enterRoom();
         fury.enterRoom();
+    }
+    public boolean canOfferPact(String destination){
+        return questEnabled()&&!finished&&arenaComplete&&arenaId.equals(region.start())&&!player.estaMorto()
+            &&pact.status()==PactTrial.Status.AVAILABLE&&!canClaimArenaReward()
+            &&!encounters.blacksmithOpen()&&!encounters.farmerOpen()
+            &&arena().exits().contains(destination)&&(destination.equals("cinzas")||destination.equals("sombras"));
+    }
+    public void offerPact(String destination){
+        if(!canOfferPact(destination))throw new IllegalStateException("Pact offer unavailable");
+        pact.offer(destination);
+    }
+    public void decidePact(boolean accept){
+        requireActive();
+        if(isDemo()||!arenaComplete||!arenaId.equals(region.start())||player.estaMorto()
+            ||pact.status()!=PactTrial.Status.OFFERED)throw new IllegalStateException("Pact choice unavailable");
+        if(accept)pact.accept();else pact.decline();
+    }
+    public boolean claimPactReward(){
+        requireActive();
+        if(pact.status()==PactTrial.Status.CLAIMED)return false;
+        if(isDemo()||!arenaComplete||player.estaMorto()||!arenaId.equals(pact.destination())
+            ||pact.status()!=PactTrial.Status.READY)throw new IllegalStateException("Pact reward unavailable");
+        return pact.claim();
     }
     public int rank(Upgrade upgrade) { return ranks.getOrDefault(upgrade, 0); }
     public void applyUpgrade(Upgrade upgrade) {
@@ -261,23 +355,29 @@ public final class RunSession {
     public EnemyDifficulty enemyDifficulty() {
         EnemyDifficulty base = difficulty.apply(EnemyDifficulty.at(progress.elapsed(), isDemo() ? 0 : arena().difficultySeconds()));
         return isDemo() ? base : new EnemyDifficulty(base.healthMultiplier() * fury.healthMultiplier(),
-            base.damageMultiplier() * fury.damageMultiplier());
+            base.damageMultiplier() * fury.damageMultiplier()*pact.riskMultiplier(arenaId));
     }
     public float spawnInterval() {
         return Math.max(0.32f, 1.7f - difficultyTime() / 210) * (isDemo() ? 1 : arena().waveIntervalMultiplier() * fury.spawnMultiplier());
     }
     public int waveSize() { return 1 + (int) (difficultyTime() / 60); }
+    /** Correct at most one regular spawn while goals are still open. Living enemies already supply their goal. */
+    public java.util.List<EnemyType> balanceWave(java.util.List<EnemyType> wave,
+                                                java.util.function.ToIntFunction<EnemyType> alive) {
+        if (isDemo() || finished || arenaComplete || arena().kind() != ArenaDefinition.Kind.COMBAT) return wave;
+        return GoalSupply.balance(wave, arena().killGoals(), this::kills, alive);
+    }
     public void addChestObols(int amount) {
         requireActive();
         if (isDemo() || amount < 0) throw new IllegalArgumentException("Unavailable chest currency");
         chestObols = Math.addExact(chestObols, amount);
     }
     private int baseObols() { return Math.addExact(chestObols, Math.min(10, progress.kills() / 10) + (bossDefeated ? 10 : 0)); }
-    public int earnedObols() { return isDemo() ? 0 : difficulty.reward(baseObols()); }
+    public int earnedObols() { return isDemo() ? 0 : Math.addExact(difficulty.reward(baseObols()),pact.rewardObols()); }
     /** Whole coins this chest adds now; fractional remainder stays with the attempt. */
     public int previewChestObols(int amount) {
         if (isDemo() || amount < 0) throw new IllegalArgumentException("Unavailable chest currency");
-        return difficulty.reward(Math.addExact(baseObols(), amount)) - earnedObols();
+        return difficulty.reward(Math.addExact(baseObols(), amount)) - difficulty.reward(baseObols());
     }
     private void addSouls(int base) {
         soulHundredths = Math.addExact(soulHundredths, difficulty.rewardHundredths(base));
@@ -287,12 +387,15 @@ public final class RunSession {
         if (!canSettle()) throw new IllegalStateException("Return already settled or unavailable");
         settled = true;
     }
-    public void end() { statistics.end(player.getVida()); finished = true; necromancy.clear(); }
+    public void end() { pact.finish();statistics.end(player.getVida()); finished = true; necromancy.clear(); }
     public RunSession newAttempt() {
         RunSession next = new RunSession(region, player.getProfession(), permanent, difficulty, new RunRandom());
         if (encounters.regionMaterialClaimed()) next.encounters.blockRegionMaterial();
         if (!isDemo() && player.getWeaponRarity() == WeaponRarity.RARE) next.player.forgeWeapon();
         next.prepareFarmerQuest(farmerQuest);
+        next.prepareSpark(spark.unlocked());
+        next.prepareTraversalStyle(player.traversalStyle());
+        next.captureInitialContext();
         return next;
     }
     private void requireActive() { if (finished) throw new IllegalStateException("Attempt has ended"); }
@@ -308,11 +411,15 @@ public final class RunSession {
         SnapshotJson.put(root,"arenaRewardClaimed",arenaRewardClaimed);SnapshotJson.put(root,"chestObols",chestObols);
         SnapshotJson.put(root,"soulHundredths",soulHundredths);SnapshotJson.put(root,"pendingForgeMaterials",pendingForgeMaterials);
         SnapshotJson.put(root,"farmerQuest",farmerQuest.name());
+        SnapshotJson.put(root,"guardianIntroState",guardianIntroState.name());
+        if(context!=null)root.addChild("context",context.json());
         JsonValue bonuses=new JsonValue(JsonValue.ValueType.object);
         SnapshotJson.put(bonuses,"vitality",permanent.vitality());SnapshotJson.put(bonuses,"strength",permanent.strength());
         SnapshotJson.put(bonuses,"agility",permanent.agility());SnapshotJson.put(bonuses,"endurance",permanent.endurance());
         SnapshotJson.put(bonuses,"recovery",permanent.recovery());SnapshotJson.put(bonuses,"armor",permanent.armor());root.addChild("permanent",bonuses);
         root.addChild("player",player.checkpointState());root.addChild("progress",progress.checkpointState());
+        root.addChild("spark",spark.checkpointState());
+        root.addChild("pact",pact.checkpointState());
         root.addChild("statistics",statistics.checkpointState());root.addChild("encounters",encounters.checkpointState());
         root.addChild("necromancy",necromancy.checkpointState());root.addChild("fury",fury.checkpointState());
         root.addChild("farmerRandom",farmerRandom.checkpointState());root.addChild("rewardRandom",rewardRandom.checkpointState());root.addChild("boonRandom",boonRandom.checkpointState());
@@ -320,15 +427,21 @@ public final class RunSession {
         for(Upgrade upgrade:Upgrade.values())if(rank(upgrade)>0)SnapshotJson.put(boonRanks,upgrade.name(),rank(upgrade));root.addChild("ranks",boonRanks);
         for(EnemyType type:EnemyType.values())if(kills(type)>0)SnapshotJson.put(kills,type.name(),kills(type));root.addChild("arenaKills",kills);
         for(ArenaDefinition definition:region.arenas())if(variations.containsKey(definition.id()))SnapshotJson.put(draws,definition.id(),variations.get(definition.id()).name());root.addChild("variations",draws);
+        JsonValue events=new JsonValue(JsonValue.ValueType.object);
+        for(ArenaDefinition definition:region.arenas())if(RoomOmen.eligible(region,definition))SnapshotJson.put(events,definition.id(),omen(definition.id()).name());
+        root.addChild("omens",events);
         JsonValue choices=new JsonValue(rewardChoices==null?JsonValue.ValueType.nullValue:JsonValue.ValueType.array);
         if(rewardChoices!=null)for(Upgrade choice:rewardChoices)choices.addChild(new JsonValue(choice.name()));root.addChild("rewardChoices",choices);
         return root;
     }
     public static RunSession fromCheckpointState(RegionDefinition region,JsonValue root){
         java.util.Objects.requireNonNull(region);
-        SnapshotJson.object(root,"id","characterId","characterBound","attemptSequence","regionId","regionFingerprint","profession","difficulty",
+        String[] fields={"id","characterId","characterBound","attemptSequence","regionId","regionFingerprint","profession","difficulty",
             "arenaId","arenaElapsed","arenaComplete","completedArenas","arenaRewardClaimed","chestObols","soulHundredths","pendingForgeMaterials","farmerQuest",
-            "permanent","player","progress","statistics","encounters","necromancy","fury","farmerRandom","rewardRandom","boonRandom","ranks","arenaKills","variations","rewardChoices");
+            "permanent","player","progress","statistics","encounters","necromancy","fury","farmerRandom","rewardRandom","boonRandom","ranks","arenaKills","variations","rewardChoices"};
+        for(String optional:java.util.List.of("omens","guardianIntroState","context","spark","pact"))
+            if(root!=null&&root.has(optional))fields=java.util.stream.Stream.concat(java.util.Arrays.stream(fields),java.util.stream.Stream.of(optional)).toArray(String[]::new);
+        SnapshotJson.object(root,fields);
         String regionId=SnapshotJson.text(root,"regionId"),fingerprint=SnapshotJson.text(root,"regionFingerprint");
         if(!region.id().equals(regionId)||!RunCheckpoint.fingerprint(region).equals(fingerprint))throw SnapshotJson.invalid("conteúdo da região alterado");
         String id=SnapshotJson.text(root,"id"),characterId=SnapshotJson.text(root,"characterId");
@@ -343,12 +456,20 @@ public final class RunSession {
         PlayerState player=PlayerState.fromCheckpointState(SnapshotJson.required(root,"player"));
         if(player.getProfession()!=profession||player.estaMorto())throw SnapshotJson.invalid("profissão ou vida");
         RunSession result=new RunSession(region,profession,permanent,difficulty,new RunRandom(0),id,player);
+        result.context=root.has("context")?RunContext.fromJson(root.get("context")):null;
+        if(result.context!=null&&(!result.context.initialBonuses().equals(permanent)
+            ||result.context.initialRarity()==WeaponRarity.RARE&&player.getWeaponRarity()!=WeaponRarity.RARE
+            ||result.context.initialTraversalStyle()!=player.traversalStyle()))
+            throw SnapshotJson.invalid("contexto inicial da tentativa");
         result.bindCharacter(characterId);result.attemptSequence=SnapshotJson.longInteger(root,"attemptSequence",0,Long.MAX_VALUE);
         result.arenaId=SnapshotJson.text(root,"arenaId");region.arena(result.arenaId);
         result.arenaElapsed=SnapshotJson.nonNegative(root,"arenaElapsed");result.arenaComplete=SnapshotJson.flag(root,"arenaComplete");
         result.completedArenas=SnapshotJson.integer(root,"completedArenas",0,region.arenas().size());result.arenaRewardClaimed=SnapshotJson.flag(root,"arenaRewardClaimed");
         result.chestObols=SnapshotJson.integer(root,"chestObols",0,Integer.MAX_VALUE);result.soulHundredths=SnapshotJson.longInteger(root,"soulHundredths",0,(long)Integer.MAX_VALUE*100);
         result.pendingForgeMaterials=SnapshotJson.integer(root,"pendingForgeMaterials",0,1);result.farmerQuest=SnapshotJson.enumValue(root,"farmerQuest",FarmerQuest.class);
+        result.guardianIntroState=root.has("guardianIntroState")?SnapshotJson.enumValue(root,"guardianIntroState",RunSceneState.class):RunSceneState.LEGACY;
+        if(root.has("spark"))result.spark.restoreCheckpointState(SnapshotJson.required(root,"spark"));
+        result.pact=root.has("pact")?PactTrial.fromCheckpointState(SnapshotJson.required(root,"pact")):PactTrial.legacy();
         result.progress.restoreCheckpointState(SnapshotJson.required(root,"progress"));result.statistics.restoreCheckpointState(SnapshotJson.required(root,"statistics"));
         result.encounters.restoreCheckpointState(SnapshotJson.required(root,"encounters"));result.necromancy.restoreCheckpointState(SnapshotJson.required(root,"necromancy"));
         result.fury.restoreCheckpointState(SnapshotJson.required(root,"fury"));result.farmerRandom.restoreCheckpointState(SnapshotJson.required(root,"farmerRandom"));
@@ -374,6 +495,27 @@ public final class RunSession {
             result.variations.put(draw.name,SnapshotJson.enumValue(draws,draw.name,ArenaVariation.class));
         }
         for(ArenaDefinition arena:region.arenas())if(arena.kind()==ArenaDefinition.Kind.COMBAT&&!result.variations.containsKey(arena.id()))throw SnapshotJson.invalid("variação ausente");
+        result.omens.clear();
+        if(root.has("omens")) {
+            JsonValue events=SnapshotJson.required(root,"omens");
+            if(!events.isObject()||events.size>region.arenas().size())throw SnapshotJson.invalid("presságios");
+            seen.clear();
+            for(JsonValue event:events) {
+                if(!seen.add(event.name)||!RoomOmen.eligible(region,region.arena(event.name)))throw SnapshotJson.invalid("presságio da sala");
+                RoomOmen omen=SnapshotJson.enumValue(events,event.name,RoomOmen.class);
+                result.omens.put(event.name,omen);
+            }
+            for(ArenaDefinition arena:region.arenas())if(RoomOmen.eligible(region,arena)&&!result.omens.containsKey(arena.id()))throw SnapshotJson.invalid("presságio ausente");
+            java.util.Set<RoomOmen> assigned=java.util.EnumSet.noneOf(RoomOmen.class);int position=0;
+            for(ArenaDefinition arena:region.arenas().stream().filter(value->RoomOmen.eligible(region,value))
+                .sorted(java.util.Comparator.comparing(ArenaDefinition::id)).toList()) {
+                if(position++%3==0)assigned.clear();RoomOmen omen=result.omen(arena.id());
+                if(omen!=RoomOmen.NONE&&!assigned.add(omen))throw SnapshotJson.invalid("presságio repetido");
+            }
+        } else {
+            // Old attempts keep their original rooms, even after another save/reload cycle.
+            for(ArenaDefinition arena:region.arenas())if(RoomOmen.eligible(region,arena))result.omens.put(arena.id(),RoomOmen.NONE);
+        }
         JsonValue choices=SnapshotJson.required(root,"rewardChoices");
         if(choices.isNull())result.rewardChoices=null;
         else{
@@ -389,6 +531,7 @@ public final class RunSession {
         result.validateCheckpointState();return result;
     }
     private void validateCheckpointState(){
+        validatePactState();
         if(statistics.checkpointEnded()||!statistics.checkpointRoomId().equals(arenaId)||statistics.checkpointKills()!=progress.kills()
             ||Math.abs(statistics.checkpointElapsed()-progress.elapsed())>Math.max(.05f,progress.elapsed()*.0001f)
             ||arenaElapsed>progress.elapsed()+.05f)throw SnapshotJson.invalid("estatísticas da tentativa");
@@ -397,5 +540,32 @@ public final class RunSession {
             ||!arenaComplete&&rewardChoices!=null||rewardChoices!=null&&arena().reward()!=ArenaReward.RARE_BOON)
             throw SnapshotJson.invalid("progresso da sala");
         if(!questEnabled()&&farmerQuest!=FarmerQuest.NOT_STARTED)throw SnapshotJson.invalid("promessa fora da região");
+        if(!questEnabled()&&guardianIntroState!=RunSceneState.LEGACY
+            ||guardianIntroState==RunSceneState.PENDING&&arena().kind()==ArenaDefinition.Kind.BOSS_ROOM&&arenaElapsed>0)
+            throw SnapshotJson.invalid("apresentação do Guardião");
+    }
+    private void validatePactState(){
+        var status=pact.status();String target=pact.destination();
+        if(!questEnabled()&&status!=PactTrial.Status.LEGACY)throw SnapshotJson.invalid("pacto fora da região");
+        if(!target.isEmpty()&&(!region.arena(region.start()).exits().contains(target)
+            ||region.arena(target).kind()!=ArenaDefinition.Kind.COMBAT))throw SnapshotJson.invalid("destino do pacto");
+        switch(status){
+            case OFFERED,ACCEPTED -> {
+                if(!arenaId.equals(region.start())||!arenaComplete||!arena().exits().contains(target)
+                    ||canClaimArenaReward()||encounters.blacksmithOpen()||encounters.farmerOpen())throw SnapshotJson.invalid("oferta do pacto");
+            }
+            case ACTIVE -> {
+                if(!arenaId.equals(target)||arenaComplete)throw SnapshotJson.invalid("pacto ativo");
+            }
+            case READY -> {
+                if(!arenaId.equals(target)||!arenaComplete)throw SnapshotJson.invalid("pacto pronto");
+            }
+            case CLAIMED -> {
+                if(arenaId.equals(region.start())||arenaId.equals(target)&&!arenaComplete
+                    ||!arenaId.equals(target)&&!region.arena(target).exits().contains(arenaId))throw SnapshotJson.invalid("recompensa do pacto");
+            }
+            case FAILED -> throw SnapshotJson.invalid("pacto encerrado em tentativa viva");
+            default -> { }
+        }
     }
 }

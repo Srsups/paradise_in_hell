@@ -8,6 +8,98 @@ minutos de sobrevivência ou com a morte do jogador. Já inclui áudio e efeitos
 ainda precisa de balanceamento com jogadores, revisão sonora e artística antes da publicação.
 O plano de conclusão está em [docs/PLANO_DE_LANCAMENTO.md](docs/PLANO_DE_LANCAMENTO.md).
 
+**Etapa atual — atualização de 08/12/2026:** E4,
+[Pacto de Caronte e Passo da Travessia](docs/E4_PACTO_E_TRAVESSIA.md),
+implementado e tecnicamente verificado. Antes de Cinzas/Sombras, uma oferta voluntária
+acrescenta 25% ao dano dos inimigos daquela sala. Cumprir as três metas e sair
+vivo conquista **15 Óbolos extras fixos** e desbloqueia um estilo pessoal de
+dash: 25% mais duração por 50% mais recarga, escolhido gratuitamente no altar.
+Recusar retorna à rota e mantém a tentativa. Os 877 testes e a aprovação do
+pacote de E3 pertencem ao lote anterior; E4 passou em **910 testes unitários
+sem falhas, OpenGL focado/completo e execução nativa Windows**. Este incremento tem sua própria
+[retomada](docs/RETOMADA_E4_RISCO_E_ESCOLHAS.md). E3 continua aberto aos playtests.
+Depois vêm a consolidação visual/sonora e o recorte da demo em E5, seguidos da
+expansão por região. **Playtests acompanham o desenvolvimento em paralelo**,
+usando os relatórios existentes.
+[Sequência atual e critérios](docs/ROTEIRO_DE_MELHORIAS.md#sequência-atual-de-desenvolvimento)
+e [análise do parecer recebido](docs/ANALISE_DO_FEEDBACK_2026_11.md).
+O [primeiro lote de E1](docs/E1_IMPACTO_DO_COMBATE.md) está implementado:
+pausa seletiva de impacto, tremor ajustável, números de dano efetivo e sete sons
+piloto. **F2 → HUD E EFEITOS → EFEITOS DE COMBATE** configura essas opções.
+[Estado da validação e retomada](docs/RETOMADA_E1_IMPACTO_DO_COMBATE.md).
+Os lotes seguintes de conteúdo permanecem no roteiro; Early Access continua em avaliação.
+Os registros abaixo preservam o histórico técnico.
+
+O [piloto jogável da Centelha — E2](docs/E2_CENTELHA_JOGAVEL.md) está implementado:
+depois da conquista narrativa, **Espaço + mira** rompe proteções temporárias de
+Carrasco/Guardião nas tentativas seguintes. Recarga de 12 s, preservada em
+checkpoints; ação remapeável por F3 e controles antigos migrados sem conflito.
+Não aparece na demo de cinco minutos. [Validação e retomada](docs/RETOMADA_E2_CENTELHA.md).
+**771 testes de lógica, OpenGL do piloto/completo e pacote Windows aprovados.**
+O [lote de dádivas e combinações de E2](docs/E2_DADIVAS_E_SINERGIAS.md) está
+implementado e **tecnicamente verificado em 03/12/2026**: Aparo de Atena, Rastro de Héstia e
+Foco de Apolo ampliam o catálogo para **25 dádivas**. Maré do Estige combina
+Poseidon + Eco; Tempestade de Cinzas combina Faísca + Brasa. As combinações
+ativam automaticamente ao reunir os componentes. **Tab → Combinações**, ou
+**J** dentro da consulta, explica os requisitos e o estado de cada par.
+Aparo usa Defesa (**botão direito** por padrão, ação `GUARD` remapeável em F3)
+com armas de curto alcance ou varinha. Checkpoints v3 conservam os estados
+temporários, lendo os legados; novas tentativas apagam as dádivas.
+A revisão de balanceamento usada no lote E2 foi
+`submundo-2026-12-03-dadivas-r1`. **801 testes unitários sem falhas, OpenGL
+focado/completo e execução nativa do pacote Windows aprovados em 03/12/2026.**
+Os playtests humanos de equilíbrio e leitura continuam pendentes e acompanham
+o desenvolvimento em paralelo.
+
+O [primeiro lote de E3](docs/E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md) introduz o Arauto
+nas ondas normais da campanha, conservando as três metas. O Carrasco chega após
+a convocação do Guardião com retrato, voo e pouso sem dano; **Enter/E/clique**
+avança a fala, **Espaço** pausa e **Esc** pula para o pouso, sem cancelar o
+encontro. Os novos encontros usam `submundo-2026-12-06-encontros-r1` nas partidas
+novas. Os schemas de save continuam os mesmos. **824 testes unitários sem falhas,
+OpenGL focado/completo e execução nativa do pacote Windows aprovados em
+06/12/2026.** Avaliação de equilíbrio e apresentação continua nos playtests.
+
+O [segundo lote de E3](docs/E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md) acrescenta o
+Destilador apenas às ondas normais da campanha: suas poças têm aviso fixo de
+1,5 s, expiram e desaparecem ao derrotá-lo ou tirá-lo da tela. Arqueiros e
+Destilador compartilham o limite de especialistas à distância. O Arauto não o
+protege; os bandos limpam e suspendem seus campos. A colisão usa a máscara real
+do jogador e o perigo de chão não pode ser aparado/defendido. **844 testes
+unitários sem falhas, OpenGL focado/completo e execução nativa do pacote Windows
+aprovados em 07/12/2026.** A pressão e a leitura continuam nos playtests paralelos.
+Novas partidas usam `submundo-2026-12-06-terreno-r1`; metas, schemas e checkpoint
+seguro são preservados. [Retomada](docs/RETOMADA_E3_CONTROLE_DE_TERRENO.md).
+
+O [terceiro lote de E3](docs/E3_COMPOSICOES_DE_ENCONTROS.md) organiza as ondas
+normais em grupos de três, inclusive quando cada onda inicial tem um único
+inimigo. Os papéis disponíveis são escolhidos por um baralho próprio de cada
+tentativa/sala; as quotas são consumidas quando o inimigo aparece de verdade.
+A aproximação segue uma faixa fora da câmera atual e procura posições válidas
+quando há estruturas. Os inimigos já presentes continuam onde estavam.
+As metas, a cadência e os limites dos rápidos e especialistas são preservados.
+Não há contador ou painel novo. A demo conserva seu fluxo anterior. Novas
+partidas deste lote usam `submundo-2026-12-07-composicoes-r1`. **862 testes unitários
+sem falhas, erros ou testes ignorados, OpenGL focado/completo e execução nativa
+do pacote Windows aprovados em 07/12/2026.** O ZIP foi auditado, incluindo as
+403 classes e os 69 assets. Os playtests de pressão, leitura e variedade
+continuam em paralelo.
+[Marcos de retomada](docs/RETOMADA_E3_COMPOSICOES.md).
+
+O [quarto lote de E3](docs/E3_ARENA_DO_GUARDIAO.md) acrescenta selos de raio 22
+às bordas durante a segunda fase do Guardião: aviso de 2,4 s, atividade de 3 s
+e descanso de 2,2 s. O dano base 10 recebe a dificuldade da sala; a recarga
+compartilhada impede somar impactos de círculos sobrepostos. É possível sair
+andando sem bônus; os demais ataques do chefe continuam perigosos no centro.
+O chão não pode ser defendido/aparado. A Queda inteira suspende os selos,
+incluindo a recuperação, e o aviso completo volta na próxima orientação.
+O visual reutiliza sprites existentes sob os atores, sem novo painel. Não há
+mudança nos schemas ou no mapa. Novas tentativas usam `submundo-2026-12-07-arena-r1`.
+**877 testes unitários aprovados, incluindo 15 novos, sem falhas, erros ou
+testes ignorados. OpenGL focado/completo e execução nativa Windows aprovados
+em 07/12/2026**, com 409 classes, 69 recursos, guia e runtime do ZIP auditados.
+[Marcos de retomada](docs/RETOMADA_E3_ARENA_DO_GUARDIAO.md).
+
 O feedback dos playtests de 13/10/2026 foi consolidado no
 [roteiro de melhorias](docs/ROTEIRO_DE_MELHORIAS.md). O **marco 1 está implementado**:
 HUD essencial com barra de XP, áudio do Carrasco conforme visibilidade e Guardião
@@ -23,7 +115,7 @@ na caminhada e transição curta ao virar. As oito profissões têm respiração
 inclusive na seleção de classe. Caronte, altar e travessia têm sprites animadas no refúgio,
 onde os ataques ficam desativados. As armas
 fazem parte dos quadros de caminhada/ataque; seus ícones isolados ficam na forja.
-A escolha de dádiva cobre a tela inteira e cada uma das 22 dádivas tem seu ícone.
+A escolha de dádiva cobre a tela inteira e cada uma das 25 dádivas tem seu ícone.
 Caronte e protagonista usam retratos no diálogo: Enter/E/clique revela ou avança
 uma fala; T alterna texto gradual/instantâneo.
 [Entrega inicial](docs/EXPANSAO_VISUAL.md) e
@@ -141,6 +233,86 @@ ou erros**; a integração gráfica e a execução nativa do pacote Windows fora
 O comparativo indica maior espera pela meta dos rápidos e mais XP potencial em
 algumas variações; esses efeitos precisam ser avaliados nas partidas.
 [Regras, arte e critérios das partidas](docs/MARCO_7_HORDAS_E_VOADORES.md).
+
+Em **19/11/2026**, o [ajuste do fornecimento das metas](docs/MARCO_7_FLUXO_DAS_METAS.md)
+passa a favorecer o grupo proporcionalmente menos abastecido, contando abates
+e inimigos vivos. Troca no máximo um membro por onda normal, preservando seu
+tamanho, os limites de rápidos e os bandos homogêneos. A prioridade termina
+quando a passagem é liberada. No piso técnico Estige/Hordas mistas, a mediana
+cai de 142,08 para 94,17 s e a XP potencial média de 391,37 para 184,85.
+**547 testes de lógica, integração OpenGL e execução nativa do pacote Windows aprovados**.
+O efeito na pressão dos rápidos e nas dádivas antes do chefe exige partidas.
+
+O incremento seguinte de [presságios nas rotas](docs/MARCO_7_PRESSAGIOS_E_ROTAS.md)
+acrescenta Ninhada do Estige, Procissão de Ferro e Vigília dos Arqueiros às salas
+opcionais. Os cartões anunciam composição, primeiro bando e bônus de conclusão;
+o sorteio é fixo na tentativa e preservado pelos checkpoints. Os bônus são
+recebidos com a recompensa existente, uma vez. Estige, demo e rota direta ao
+Guardião conservam seu comportamento. Relatórios novos registram o presságio
+e a variação efetiva; dados antigos continuam desconhecidos. **572 testes de lógica
+passaram**, com integração OpenGL e execução nativa Windows aprovadas. O baseline inclui `omens.csv`
+com 18 cenários; dificuldade e economia ainda dependem de partidas.
+
+Em **20/11/2026**, o [piloto do encontro com o Guardião](docs/MARCO_7_CUTSCENE_DO_GUARDIAO.md)
+implementa entrada automática, conversa encenada, câmera, gesto e objeto
+acionados por eventos. Concluir/pular grava um checkpoint antes de liberar a
+luta; falha conserva a arena para retry. A abertura atual é preservada.
+**596 testes de lógica, integração OpenGL e execução nativa Windows aprovados**.
+O [registro de retomada](docs/RETOMADA_CUTSCENE_GUARDIAO.md) conserva os marcos,
+arquivos, logs e próxima ação em caso de interrupção. O teste isolado da cena
+é `lwjgl3:guardianSceneSmoke`. A cena aparece em tentativas novas; checkpoints
+antigos conservam o comportamento anterior.
+
+A **galeria de cenas** no menu (**CENAS [G]**) permite rever a abertura e o
+encontro com o Guardião sem iniciar combate nem modificar saves, checkpoints
+ou recompensas. **I** conserva o atalho direto para a abertura. O roteiro do
+encontro fica em [guardian-intro.json](core/assets/cinematics/guardian-intro.json),
+com atores identificados independentemente do nome exibido nas falas.
+O encontro começa imediatamente ao entrar na arena, com caminhada dirigida.
+Guardião e protagonista usam retratos próprios no diálogo; a nova ilustração
+do Guardião acompanha sua armadura e seu manto.
+Os marcos deste incremento estão no
+[registro de retomada](docs/RETOMADA_NARRATIVA_E_PREVIAS.md).
+Galeria, entrada automática e retratos foram verificados com **611 testes de
+lógica, OpenGL completo e execução nativa Windows**. O ZIP inclui o novo retrato
+e o roteiro externo, conferidos por hash.
+
+Em **21/11/2026**, foi implementado o registro do **contexto inicial das
+partidas**: data UTC, revisão do balanceamento, seis níveis do altar e raridade
+inicial da arma. A última página do resumo (**R**) permite consultar esses
+dados; a exportação (**E**) os inclui em JSON/CSV. Checkpoints conservam o
+registro inicial e os relatórios antigos continuam como não registrados.
+**631 testes de lógica, integração OpenGL e execução nativa Windows aprovados**.
+Implementação, logs e verificações deste lote:
+[marcos de retomada](docs/RETOMADA_CONTEXTO_DAS_PARTIDAS.md).
+
+O incremento de **estabilidade em sessões prolongadas** agrupa grandes
+acúmulos de cristais próximos no chão, conservando a XP base e o bônus aplicado
+ao coletar. Um ensaio OpenGL separado verifica carga sustentada, limites de
+entidades e descarte de recursos nas transições. Implementação e validação:
+[marcos de retomada](docs/RETOMADA_ESTABILIDADE_E_XP.md).
+**641 testes de lógica, OpenGL completo, ensaio de 600 segundos simulados e
+dez ciclos de telas, além da execução nativa Windows, aprovados**. Os recursos
+gráficos voltaram à referência após descarte; partidas humanas e outros
+hardwares continuam necessários para o aceite do Submundo.
+
+O **diagnóstico local** abre no menu por **D**. Duas páginas mostram tempos
+recentes/heap Java e ambiente técnico; **E** exporta JSON/CSV com instruções,
+sem incluir saves nem enviar dados. Falhas Java passam a ter um registro
+local limitado. Uso, limites e suporte:
+[diagnóstico local](docs/MARCO_7_DIAGNOSTICO_LOCAL.md),
+[retomada e validação](docs/RETOMADA_DIAGNOSTICO_LOCAL.md).
+**698 testes de lógica, smoke isolado, OpenGL completo e execução nativa
+Windows aprovados**, com conteúdo do pacote conferido por hash.
+
+O incremento de **travessia integrada do Submundo** liga
+salas, rotas/recompensas, retomada JSON, Guardião, resultado e nova tentativa.
+Também corrige a entrada diagonal do jogador nas quinas de estruturas.
+[Escopo dos cenários](docs/MARCO_7_TRAVESSIA_INTEGRADA.md) e
+[marcos de retomada](docs/RETOMADA_TRAVESSIA_SUBMUNDO.md).
+**698 testes, quatro jornadas sintéticas, OpenGL completo e pacote Windows
+aprovados.** Os cenários verificam fluxo e persistência; as partidas do autor
+continuam necessárias para orientar equilíbrio e apresentação.
 
 ## Direção da versão completa
 
@@ -293,6 +465,11 @@ não podem ser atribuídos a ações de combate. Este lote não inclui gamepad,
 combinações de teclas ou roda do mouse.
 [Ações, limites e resultados da validação](docs/MARCO_7_CONTROLES.md).
 
+Aparo de Atena reutiliza Defesa (`GUARD`), sem acrescentar uma ação remapeável:
+aperte no instante anterior ao impacto e mire na origem do ataque. O Guerreiro
+também conserva a defesa mantida. Dentro da consulta de dádivas aberta por Tab,
+o botão Combinações e J alternam sua lista de pares; J no refúgio mantém o diário.
+
 ## Protótipo da campanha
 
 No menu, clique em **Campanha: protótipo** ou pressione **C** e escolha um dos
@@ -310,7 +487,7 @@ São nove profissões em três páginas; os oito saves continuam em duas página
 
 Após escolher ou continuar um personagem, entre no **Refúgio do Estige**.
 Na primeira entrada de campanha, uma abertura pendente aparece depois de
-confirmar profissão/dificuldade e antes do refúgio. **I/ABERTURA no menu**
+confirmar profissão/dificuldade e antes do refúgio. **I ou CENAS [G] no menu**
 permite assistir sem criar personagem; **I no refúgio** revê sem modificar
 conquistas. Personagens antigos com tentativas anteriores não são obrigados
 a assistir. A demo não dispara a introdução automaticamente.
@@ -371,6 +548,9 @@ antes de aceitar um clique, evitando escolhas acidentais durante o combate.
 A escolha usa cartões largos em tela inteira, ícones distintos e informação de raridade.
 **Tab** consulta as dádivas já escolhidas, com os mesmos ícones, raridade e nível; setas trocam
 páginas. A lista pausa o combate e Esc ou Tab a fecha.
+Com a lista aberta, **C / FICHA [C]** alterna para a ficha do personagem; C volta
+às dádivas. No refúgio, Tab abre a ficha diretamente. Setas percorrem as duas
+páginas, sem adicionar números ao HUD de combate.
 
 As dádivas são classificadas pela força do efeito. No primeiro sorteio com todas
 as categorias disponíveis, as chances base são 70% Comum, 23% Rara, 6% Épica e
@@ -437,9 +617,11 @@ recuperar até 40 de vida ou receber 5 Óbolos. **Sombras** tem hordas mais inte
 e oferece uma dádiva extra **Rara ou superior**. As recompensas são escolhidas em
 segurança, uma vez por sala. Cada combate tem suas metas, reiniciadas ao entrar.
 
-Cada sala de combate sorteia um evento para a tentativa: hordas mistas, mais rápidos
-ou mais tanks. A escolha de caminho mostra o evento e a recompensa antes da entrada;
-reabrir a tela mantém o resultado. Regras: [docs/ROTAS_DO_SUBMUNDO.md](docs/ROTAS_DO_SUBMUNDO.md).
+Cada sala de combate sorteia uma variação de composição: hordas mistas, mais
+rápidos ou mais tanks. As salas opcionais também recebem os presságios Ninhada,
+Procissão ou Vigília, com bônus base de 6 Óbolos, 8 Óbolos ou 20 Almas.
+A escolha de caminho mostra efeito, primeiro bando e recompensa antes da entrada;
+reabrir ou retomar mantém o resultado. Regras: [docs/ROTAS_DO_SUBMUNDO.md](docs/ROTAS_DO_SUBMUNDO.md).
 Vida, XP, nível, profissão, arma, dádivas, limites, estamina e recargas continuam.
 Após morte ou vitória, **Enter no resultado retorna ao refúgio**. Abandonar com
 M durante a pausa retorna diretamente. Uma nova tentativa começa com vida cheia,
@@ -457,8 +639,9 @@ Entrar na sala, esperar ou apertar Enter não concede vitória.
 
 Na campanha, a vitória real do Submundo concede a **Centelha da Insurgência**.
 Depois da queda do Guardião e antes do resultado, sete falas encerram a primeira
-travessia. A Centelha permitirá ferir deuses no futuro; neste lote não altera
-atributos nem combate. O retorno ao refúgio é voluntário, para preparar a ascensão.
+travessia. A Centelha permitirá ferir deuses no futuro; seu piloto atual rompe
+proteções de Carrasco/Guardião em tentativas posteriores, sem alterar atributos.
+O retorno ao refúgio é voluntário, para preparar a ascensão.
 O rodapé deixa claro que a continuação está em desenvolvimento.
 
 O desfecho espera 1,5 s e a soltura do ataque. **Enter/E/Espaço/clique na fala**
@@ -482,6 +665,9 @@ e Armadura (+3 pontos percentuais de redução de dano por nível, até 15%).
 Setas/Anterior/Próxima mudam a página; 1–3 ou clique compram, mostrando valor atual
 e próximo. Reserva custa 6, 11, 16, 21, 26; regeneração 7, 12, 17, 22, 27;
 Armadura 5, 9, 13, 17, 21 Óbolos. Todas têm até cinco níveis.
+A última página, Travessia, permite escolher gratuitamente Normal ou o estilo
+desbloqueado pelo Pacto de Caronte, para novas tentativas. Checkpoint ou liquidação
+pendente bloqueiam essa troca; o estilo capturado é preservado na retomada.
 Armadura substitui a compra de alcance de coleta: níveis já comprados são convertidos
 sem custo. Perfis sem essas compras começam no nível zero. A redução soma com
 resistência, até 75% no total; Amparo reduz o dano restante durante sua ativação.
@@ -552,7 +738,21 @@ da missão aceita junto às dádivas.
 A Camponesa usa uma fala por etapa, com expressão correspondente, preservando
 a proteção de 1,5 s e a necessidade de soltar o mouse antes de aceitar por clique.
 
-Ainda faltam outros encontros, inventário geral e próximas regiões. A meta de 30–40 minutos
+O inventário começa pela [ficha de consulta](docs/MARCO_7_FICHA_DO_PERSONAGEM.md):
+TAB no refúgio; TAB → C durante a tentativa. Duas páginas mostram equipamento,
+atributos base/permanentes/atuais, recursos e progresso, mantendo o jogo pausado.
+[Estado e retomada](docs/RETOMADA_FICHA_DO_PERSONAGEM.md).
+**710 testes de lógica, smoke da ficha, OpenGL completo e pacote Windows aprovados**,
+com isolamento dos saves e conteúdo do pacote conferidos.
+
+Perder o foco da janela ou minimizar agora suspende a aplicação inteira. Ao
+voltar, solte os controles, confirme com **Enter / Esc / Continuar** e solte
+a confirmação. A tela, escolha, ficha ou cena anterior permanece no mesmo ponto.
+[Foco e retomada protegida](docs/MARCO_7_FOCO_E_PAUSA.md) e
+[marcos de retomada](docs/RETOMADA_FOCO_E_PAUSA.md).
+**723 testes de lógica, smoke de foco, OpenGL completo e pacote Windows aprovados**.
+O teste visível de Alt+Tab/monitores reais continua aberto.
+Ainda faltam outros encontros, definição de outros itens guardáveis e próximas regiões. A meta de 30–40 minutos
 pertence à campanha futura; vencer este chefe não conclui a história de Zeus.
 
 As arenas estão em [core/assets/campaign/submundo-prototype.json](core/assets/campaign/submundo-prototype.json).
@@ -594,6 +794,8 @@ Java, Gradle ou uma IDE. Os requisitos mínimos de hardware ainda serão medidos
 | Tamanho do HUD | F2 → TAMANHO DO HUD; barra/presets ajustam; Enter salva; Esc volta à imagem |
 | Controles no menu/refúgio/arena/chefe | F3; Enter salva; Esc cancela captura/volta; Delete remove associação |
 | Assistir/rever abertura no menu ou refúgio | I; Espaço pausa, Enter avança após 1,5 s, Esc pede pulo |
+| Galeria de cenas no menu | G; 1/I/Enter para abertura, 2/G para Guardião, Esc para voltar |
+| Diagnóstico local no menu | D; setas alternam páginas, E exporta, Esc volta |
 | Ativar/desativar dicas do personagem | H |
 | Retomar/rever desfecho conquistado no refúgio / resultado | V / C |
 | Revelar/avançar fala do desfecho | Enter, E, Espaço ou clique na fala; T alterna o texto; Esc adia |

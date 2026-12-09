@@ -190,6 +190,39 @@ tasks.register('smokeTest', JavaExec) {
   if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
 }
 
+tasks.register('guardianSceneSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks only the guardian cutscene in real OpenGL for resumable scene iteration.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--guardian-scene-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('sceneGallerySmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks gallery previews and progress isolation in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--scene-gallery-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('contextReportSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks recorded initial context, report pages and read-only exports in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--context-report-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
 tasks.named('packageWinX64') {
   inputs.file(rootProject.file('docs/DEMO_WINDOWS.txt'))
   doFirst {
@@ -200,4 +233,168 @@ tasks.named('packageWinX64') {
       rename { 'LEIA-ME.txt' }
     }
   }
+}
+
+tasks.register('xpCompactionSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks live XP compaction, pickup multipliers, paused overlays and safe-room collection.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--xp-compaction-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('stabilitySmoke', JavaExec) {
+  group = 'verification'
+  description = 'Runs a separate synthetic ten-minute simulation and warmed graphics-lifecycle checks.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.StabilitySmoke'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('diagnosticsSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks read-only session diagnostics, measured/empty pages and manual export retry in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--diagnostics-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('campaignJourneySmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks complete persisted Underworld journeys, safe-point reloads and one-time victory settlement.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--campaign-journey-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('playerMovementSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks diagonal player collision against structure corners, sliding and open movement.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--player-movement-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('characterSheetSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks character sheet snapshots, read-only progression and frozen refuge/combat overlays in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--character-sheet-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('focusPauseSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks global focus/minimization suspension, exact modal preservation and fresh return input in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--focus-pause-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('combatImpactSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks selective combat hit-stop, stable aim, buffered inputs and comfort settings in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--combat-impact-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('insurgenceSparkSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks earned Spark eligibility, elite ward rupture, input, cooldown and persistence in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--spark-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('boonBehaviorSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks learned parry input, fire trail, focus, automatic combinations, checkpoints and the full boon UI in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--boon-behavior-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('encounterSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks the Carrasco entrance, protected input, frozen world and the interruptible herald role in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--encounters-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('distillerSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks fixed ground warnings, walking escape, shared field damage, ownership, frozen input and controller sprites in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--distiller-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('compositionSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks three-wave campaign families, exact typed goals, role caps, offscreen approaches, frozen modals and checkpoint replay in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--composition-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('guardianArenaSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks phase-two arena seals, walking escape, shared ground damage, full leap cancellation, modal clocks and room-start replay in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--guardian-arena-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('pactSmoke', JavaExec) {
+  group = 'verification'
+  description = 'Checks optional pact decisions, safe checkpoint replay, one-room risk, exact rewards and permanent traversal choices in real OpenGL.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'br.com.srsups.paradiseinhell.lwjgl3.DemoSmokeTest'
+  args '--pact-only'
+  workingDir = rootProject.projectDir
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
 }

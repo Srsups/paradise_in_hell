@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 /** Complete immutable bindings; changes never leave an action without a usable input. */
 public final class ControlSettings {
     public static final int MAX_BINDINGS = 2;
+    public static final int CURRENT_VERSION = 2;
     public static final class UnsupportedVersion extends IllegalArgumentException {
         public UnsupportedVersion() { super("Versão de controles não suportada."); }
     }
@@ -117,11 +118,12 @@ public final class ControlSettings {
         inputs.put(ControlAction.OPEN_CHEST, List.of(InputBinding.key(Input.Keys.F)));
         inputs.put(ControlAction.SWITCH_TOOL, List.of(InputBinding.key(Input.Keys.Q)));
         inputs.put(ControlAction.BOONS, List.of(InputBinding.key(Input.Keys.TAB)));
+        inputs.put(ControlAction.SPARK, List.of(InputBinding.key(Input.Keys.SPACE)));
         return new ControlSettings(inputs);
     }
     public String toJson() {
         JsonValue root = new JsonValue(JsonValue.ValueType.object);
-        root.addChild("version", new JsonValue(1L));
+        root.addChild("version", new JsonValue((long)CURRENT_VERSION));
         JsonValue actions = new JsonValue(JsonValue.ValueType.array);
         root.addChild("bindings", actions);
         for (ControlAction action : ControlAction.values()) {
@@ -145,7 +147,8 @@ public final class ControlSettings {
         // Inspect the version before this version's exact field schema: a newer file can add fields.
         JsonValue version = root.require("version");
         if (!version.isLong()) throw new IllegalArgumentException("Versão de controles inválida.");
-        if (version.asLong() != 1) throw new UnsupportedVersion();
+        long schema=version.asLong();
+        if (schema != 1 && schema != CURRENT_VERSION) throw new UnsupportedVersion();
         fields(root, Set.of("version", "bindings"));
         JsonValue actions = root.require("bindings");
         if (!actions.isArray()) throw new IllegalArgumentException("Lista de comandos inválida.");
@@ -168,7 +171,28 @@ public final class ControlSettings {
             }
             values.put(action, parsed);
         }
+        if(schema==1) {
+            // Version 1 predates SPARK. Preserve every original association, including a remapped Space.
+            if(values.containsKey(ControlAction.SPARK)||values.size()!=ControlAction.values().length-1)
+                throw new IllegalArgumentException("Ações da versão anterior dos controles inválidas.");
+            values.put(ControlAction.SPARK,List.of(freeSparkBinding(values)));
+        }
         return new ControlSettings(values);
+    }
+    private static InputBinding freeSparkBinding(Map<ControlAction,List<InputBinding>> legacy) {
+        Set<InputBinding> occupied=legacy.values().stream().flatMap(List::stream).collect(Collectors.toSet());
+        for(int code:new int[]{Input.Keys.SPACE,Input.Keys.G,Input.Keys.K,Input.Keys.T,
+            Input.Keys.X,Input.Keys.Z,Input.Keys.N,Input.Keys.B}) {
+            InputBinding candidate=InputBinding.key(code);
+            if(!occupied.contains(candidate))return candidate;
+        }
+        // Custom mappings can occupy every preferred key. Find another supported, non-reserved key.
+        for(int code=0;code<=Input.Keys.MAX_KEYCODE;code++) {
+            if(!supported(code)||reserved(code)||code==Input.Keys.ENTER)continue;
+            InputBinding candidate=InputBinding.key(code);
+            if(!occupied.contains(candidate))return candidate;
+        }
+        throw new IllegalArgumentException("Nenhum comando livre para a Centelha.");
     }
     private static void fields(JsonValue value, Set<String> allowed) {
         if (value == null || !value.isObject()) throw new IllegalArgumentException("Objeto de controles inválido.");

@@ -11,7 +11,7 @@ public final class CampaignProfile {
     public static final class UnsupportedVersion extends IllegalArgumentException {
         public UnsupportedVersion() { super("Unsupported profile version"); }
     }
-    public enum Event { CARONTE_MET, BRIBE_JOKE, GUARDIAN_RECOGNIZED, INSURGENCE_SPARK_OBTAINED, UNDERWORLD_EPILOGUE_READ }
+    public enum Event { CARONTE_MET, BRIBE_JOKE, GUARDIAN_RECOGNIZED, INSURGENCE_SPARK_OBTAINED, UNDERWORLD_EPILOGUE_READ, TRAVERSAL_UNLOCKED }
     public enum CinematicState { UNSEEN, COMPLETED, SKIPPED, LEGACY }
     private String characterId = java.util.UUID.randomUUID().toString();
     public String characterId() { return characterId; }
@@ -63,6 +63,16 @@ public final class CampaignProfile {
     private Profession profession = Profession.CACADOR;
     private GameDifficulty difficulty = GameDifficulty.MEDIUM;
     private WeaponRarity weaponRarity = WeaponRarity.COMMON;
+    private TraversalStyle traversalStyle=TraversalStyle.NORMAL;
+    public TraversalStyle traversalStyle(){return traversalStyle;}
+    public boolean traversalUnlocked(){return events.contains(Event.TRAVERSAL_UNLOCKED);}
+    boolean unlockTraversalStyle(){return events.add(Event.TRAVERSAL_UNLOCKED);}
+    void selectTraversalStyle(TraversalStyle style){
+        java.util.Objects.requireNonNull(style);
+        if(!professionChosen||style!=TraversalStyle.NORMAL&&!traversalUnlocked())
+            throw new IllegalStateException("Passo da Travessia ainda não desbloqueado.");
+        traversalStyle=style;
+    }
     private FarmerQuest farmerQuest = FarmerQuest.NOT_STARTED;
     public FarmerQuest farmerQuest() { return farmerQuest; }
     void acceptFarmerQuest() {
@@ -186,6 +196,7 @@ public final class CampaignProfile {
         root.addChild("obols", new JsonValue((long) obols));
         root.addChild("forgeMaterials", new JsonValue((long) forgeMaterials));
         root.addChild("weaponRarity", new JsonValue(weaponRarity.name()));
+        root.addChild("traversalStyle",new JsonValue(traversalStyle.name()));
         root.addChild("farmerQuest", new JsonValue(farmerQuest.name()));
         JsonValue materialRegions = new JsonValue(JsonValue.ValueType.array);
         for (String region : claimedMaterialRegions) materialRegions.addChild(new JsonValue(region));
@@ -214,8 +225,12 @@ public final class CampaignProfile {
         if(version==2){
             // Inspect known versioned envelopes before interpreting any of their newer contents.
             JsonValue checkpoint=root.get("checkpoint"),receipt=root.get("pendingSettlement");
-            rejectFutureSnapshotVersion(checkpoint);
-            rejectFutureSnapshotVersion(snapshotChild(snapshotChild(checkpoint,"state"),"player"));
+            rejectFutureSnapshotVersion(checkpoint,RunCheckpoint.CURRENT_VERSION);
+            JsonValue playerSnapshot=snapshotChild(snapshotChild(checkpoint,"state"),"player");
+            rejectFutureSnapshotVersion(playerSnapshot,PlayerState.CURRENT_VERSION);
+            rejectFutureSnapshotVersion(snapshotChild(playerSnapshot,"parry"));
+            rejectFutureSnapshotVersion(snapshotChild(playerSnapshot,"boons"));
+            rejectFutureSnapshotVersion(snapshotChild(snapshotChild(checkpoint,"state"),"spark"));
             rejectFutureSnapshotVersion(receipt);
             rejectFutureSnapshotVersion(snapshotChild(receipt,"report"));
         }
@@ -299,6 +314,9 @@ public final class CampaignProfile {
             profile.ranks.put(attribute, rank);
         }
         for (JsonValue flag : flags) profile.events.add(Event.valueOf(flag.asString()));
+        if(root.has("traversalStyle"))profile.traversalStyle=TraversalStyle.valueOf(RunReport.string(root,"traversalStyle"));
+        if(profile.traversalStyle!=TraversalStyle.NORMAL&&(!profile.professionChosen||!profile.traversalUnlocked()))
+            throw new IllegalArgumentException("Passo da Travessia selecionado sem desbloqueio.");
         // Before the narrative schema existed, every recorded victory belonged to the Submundo.
         if(legacyNarrative && profile.victories>0)profile.events.add(Event.INSURGENCE_SPARK_OBTAINED);
         // Existing characters are not forced through a newly introduced opening, nor marked as having watched it.
@@ -331,8 +349,11 @@ public final class CampaignProfile {
         return parent!=null&&parent.isObject()?parent.get(name):null;
     }
     private static void rejectFutureSnapshotVersion(JsonValue snapshot){
+        rejectFutureSnapshotVersion(snapshot,1);
+    }
+    private static void rejectFutureSnapshotVersion(JsonValue snapshot,int supported){
         JsonValue version=snapshotChild(snapshot,"version");
-        if(version!=null&&version.isLong()&&version.asLong()>1)throw new UnsupportedVersion();
+        if(version!=null&&version.isLong()&&version.asLong()>supported)throw new UnsupportedVersion();
     }
     private static int permanentRank(JsonValue attributes, String name) {
         int rank = nonnegative(attributes, name);

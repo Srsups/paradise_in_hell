@@ -12,6 +12,7 @@ public final class GameControls {
     private final ControlSettingsService service;
     private final Supplier<Input> input;
     private final Set<InputBinding> blocked = new HashSet<>();
+    private final Set<ControlAction> combatPresses = java.util.EnumSet.noneOf(ControlAction.class);
 
     public GameControls() { this(new ControlSettingsService(ControlSettingsStore.memory())); }
     public GameControls(ControlSettingsService service) { this(service, () -> Gdx.input); }
@@ -45,7 +46,22 @@ public final class GameControls {
             if (!blocked.contains(binding) && binding.justPressed(state)) return true;
         return false;
     }
+    /** Retain one short combat press while a hit-stop consumes a frame. Never buffer menu actions. */
+    public void bufferCombatPresses() {
+        for (ControlAction action : new ControlAction[]{ControlAction.ATTACK, ControlAction.DASH, ControlAction.SWITCH_TOOL,ControlAction.SPARK,ControlAction.GUARD})
+            if (justPressed(action)) combatPresses.add(action);
+    }
+    public boolean pressedOrBuffered(ControlAction action) {
+        boolean buffered = combatPresses.remove(action);
+        return buffered || pressed(action);
+    }
+    public boolean justPressedOrBuffered(ControlAction action) {
+        boolean buffered = combatPresses.remove(action);
+        return buffered || justPressed(action);
+    }
+    public void discardBufferedCombatPresses() { combatPresses.clear(); }
     public void blockUntilReleased() {
+        discardBufferedCombatPresses();
         Input state = input.get();
         for (ControlAction action : ControlAction.values())
             for (InputBinding binding : service.value().bindings(action))

@@ -2,9 +2,22 @@
 
 Implementado em **22/10/2026**. Primeiro lote do M4 do
 [roteiro](ROTEIRO_DE_MELHORIAS.md): seis novas dádivas gerais, uma regional e
-três compras permanentes. O catálogo tem **22 dádivas** e o altar, **seis compras**.
+três compras permanentes. O catálogo daquele lote chegou a **22 dádivas** e o
+altar, a **seis compras**.
 Os números são iniciais para playtests; as verificações automáticas comprovam
 as regras e a integração, sem comprovar equilíbrio ou diversão.
+
+Em **03/12/2026**, o [incremento E2](E2_DADIVAS_E_SINERGIAS.md) ampliou o
+catálogo para **25 dádivas**, com Aparo de Atena (Épica, armas curtas/varinha),
+Rastro de Héstia (Rara, fogo na origem do dash) e Foco de Apolo (Rara, carga
+parado para explosão no próximo acerto). Também implementou as combinações
+automáticas Maré do Estige (Poseidon + Eco) e Tempestade de Cinzas
+(Faísca + Brasa), consultáveis por Tab e botão Combinações/J. O contrato de
+valores, controles, versões de checkpoint e critérios de verificação está no
+documento de E2. O altar mantém as seis compras. O incremento foi tecnicamente
+verificado em **03/12/2026: 801 testes unitários sem falhas, OpenGL focado/completo
+e execução nativa do pacote Windows aprovados**. Playtests humanos de equilíbrio
+e leitura continuam pendentes.
 
 ## Novas dádivas
 
@@ -65,7 +78,8 @@ Continuam válidos sorte por classe, escolha sem duplicatas, limites de rank,
 cura excluída com vida cheia, filtro de recompensa Rara e proteção de entrada
 de 1,5 s com liberação do ataque.
 
-Os pesos das categorias seguem 70/23/6/1 para sorte 1. No primeiro cartão do
+Os pesos das categorias seguem 70/23/6/1 para sorte 1. Na composição original
+do M4, antes de Aparo de Atena e das demais adições de E2, no primeiro cartão do
 Submundo, Atena divide as Épicas com Égide, Poseidon e Eco: **1,5%** normalmente;
 com Convergência elegível, **1,2%**. Para o Apostador: aproximadamente **7,45%**
 ou **5,96%**, respectivamente. Esses valores mudam com a elegibilidade; não
@@ -120,7 +134,8 @@ foram solicitadas pelo autor na revisão de 22/10/2026.
 - RunSession aplica os benefícios de abate uma vez, retirando a duplicação nas telas.
 - Relatórios distinguem Arma, Emboscada, Convergência e Eco por DamageSource;
   os novos nomes e os níveis das dádivas sobrevivem à leitura do histórico.
-- Tab comporta 22 opções em quatro páginas. Origens e descrições cabem nos cartões.
+- Na entrega original do M4, Tab comportava 22 opções em quatro páginas.
+  E2 amplia a lista para 25 e acrescenta a consulta de combinações.
 
 Os ícones foram gerados com **imagegen, ferramenta integrada image_gen**:
 [PNG de origem](../tools/art-sources/m4/boon-icons-original.png) e
@@ -133,11 +148,24 @@ O [atlas](../core/assets/visual/m4.atlas) e a
 [página](../core/assets/visual/m4.png) têm oito regiões, 256×128 e **128 KiB RGBA**.
 ExpandedArt compartilha e descarta o recurso com o restante da apresentação.
 
+E2 acrescenta um [atlas separado](../core/assets/visual/e2-boons.atlas) com
+[três ícones](../core/assets/visual/e2-boons.png), sem substituir o M4. São três
+fontes originais geradas por `image_gen` integrado, com
+[prompts/proveniência preservados](../tools/art-sources/e2-boons/README.md).
+O [baker](../tools/E2BoonIconBaker.java) apenas recorta pelo alfa, reduz e
+empacota; os efeitos das três novas dádivas e duas combinações usam sprites
+animados existentes. O atlas de 256×64, com três regiões de 62×62 e 64 KiB RGBA,
+pertence a ExpandedArt e segue seu ciclo de carregamento/descarte.
+
 Poderes no mundo combinam os sprites existentes de proteção, magnetismo, fogo,
 raio, água e ressurreição. O Eco mostra seu centro/raio antes do impacto.
 As mudanças não acrescentam contadores ao HUD de combate.
 
-## Verificação e playtest
+## Verificação histórica do M4 e playtest
+
+Os resultados abaixo pertencem ao lote original do M4. A verificação própria
+do incremento E2, concluída em 03/12/2026, está registrada em
+[E2_DADIVAS_E_SINERGIAS.md](E2_DADIVAS_E_SINERGIAS.md).
 
 **263 testes unitários e integração OpenGL aprovados.** Incluem:
 

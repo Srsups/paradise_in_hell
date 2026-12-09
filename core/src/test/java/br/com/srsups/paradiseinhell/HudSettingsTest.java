@@ -54,7 +54,7 @@ class HudSettingsTest {
             assertThrows(RuntimeException.class,()->HudSettings.fromJson(json),json);
     }
     @Test void futureVersionIsDetectedBeforeRequiringThisVersionsFields() {
-        for(String json:new String[]{"{\"version\":2,\"futureScale\":1.5}",
+        for(String json:new String[]{"{\"version\":3,\"futureScale\":1.5}",
             "{\"version\":4294967296,\"futureField\":true}"})
             assertThrows(HudSettings.UnsupportedVersion.class,()->HudSettings.fromJson(json));
     }
@@ -111,7 +111,7 @@ class HudSettingsTest {
         Path file=directory.resolve("hud-settings.json"),backup=directory.resolve("hud-settings.json.bak");
         FileHudSettingsStore store=new FileHudSettingsStore(file);
         store.save(HudSettings.DEFAULT);store.save(new HudSettings(125));
-        String beforeBackup=Files.readString(backup),future="{\"version\":2,\"futureScale\":1.5}";
+        String beforeBackup=Files.readString(backup),future="{\"version\":3,\"futureScale\":1.5}";
         Files.writeString(file,future);
         assertThrows(IOException.class,store::load);
         assertThrows(IOException.class,()->store.save(HudSettings.DEFAULT));
@@ -122,7 +122,7 @@ class HudSettingsTest {
     @Test void futureBackupRemainsProtectedEvenWhenPrimaryIsValid() throws Exception {
         Path file=directory.resolve("hud-settings.json"),backup=directory.resolve("hud-settings.json.bak");
         FileHudSettingsStore store=new FileHudSettingsStore(file);store.save(new HudSettings(90));
-        String future="{\"version\":2,\"futureScale\":1.5}";Files.writeString(backup,future);
+        String future="{\"version\":3,\"futureScale\":1.5}";Files.writeString(backup,future);
         assertEquals(new HudSettings(90),store.load());
         assertThrows(IOException.class,()->store.save(new HudSettings(110)));
         assertEquals(new HudSettings(90),HudSettings.fromJson(Files.readString(file)));assertEquals(future,Files.readString(backup));
@@ -138,5 +138,69 @@ class HudSettingsTest {
         assertFalse(first.profile().professionChosen());assertTrue(second.profile().professionChosen());
         assertEquals(new HudSettings(125),new HudSettingsService(preferences).value());
         assertTrue(second.reset());assertEquals(new HudSettings(125),service.value());
+    }
+    @Test void legacySizeOnlySchemaGetsComfortDefaultsWithoutChangingItsSize() {
+        for(int percent:new int[]{80,107,125}) {
+            HudSettings value=HudSettings.fromJson("{\"version\":1,\"percent\":"+percent+"}");
+            assertEquals(percent,value.percent());assertTrue(value.hitStop());
+            assertEquals(HudSettings.Shake.REDUCED,value.shake());
+            assertEquals(HudSettings.DamageNumbers.NORMAL,value.damageNumbers());
+        }
+        assertEquals(0,HudSettings.Shake.OFF.amount());
+        assertEquals(.45f,HudSettings.Shake.REDUCED.amount());
+        assertEquals(1,HudSettings.Shake.NORMAL.amount());
+    }
+    @Test void everyPresentationChoiceRoundTripsAndSizeChangesKeepAccessibilityPreferences() {
+        for(boolean stop:new boolean[]{false,true})for(HudSettings.Shake shake:HudSettings.Shake.values())
+            for(HudSettings.DamageNumbers numbers:HudSettings.DamageNumbers.values()) {
+                HudSettings value=new HudSettings(107,stop,shake,numbers);
+                assertEquals(value,HudSettings.fromJson(value.toJson()));
+                assertEquals(new HudSettings(125,stop,shake,numbers),value.withPercent(125));
+            }
+        HudSettings custom=HudSettings.DEFAULT.withPercent(80).withHitStop(false)
+            .withShake(HudSettings.Shake.OFF).withDamageNumbers(HudSettings.DamageNumbers.HIDDEN);
+        assertEquals(new HudSettings(80,false,HudSettings.Shake.OFF,HudSettings.DamageNumbers.HIDDEN),custom);
+        assertThrows(NullPointerException.class,()->custom.withShake(null));
+        assertThrows(NullPointerException.class,()->custom.withDamageNumbers(null));
+    }
+    @Test void presentationSchemaRejectsMissingDuplicateUnknownAndWronglyTypedChoices() {
+        String json="{\"version\":2,\"percent\":100,\"hitStop\":false,\"shake\":\"OFF\",\"damageNumbers\":\"HIDDEN\"}";
+        for(String invalid:new String[]{
+            json.replace(",\"hitStop\":false",""),
+            json.replace(",\"shake\":\"OFF\"",""),
+            json.replace(",\"damageNumbers\":\"HIDDEN\"",""),
+            json.replace("\"hitStop\":false","\"hitStop\":0"),
+            json.replace("\"hitStop\":false","\"hitStop\":\"false\""),
+            json.replace("\"shake\":\"OFF\"","\"shake\":0"),
+            json.replace("\"shake\":\"OFF\"","\"shake\":\"off\""),
+            json.replace("\"damageNumbers\":\"HIDDEN\"","\"damageNumbers\":null"),
+            json.replace("\"damageNumbers\":\"HIDDEN\"","\"damageNumbers\":\"EVERYTHING\""),
+            json.replace("\"hitStop\":false","\"hitStop\":false,\"hitStop\":true"),
+            json.replace("\"shake\":\"OFF\"","\"shake\":\"OFF\",\"shake\":\"NORMAL\""),
+            json.replace("\"damageNumbers\":\"HIDDEN\"","\"damageNumbers\":\"HIDDEN\",\"damageNumbers\":\"NORMAL\""),
+            json.replace("\"version\":2","\"version\":2.0"),
+            json.replace("\"percent\":100","\"percent\":4294967396"),
+            json.replace("}",",\"anotherEffect\":true}")})
+            assertThrows(RuntimeException.class,()->HudSettings.fromJson(invalid),invalid);
+    }
+    @Test void firstSaveAfterLegacyLoadPreservesOriginalBackupAndAllSelectedEffects() throws Exception {
+        Path file=directory.resolve("hud-settings.json"),backup=directory.resolve("hud-settings.json.bak");
+        String legacy="{\"version\":1,\"percent\":110}";Files.writeString(file,legacy);
+        HudSettingsService service=new HudSettingsService(new FileHudSettingsStore(file));
+        assertEquals(new HudSettings(110),service.value());assertEquals(legacy,Files.readString(file));
+        HudSettings next=service.value().withHitStop(false).withShake(HudSettings.Shake.OFF)
+            .withDamageNumbers(HudSettings.DamageNumbers.REDUCED);
+        assertTrue(service.apply(next));
+        assertEquals(legacy,Files.readString(backup));
+        assertEquals(next,new FileHudSettingsStore(file).load());
+        assertEquals(next,new HudSettingsService(new FileHudSettingsStore(file)).value());
+    }
+    @Test void failedPresentationSaveRetainsTheWholeDraftAndRetriesWithoutRevertingEffects() {
+        Store store=new Store();HudSettingsService service=new HudSettingsService(store);store.failSave=true;
+        HudSettings next=new HudSettings(95,false,HudSettings.Shake.OFF,HudSettings.DamageNumbers.HIDDEN);
+        assertFalse(service.apply(next));assertEquals(next,service.value());
+        assertEquals(HudSettings.DEFAULT,store.saved);assertTrue(service.pendingSave());
+        store.failSave=false;assertTrue(service.retrySave());
+        assertEquals(next,new HudSettingsService(store).value());assertFalse(service.pendingSave());
     }
 }

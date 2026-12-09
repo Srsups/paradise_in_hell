@@ -142,7 +142,7 @@ class GameDifficultyTest {
             assertEquals("+" + increment + " óbolos ao retornar", cinzas.claimRecoveryReward(true));
             assertEquals(mode.reward(8), cinzas.earnedObols()); assertEquals(increment, cinzas.earnedObols() - before);
             RunSession sombras = run(mode); sombras.recordKill(EnemyType.COMMON); sombras.enterArena("sombras");
-            for (Upgrade boon : Upgrade.values()) if (boon.rarity != BoonRarity.COMMON)
+            for (Upgrade boon : Upgrade.values()) if (boon.rarity != BoonRarity.COMMON && boon.availableIn(sombras))
                 for (int i = 0; i < boon.maxRank; i++) sombras.applyUpgrade(boon);
             sombras.recordKill(EnemyType.COMMON); sombras.claimBoonReward(null);
             assertEquals(mode.reward(8), sombras.earnedObols());

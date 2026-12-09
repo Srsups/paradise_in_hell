@@ -39,6 +39,7 @@ public final class BossEncounter implements CombatTarget {
     private float x = 240, y = 172, health, timer = 1.2f, elapsed, flashTimer;
     private float startX, startY, endX, endY, aimAngle, telegraphDuration, activeDuration, activeElapsed;
     private final float maxHealth, damageMultiplier;
+    private final DivineWard ward = new DivineWard();
     private float contactCooldown,recoveryDuration;
     private boolean poweredAttack, marksResolved, chargeResolved, leapResolved;
     private float leapX, leapY, leapElapsed;
@@ -75,6 +76,7 @@ public final class BossEncounter implements CombatTarget {
     public float x() { return x; }
     public float y() { return y; }
     public float health() { return health; }
+    @Override public DivineWard divineWard() { return ward; }
     public float elapsed() { return elapsed; }
     public State state() { return state; }
     public Attack attack() { return attack; }
@@ -116,7 +118,7 @@ public final class BossEncounter implements CombatTarget {
     public void hurt(float amount) {
         if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid damage");
         if (!targetable() || amount == 0) return;
-        health = Math.max(0, health - amount);
+        health = Math.max(0, health - amount * ward.damageMultiplier());
         flashTimer = 0.12f;
         if (health == 0) {
             state = State.DEFEATED;
@@ -139,6 +141,7 @@ public final class BossEncounter implements CombatTarget {
         return damage * damageMultiplier;
     }
     private float step(float delta, float playerX, float playerY, boolean bodyContact) {
+        if (state != State.INTRO && targetable()) ward.advance(delta);
         elapsed += delta;
         if(enraged())phaseTwoSeconds+=delta;else phaseOneSeconds+=delta;
         flashTimer = Math.max(0, flashTimer - delta);

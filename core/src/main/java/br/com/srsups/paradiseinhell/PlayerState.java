@@ -4,10 +4,25 @@ import com.badlogic.gdx.utils.JsonValue;
 
 /** Mutable state of one attempt. Contains no input, textures, screens or GL resources. */
 public final class PlayerState {
+    public static final int CURRENT_VERSION=3;
+    public static final class UnsupportedVersion extends IllegalArgumentException {
+        public UnsupportedVersion(){super("Versão de jogador não suportada.");}
+    }
     private final Profession profession;
+    private TraversalStyle traversalStyle=TraversalStyle.NORMAL;
     private WeaponType weapon;
     private final BoonState boons=new BoonState();
     public BoonState boons(){return boons;}
+    private final ParryState parry=new ParryState();
+    public ParryState parry(){return parry;}
+    public boolean parryEligible(){return getWeapon().isMelee()||getWeapon()==WeaponType.WAND;}
+    public boolean canParry(){return boons.rank(Upgrade.APARO)>0&&parryEligible()&&!estaMorto()&&!dashing&&!exausto
+        &&estaminaAtual>=ParryState.STAMINA_COST&&parry.ready();}
+    public boolean tryParry(float dx,float dy){
+        if(!canParry()||!parry.start(dx,dy))return false;
+        estaminaAtual-=ParryState.STAMINA_COST;
+        return true;
+    }
     private float staminaCapacityBonus,staminaRecoveryBonus;
     private RunStatistics statistics;
     public void setStatistics(RunStatistics value) { statistics=value; }
@@ -46,9 +61,14 @@ public final class PlayerState {
         float len = (float) Math.sqrt(dx * dx + dy * dy);
         if (len > 0.001f) { guardX = dx / len; guardY = dy / len; }
     }
-    /** Returns true only when the shield actually absorbs the hit. */
+    /** Returns true only when a timed parry or held shield actually absorbs the hit. */
     public boolean receive(CombatHit hit, float x, float y) {
         if (escudoAtivo || protecaoRessurreicao > 0) return false;
+        if(!parryEligible()||boons.rank(Upgrade.APARO)==0||dashing||estaMorto())parry.cancelWindow();
+        if(parry.absorb(hit,x,y)) {
+            recuperarEstamina(ParryState.SUCCESS_REFUND);
+            return true;
+        }
         float dx = hit.x() - x, dy = hit.y() - y, len = (float) Math.sqrt(dx * dx + dy * dy);
         boolean front = len < 0.001f || (dx * guardX + dy * guardY) / len >= 0.5f;
         if (guarding && hit.kind() != CombatHit.Kind.GROUND && front && estaminaAtual >= 12) {
@@ -78,6 +98,17 @@ public final class PlayerState {
         tempoEntreTiros = profession.weapon.interval;
     }
     public Profession getProfession() { return profession; }
+    public TraversalStyle traversalStyle(){return traversalStyle;}
+    public float dashDuration(){return .15f*traversalStyle.durationMultiplier;}
+    public float dashCooldown(){return traversalStyle.cooldownMultiplier;}
+    /** Style is selected before a fresh attempt, never to refresh a live dash or attack. */
+    public void setTraversalStyle(TraversalStyle value){
+        java.util.Objects.requireNonNull(value);
+        if(value==traversalStyle)return;
+        if(dashing||dashCooldownTimer>0||cooldownTiro>0||parry.active()||estaMorto())
+            throw new IllegalStateException("O passo só pode ser alterado fora de uma ação ativa.");
+        traversalStyle=value;
+    }
     public WeaponType getWeapon() { return weapon; }
     /** Both tools belong to the same character and share the unexpired attack cooldown. */
     public boolean switchTool() {
@@ -105,6 +136,8 @@ public final class PlayerState {
     public void advance(float delta) {
         if (!Float.isFinite(delta) || delta < 0) throw new IllegalArgumentException("Invalid delta");
         boons.advance(delta);
+        parry.advance(delta);
+        if(!parryEligible()||boons.rank(Upgrade.APARO)==0||dashing||estaMorto())parry.cancelWindow();
         shockCooldown = Math.max(0, shockCooldown - delta);
         burnCooldown = Math.max(0, burnCooldown - delta);
         impactCooldown = Math.max(0, impactCooldown - delta);
@@ -137,9 +170,10 @@ public final class PlayerState {
     public float dashCooldownRemaining() { return dashCooldownTimer; }
     public void tryDash() {
         if (!canDash()) return;
+        parry.cancelWindow();
         dashing = true;
-        dashTimer = 0.15f;
-        dashCooldownTimer = 1;
+        dashTimer = dashDuration();
+        dashCooldownTimer = dashCooldown();
         estaminaAtual -= 20;
         boons.dash(dps());
     }
@@ -153,6 +187,8 @@ public final class PlayerState {
         return dashing ? speed : Math.min(speed, walkingSpeedLimit);
     }
     public boolean isDashing() { return dashing; }
+    /** A director assumes an actor without carrying an active dash or held shield into the resumed fight. */
+    public void stopDirectedMotion(){dashing=false;dashTimer=0;guarding=false;parry.cancelWindow();}
     public boolean flashing() { return timerFlash > 0; }
     private long damageRevision;
     /** Visual observers see real damage even if healing occurs in the same combat tick. */
@@ -176,6 +212,7 @@ public final class PlayerState {
         if (escudoAtivo || protecaoRessurreicao > 0) return;
         float before=Math.max(0,vida);
         vida -= quantidade * modDanoRecebido * boons.receivedMultiplier();
+        if(vida<=0)parry.cancelWindow();
         if(Math.max(0,vida)<before)damageRevision++;
         if(statistics!=null) statistics.receive(Math.max(0,before-Math.max(0,vida)),cause);
         if(quantidade>0)boons.afterDamage();
@@ -249,9 +286,11 @@ public final class PlayerState {
     /** Exact attempt state. No input, animation, resource or statistics owner is retained. */
     public JsonValue checkpointState() {
         JsonValue state=new JsonValue(JsonValue.ValueType.object);
-        SnapshotJson.put(state,"version",1);SnapshotJson.put(state,"profession",profession.name());
+        SnapshotJson.put(state,"version",CURRENT_VERSION);SnapshotJson.put(state,"profession",profession.name());
+        SnapshotJson.put(state,"traversalStyle",traversalStyle.name());
         SnapshotJson.put(state,"weapon",weapon.name());SnapshotJson.put(state,"rarity",rarity.name());
         state.addChild("boons",boons.checkpointState());
+        state.addChild("parry",parry.checkpointState());
         SnapshotJson.put(state,"staminaCapacityBonus",staminaCapacityBonus);SnapshotJson.put(state,"staminaRecoveryBonus",staminaRecoveryBonus);
         SnapshotJson.put(state,"vida",vida);SnapshotJson.put(state,"vidaMaxima",vidaMaxima);
         SnapshotJson.put(state,"damageBonus",damageBonus);SnapshotJson.put(state,"attackRateBonus",attackRateBonus);
@@ -277,19 +316,25 @@ public final class PlayerState {
         return state;
     }
     public static PlayerState fromCheckpointState(JsonValue state) {
-        SnapshotJson.object(state,"version","profession","weapon","rarity","boons","staminaCapacityBonus","staminaRecoveryBonus",
+        long version=SnapshotJson.longInteger(state,"version",1,Long.MAX_VALUE);
+        if(version>CURRENT_VERSION)throw new UnsupportedVersion();
+        String[] fields={"version","profession","weapon","rarity","boons","staminaCapacityBonus","staminaRecoveryBonus",
             "vida","vidaMaxima","damageBonus","attackRateBonus","nivel","xpParaProximoNivel","curaPorAbate","magnetRank","xpAtual",
             "modVelocidade","modDanoRecebido","modXpGanho","tempoEntreTiros","cooldownTiro","walkingSpeedLimit","estaminaAtual",
             "dashTimer","dashCooldownTimer","timerFlash","dashing","exausto","temRessurreicao","auraDePoseidonAtiva","danoAura","raioAura",
             "habilidadeEgideAtiva","escudoAtivo","timerEscudo","protecaoRessurreicao","shockRank","burnRank","impactRank",
-            "shockCooldown","burnCooldown","impactCooldown","spellCooldown","retaliationCooldown","guarding","guardX","guardY","damageRevision");
-        SnapshotJson.integer(state,"version",1,1);
+            "shockCooldown","burnCooldown","impactCooldown","spellCooldown","retaliationCooldown","guarding","guardX","guardY","damageRevision"};
+        if(version>=2)fields=java.util.stream.Stream.concat(java.util.Arrays.stream(fields),java.util.stream.Stream.of("parry")).toArray(String[]::new);
+        if(version>=3)fields=java.util.stream.Stream.concat(java.util.Arrays.stream(fields),java.util.stream.Stream.of("traversalStyle")).toArray(String[]::new);
+        SnapshotJson.object(state,fields);
         PlayerState player=new PlayerState(SnapshotJson.enumValue(state,"profession",Profession.class));
+        if(version>=3)player.traversalStyle=SnapshotJson.enumValue(state,"traversalStyle",TraversalStyle.class);
         player.weapon=SnapshotJson.enumValue(state,"weapon",WeaponType.class);
         player.rarity=SnapshotJson.enumValue(state,"rarity",WeaponRarity.class);
         if(player.profession==Profession.FAZENDEIRO?player.weapon!=WeaponType.RAKE&&player.weapon!=WeaponType.SCYTHE:player.weapon!=player.profession.weapon)
             throw SnapshotJson.invalid("arma da profissão");
         player.boons.restoreCheckpointState(SnapshotJson.required(state,"boons"));
+        if(version>=2)player.parry.restoreCheckpointState(SnapshotJson.required(state,"parry"));
         player.staminaCapacityBonus=SnapshotJson.nonNegative(state,"staminaCapacityBonus");
         player.staminaRecoveryBonus=SnapshotJson.nonNegative(state,"staminaRecoveryBonus");
         player.vidaMaxima=SnapshotJson.number(state,"vidaMaxima",player.profession.baseHealth,Float.MAX_VALUE);
@@ -316,8 +361,8 @@ public final class PlayerState {
         float maximumStamina=player.getEstaminaMaxima();
         if(!Float.isFinite(maximumStamina))throw SnapshotJson.invalid("capacidade de estamina");
         player.estaminaAtual=SnapshotJson.number(state,"estaminaAtual",0,maximumStamina);
-        player.dashTimer=SnapshotJson.number(state,"dashTimer",-Float.MAX_VALUE,.15f);
-        player.dashCooldownTimer=SnapshotJson.number(state,"dashCooldownTimer",0,1);
+        player.dashTimer=SnapshotJson.number(state,"dashTimer",-Float.MAX_VALUE,player.dashDuration());
+        player.dashCooldownTimer=SnapshotJson.number(state,"dashCooldownTimer",0,player.dashCooldown());
         player.timerFlash=SnapshotJson.number(state,"timerFlash",0,.15f);
         player.dashing=SnapshotJson.flag(state,"dashing");player.exausto=SnapshotJson.flag(state,"exausto");
         player.temRessurreicao=SnapshotJson.flag(state,"temRessurreicao");player.auraDePoseidonAtiva=SnapshotJson.flag(state,"auraDePoseidonAtiva");
@@ -337,11 +382,17 @@ public final class PlayerState {
         player.guarding=SnapshotJson.flag(state,"guarding");
         player.guardX=SnapshotJson.number(state,"guardX",-1,1);player.guardY=SnapshotJson.number(state,"guardY",-1,1);
         player.damageRevision=SnapshotJson.longInteger(state,"damageRevision",0,Long.MAX_VALUE);
+        if(player.boons.rank(Upgrade.APARO)>0&&!player.parryEligible())throw SnapshotJson.invalid("aparar incompatível com a arma");
+        if((player.parry.active()||player.parry.cooldownRemaining()>0)&&(!player.parryEligible()||player.boons.rank(Upgrade.APARO)==0)
+            ||player.parry.active()&&(player.dashing||player.estaMorto()))
+            throw SnapshotJson.invalid("aparar sem dádiva ou fora do combate");
         if(player.dashing&&player.dashTimer<=0||player.guarding&&(player.weapon!=WeaponType.SHIELD||player.dashing||player.exausto||player.estaminaAtual<12)
             ||player.escudoAtivo&&!player.habilidadeEgideAtiva||Math.abs(player.guardX*player.guardX+player.guardY*player.guardY-1)>.0001f)
             throw SnapshotJson.invalid("estado de combate");
         if(player.shockRank==0&&player.shockCooldown>0||player.burnRank==0&&player.burnCooldown>0||player.impactRank==0&&player.impactCooldown>0)
             throw SnapshotJson.invalid("recarga sem poder");
+        if(player.boons.ashStormCooldownRemaining()>0&&(player.burnRank==0||player.shockRank==0))
+            throw SnapshotJson.invalid("tempestade sem componentes");
         if(!Float.isFinite(player.getDano())||!Float.isFinite(player.dps())||!Float.isFinite(player.normalWalkingSpeed())
             ||!Float.isFinite(player.staminaRegeneration())||!Float.isFinite(player.xpGain(Integer.MAX_VALUE))||!Float.isFinite(player.powerRatio()))
             throw SnapshotJson.invalid("atributo derivado");

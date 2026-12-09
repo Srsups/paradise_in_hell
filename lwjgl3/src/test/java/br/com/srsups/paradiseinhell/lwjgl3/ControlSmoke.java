@@ -97,7 +97,9 @@ public final class ControlSmoke {
             check(new ControlSettingsService(fixture.store).value().equals(panel.draft()),"Global controls reload independently of character state");
 
             clickReleased(screen,panel.nextBounds());
-            check(panel.page()==1,"The second page exposes guard, interaction, chest, tool and boon actions");
+            check(panel.page()==1,"The second page exposes guard, interaction, chest, tool, boon and Spark actions");
+            check(panel.draft().bindings(ControlAction.SPARK).equals(List.of(InputBinding.key(Input.Keys.SPACE))),
+                "The twelfth action fits the sixth row of the existing second page");
             verifyBindingText(screen,panel);captureNpcDialogue(screen,"m7-controls-page-two");
             ControlSettings saved=fixture.store.saved;
             captureKey(screen,panel.bindingBounds(1,0),Input.Keys.U);
@@ -266,6 +268,8 @@ public final class ControlSmoke {
 
     private static ControlSettings custom() {
         return ControlSettings.DEFAULT
+            // This fixture intentionally uses Space for dash; move Spark first without stealing a binding.
+            .withBinding(ControlAction.SPARK,0,InputBinding.key(Input.Keys.F4))
             .withBinding(ControlAction.MOVE_UP,0,InputBinding.key(Input.Keys.Z))
             .withBinding(ControlAction.MOVE_RIGHT,0,InputBinding.key(Input.Keys.K))
             .withBinding(ControlAction.ATTACK,0,InputBinding.mouse(Input.Buttons.MIDDLE))

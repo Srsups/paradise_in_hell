@@ -33,6 +33,11 @@ public final class DialoguePanel {
     public void draw(SpriteBatch batch,BitmapFont titleFont,BitmapFont font,PilotArt art,
                      DialoguePlayback playback,String hint,String footer) {
         var portrait=art.expanded().region(playback.current().portrait().regionName());
+        draw(batch,titleFont,font,portrait,playback,hint,footer);
+    }
+    /** Borrow an existing portrait or actor region for an in-room scene without owning its texture. */
+    public void draw(SpriteBatch batch,BitmapFont titleFont,BitmapFont font,com.badlogic.gdx.graphics.g2d.TextureRegion portrait,
+                     DialoguePlayback playback,String hint,String footer) {
         float scale=Math.min((portraitWidth-12)/portrait.getRegionWidth(),
             (bounds.height-PADDING*2-12)/portrait.getRegionHeight());
         float width=portrait.getRegionWidth()*scale,height=portrait.getRegionHeight()*scale;

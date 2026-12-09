@@ -68,6 +68,27 @@ public final class SpriteHitbox {
                 if (contains(px, py) && other.contains(px, py)) return true;
         return false;
     }
+    /** Circle versus cached opaque cells, including flips; transparent padding never receives ground damage. */
+    public boolean overlapsCircle(float cx,float cy,float radius){
+        if(!Float.isFinite(cx)||!Float.isFinite(cy)||!Float.isFinite(radius)||radius<0)
+            throw new IllegalArgumentException("Invalid circle");
+        if(width<=0||height<=0||shape.minX>=shape.maxX||shape.minY>=shape.maxY
+            ||cx+radius<left()||cx-radius>right()||cy+radius<bottom()||cy-radius>top())return false;
+        float cellWidth=width/GRID,cellHeight=height/GRID;
+        double squared=(double)radius*radius;
+        for(int gy=shape.minY;gy<shape.maxY;gy++){
+            float bottom=y+(flipY?gy:GRID-1-gy)*cellHeight;
+            if(bottom>cy+radius||bottom+cellHeight<cy-radius)continue;
+            for(long bits=shape.rows[gy];bits!=0;bits&=bits-1){
+                int gx=Long.numberOfTrailingZeros(bits);
+                float left=x+(flipX?GRID-1-gx:gx)*cellWidth;
+                double dx=cx-Math.max(left,Math.min(cx,left+cellWidth));
+                double dy=cy-Math.max(bottom,Math.min(cy,bottom+cellHeight));
+                if(dx*dx+dy*dy<=squared)return true;
+            }
+        }
+        return false;
+    }
     public boolean sweptHits(float startX, float startY, float endX, float endY, float radius) {
         if (Math.max(startX, endX) + radius < left() || Math.min(startX, endX) - radius > right()
             || Math.max(startY, endY) + radius < bottom() || Math.min(startY, endY) - radius > top()) return false;

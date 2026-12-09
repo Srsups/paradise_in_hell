@@ -83,14 +83,53 @@ campanha, demo, morte, vitória e abandono. Não é um histórico vitalício.
 JSON preserva os dados originais. Os CSVs permitem comparar rotas, dano efetivo,
 moedas por minuto, tempo até a passagem e tempo restante na sala após liberá-la,
 além das fases/padrões iniciados do chefe quando disponíveis. Campos ausentes
-permanecem vazios: os relatórios atuais não guardam atributos iniciais do altar,
-variação da sala ou revisão de balanceamento. Esses dados precisam de anotação
-manual nas partidas; não podem ser reconstruídos a partir dos atributos finais.
+permanecem vazios. O contexto inicial descrito abaixo elimina a anotação manual
+de altar/revisão para tentativas novas; nos dados antigos, esses valores não
+podem ser reconstruídos a partir dos atributos finais.
+Desde o [lote de presságios](MARCO_7_PRESSAGIOS_E_ROTAS.md),
+relatórios novos registram a variação efetiva e o presságio de cada sala.
+`rooms.csv` acrescenta `arena_variation` e `room_omen`; `attempts.csv` resume as
+variações conhecidas. Relatórios antigos conservam esses campos vazios.
+`NONE` significa ausência conhecida de presságio, diferente de dado ausente.
 
 Exportar só lê snapshots e grava uma pasta própria, sem alterar os saldos,
 recompensas, histórico ou arquivos de save. Falha mostra erro e pode ser repetida.
 Não há envio automático desses arquivos. As medições e a rodada inicial estão no
 [marco de balanceamento do Submundo](MARCO_7_BALANCEAMENTO_SUBMUNDO.md).
+
+## Contexto inicial para comparar partidas — 21/11/2026
+
+O incremento atual acrescenta um `context` opcional ao relatório: início UTC,
+revisão de balanceamento, os seis níveis iniciais do altar e raridade inicial
+da arma. A primeira revisão é `submundo-2026-11-21-r1`. Ela identifica o conjunto
+de balanceamento em teste; não é a versão do save e não altera recompensas.
+O registro é automático em tentativas novas, depois de preparar o personagem
+e aplicar a arma permanente, antes de começar o combate.
+
+O contexto inicial é imutável durante a tentativa. Uma forja encontrada na
+travessia pode mudar a raridade final, mantendo a inicial registrada. Checkpoints,
+recarga, morte/vitória/abandono e retry de gravação conservam o mesmo contexto.
+Retomar depois de atualizar o jogo não substitui a revisão ou a data da tentativa.
+
+Relatórios antigos e checkpoints sem esse campo permanecem sem contexto. Não
+se preenchem data/revisão atuais nem níveis zero por suposição; os campos
+desconhecidos ficam vazios na exportação. A data de exportação informa quando
+os arquivos foram gerados, não quando as partidas começaram. As colunas de
+altar/revisão antes vazias passam a conter os valores registrados, e a raridade
+inicial fica separada da final. Nenhuma moeda ou desbloqueio depende desses dados.
+
+O resumo opcional de histórico do `core:balanceBaseline` agrupa campanha por
+profissão, dificuldade, revisão, seis níveis do altar e raridade inicial. Mostra
+o intervalo de inícios UTC conhecidos e mantém legados em grupo desconhecido.
+Datas não separam dois registros com as mesmas condições iniciais. Abandono
+continua separado de derrota; demo não participa desses grupos da campanha.
+Rotas e dádivas ainda precisam ser comparadas nos relatórios completos.
+
+Este incremento passou em **631 testes de lógica, OpenGL completo e Windows
+nativo**, com JAR/instruções conferidos por hash. [Registro de retomada](RETOMADA_CONTEXTO_DAS_PARTIDAS.md).
+O roteiro da
+[rodada de partidas](ROTEIRO_DE_MELHORIAS.md#rodada-de-partidas-com-contexto)
+mantém leitura, ritmo e pressão dos rápidos como observações humanas.
 
 ## Métricas do chefe no marco 1
 

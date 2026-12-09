@@ -17,19 +17,24 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class GameScreen extends ScreenAdapter {
+public class GameScreen extends ScreenAdapter implements FocusInputScreen {
     private enum State { PLAYING, LEVEL_UP, PAUSED }
     private final Main game;
     private State state = State.PLAYING, beforePause = State.PLAYING;
     private final RunSession session;
     private final PlayerState stats;
     private final BoonPanel boonPanel;
+    private float sheetDelay;
+    private boolean sheetMouseReleased;
     private final AudioPanel audioPanel;
     private final TutorialGuide tutorial;
     private final TutorialPanel tutorialPanel;
     private final VideoPanel videoPanel;
     private final ControlsPanel controlsPanel;
     private final CombatFeedback feedback;
+    private final SparkCast sparkCast = new SparkCast();
+    private final DistillerFields distillerFields=new DistillerFields();
+    private final com.badlogic.gdx.math.Matrix4 impactProjection = new com.badlogic.gdx.math.Matrix4();
     private final ChoiceInputGuard choiceGuard = new ChoiceInputGuard();
     private SpriteHitbox[] miniHitboxes;
     private EquippedArt.Body miniBody;
@@ -48,6 +53,7 @@ public class GameScreen extends ScreenAdapter {
     private final List<Inimigo> enemies = new ArrayList<>();
     private final List<Projetil> projectiles = new ArrayList<>();
     private final List<OrbeXP> orbs = new ArrayList<>();
+    private final XpOrbCompaction xpCompaction=new XpOrbCompaction();
     private final List<DamageNumber> damageNumbers = new ArrayList<>();
     private final RunChests chests = new RunChests();
     private String chestFeedback = "";
@@ -65,6 +71,9 @@ public class GameScreen extends ScreenAdapter {
     private float slashReach;
     private boolean leavingArena;
     private MiniBossEncounter miniBoss;
+    private CarrascoArrival arrival;
+    private CarrascoArrivalView arrivalView;
+    private float arrivalGrace;
     private Vector2 exitBeacon;
     private float exitNoticeTimer;
     private float miniHitCooldown, miniTime, encounterFeedbackTimer;
@@ -74,6 +83,8 @@ public class GameScreen extends ScreenAdapter {
     private final List<CombatTarget> targets = new ArrayList<>();
     private final java.util.Random combatRandom = new java.util.Random();
     private final EnemyWaves waves = new EnemyWaves();
+    private final EncounterDirector encounterDirector;
+    private EncounterDirector.Plan lastEncounterPlan;
     private final HordeSchedule hordes;
     private EnemySpawner.GroupFormation hordeFormation;
     private long hordeFormationSeed=Long.MIN_VALUE;
@@ -82,8 +93,9 @@ public class GameScreen extends ScreenAdapter {
     public GameScreen(Main game, RunSession session) {
         this.game = game;
         this.session = session;
-        hordes=new HordeSchedule(HordeSchedule.seedFor(session.id(),session.isDemo()?"demo":session.arena().id()));
+        hordes=new HordeSchedule(HordeSchedule.seedFor(session.id(),session.isDemo()?"demo":session.arena().id()),session.omen());
         game.profiles().prepareRun(session);
+        encounterDirector=session.isDemo()?null:new EncounterDirector(session.id(),session.arena().id(),session.omen());
         this.stats = session.player();
         videoPanel = new VideoPanel(game);
         controlsPanel = new ControlsPanel(game);
@@ -91,7 +103,7 @@ public class GameScreen extends ScreenAdapter {
         tutorialPanel = new TutorialPanel(game, tutorial, session.characterId(), session.isDemo(), stats.getProfession());
         audioPanel=new AudioPanel(game);feedback=new CombatFeedback(game.audio());
         effects=new CombatEffects(session.statistics());
-        this.boonPanel = new BoonPanel(session,game.controls());
+        this.boonPanel = new BoonPanel(session,game.controls(),()->game.characterSheet(session));
         this.progress = session.progress();
     }
 
@@ -124,33 +136,53 @@ public class GameScreen extends ScreenAdapter {
     }
     @Override public void render(float delta) {
         if (disposed) return;
-        if (controlsPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { videoPanel.suspendInput();draw(); return; }
-        if (videoPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { draw(); return; }
-        if (tutorialPanel.input(hud.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())))) { draw(); return; }
+        if (controlsPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { videoPanel.suspendInput();suspendArrivalInput();draw(); return; }
+        if (videoPanel.input(delta,hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())))) { suspendArrivalInput();draw(); return; }
+        if (tutorialPanel.input(hud.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())))) { suspendArrivalInput();draw(); return; }
         boolean audioWasOpen=audioPanel.open();
         if(audioWasOpen)audioPanel.input(hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY())));
         else if(!boonPanel.open() && Gdx.input.isKeyJustPressed(Input.Keys.O))audioPanel.toggle();
-        if(audioWasOpen || audioPanel.open()){draw();return;}
+        if(audioWasOpen || audioPanel.open()){suspendArrivalInput();draw();return;}
         float uiDelta = delta;
         boolean panelWasOpen = boonPanel.open();
         if (game.controls().justPressed(ControlAction.BOONS)) boonPanel.toggle();
         else if (boonPanel.open() && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) boonPanel.close();
+        if(!panelWasOpen&&boonPanel.open()){sheetDelay=.2f;sheetMouseReleased=false;}
         if (boonPanel.open()) {
+            sheetDelay=Math.max(0,sheetDelay-(Float.isFinite(delta)?Math.max(0,delta):0));
+            sheetMouseReleased|=!Gdx.input.isButtonPressed(Input.Buttons.LEFT)&&!game.controls().physicallyPressed(ControlAction.ATTACK);
+            Vector2 pointer=hud.unproject(new Vector2(Gdx.input.getX(),Gdx.input.getY()));
+            if(panelWasOpen&&sheetDelay==0&&(Gdx.input.isKeyJustPressed(Input.Keys.C)
+                ||sheetMouseReleased&&Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)&&boonPanel.boundsSheet().contains(pointer)))
+                boonPanel.toggleSheet();
+            else if(panelWasOpen&&sheetDelay==0&&(Gdx.input.isKeyJustPressed(Input.Keys.J)
+                ||sheetMouseReleased&&Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)&&boonPanel.boundsSynergies().contains(pointer)))
+                boonPanel.toggleSynergies();
             if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) boonPanel.movePage(-1);
             if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) boonPanel.movePage(1);
         }
-        if (panelWasOpen || boonPanel.open()) { draw(); return; }
+        if(panelWasOpen&&!boonPanel.open())game.controls().blockUntilReleased();
+        if (panelWasOpen || boonPanel.open()) { suspendArrivalInput();draw(); return; }
         // Avoid large simulation jumps after dragging the window or a debugger stop.
         delta = Math.min(delta, 0.05f);
+        if(arrival!=null&&state==State.PLAYING){updateArrival(delta);draw();return;}
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             if (state == State.PAUSED) state = beforePause;
             else { beforePause = state; state = State.PAUSED; }
         }
         switch (state) {
             case PLAYING -> {
+                if(arrival!=null){updateArrival(delta);break;}
                 if (!session.isDemo() && session.arenaComplete()
                         && game.controls().justPressed(ControlAction.INTERACT)) prepareExit();
-                else updatePlaying(delta);
+                else {
+                    game.controls().bufferCombatPresses();
+                    float simulationDelta = feedback.impact().advance(delta, game.hudSettings().value());
+                    if (simulationDelta > 0 || delta == 0 && feedback.impact().remaining() == 0) {
+                        updatePlaying(simulationDelta);
+                        game.controls().discardBufferedCombatPresses();
+                    }
+                }
             }
             case LEVEL_UP -> updateChoices(uiDelta);
             case PAUSED -> {
@@ -165,9 +197,12 @@ public class GameScreen extends ScreenAdapter {
     }
     private void updatePlaying(float delta) {
         float miniHealthBefore=miniBoss==null?0:miniBoss.health();
+        arrivalGrace=Math.max(0,arrivalGrace-delta);
+        HeraldSupport.advance(delta,enemies,navigation::clearLine,this::archerVisible);
         deaths.advance(delta);miniReaction.advance(delta);
         session.advance(delta);
-        if (game.controls().justPressed(ControlAction.SWITCH_TOOL)) stats.switchTool();
+        sparkCast.advance(delta);
+        if (game.controls().justPressedOrBuffered(ControlAction.SWITCH_TOOL)) stats.switchTool();
         blessingTime=Math.max(0,blessingTime-delta);
         boolean exitWasOpen=session.arenaComplete();
         feedback.advance(delta);
@@ -180,19 +215,27 @@ public class GameScreen extends ScreenAdapter {
         Vector2 guardAim = world.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
         stats.setGuard(game.controls().pressed(ControlAction.GUARD), guardAim.x - player.x - 8, guardAim.y - player.y - 8);
         player.aim(guardAim.x-player.x-8,guardAim.y-player.y-8);
+        if(!stats.estaMorto()&&game.controls().justPressedOrBuffered(ControlAction.SPARK)
+            &&sparkCast.tryCast(session.spark(),player.x+8,player.y+8,guardAim.x,guardAim.y,targets,navigation::clearLine)==SparkCast.Result.CAST)
+            game.audio().play(SoundCue.RETALIATION);
         boolean wasDashing=stats.isDashing();float beforeX=player.x+8,beforeY=player.y+8;
         player.update(delta, map);
         if (Vector2.dst2(beforeX, beforeY, player.x + 8, player.y + 8) > .0001f) tutorialPanel.observe(TutorialTopic.MOVE);
         if (!wasDashing && stats.isDashing()) tutorialPanel.observe(TutorialTopic.DASH);
         feedback.dash(stats.getWeapon(),beforeX,beforeY,player.x+8,player.y+8,!wasDashing && stats.isDashing(),stats.isDashing());
-        if(!wasDashing&&stats.isDashing())effects.dash(stats,beforeX,beforeY);
+        if(!wasDashing&&stats.isDashing())effects.dash(stats,beforeX,beforeY,player.x+8,player.y+8,targets,navigation::clearLine);
         followPlayer();
         navigation.update(delta, player.x + 8, player.y + 8);
         for (Inimigo enemy : enemies) {
             boolean aiming=enemy.isArcher() && enemy.archer().phase()==ArcherAttack.Phase.AIMING;
             enemy.update(delta,navigation,archerVisible(enemy));
             if(enemy.isArcher() && !aiming && enemy.archer().phase()==ArcherAttack.Phase.AIMING)game.audio().play(SoundCue.ARCHER_WARNING);
+            if(enemy.isController()&&!archerVisible(enemy))game.audio().stopEmitter(enemy);
         }
+        // Camera and bodies may have moved since the chant clock was advanced.
+        HeraldSupport.refresh(enemies,navigation::clearLine,this::archerVisible);
+        distillerFields.advance(delta,enemies,player.x+8,player.y+8,navigation,this::archerVisible,distillerAllowed());
+        for(var source:distillerFields.newCasts())game.audio().play(SoundCue.ARCHER_WARNING,source);
         for (Projetil projectile : projectiles) {
             projectile.update(delta,map);
             if(!projectile.deveSerRemovido)feedback.trail(stats.getWeapon(),projectile.x,projectile.y,projectile.beforeX,projectile.beforeY);
@@ -203,7 +246,6 @@ public class GameScreen extends ScreenAdapter {
             for (Inimigo enemy : enemies) {
                 if (!enemy.estaMorto() && projectile.canHit(enemy) && enemy.hitbox().sweptHits(projectile.beforeX, projectile.beforeY, projectile.x, projectile.y, projectile.hitRadius())) {
                     weaponHit(enemy, projectile.dano,projectile.bonus);
-                    damageNumbers.add(new DamageNumber(CombatNumbers.format(projectile.dano), enemy.x + 8, enemy.y + 16));
                     projectile.hit(enemy);
                     redirectRicochet(projectile);
                     break;
@@ -212,7 +254,6 @@ public class GameScreen extends ScreenAdapter {
             if (!projectile.deveSerRemovido && miniBoss != null && !miniBoss.defeated() && projectile.canHit(miniBoss)
                 && miniHitbox().sweptHits(projectile.beforeX, projectile.beforeY, projectile.x, projectile.y, projectile.hitRadius())) {
                 weaponHit(miniBoss, projectile.dano,projectile.bonus);
-                damageNumbers.add(new DamageNumber(CombatNumbers.format(projectile.dano), miniBoss.centerX(), miniBoss.centerY() + 22));
                 projectile.hit(miniBoss); redirectRicochet(projectile);
             }
         }
@@ -259,14 +300,18 @@ public class GameScreen extends ScreenAdapter {
                 effects.forget(enemy);
                 orbs.add(new OrbeXP(enemy.x, enemy.y, Art.cell(atlas, 1, 3), session.xpDrop(enemy.getXpDrop())));
                 session.recordKill(enemy.getType(), enemy.getSoulDrop());
+                game.audio().stopEmitter(enemy);
                 enemy.dispose();
                 enemyIterator.remove();
             } else if (Vector2.dst2(player.x, player.y, enemy.x, enemy.y) > 900 * 900) {
                 effects.forget(enemy);
+                game.audio().stopEmitter(enemy);
                 enemy.dispose();
                 enemyIterator.remove();
             }
         }
+        HeraldSupport.refresh(enemies,navigation::clearLine,this::archerVisible);
+        distillerFields.refresh(enemies,navigation,this::archerVisible,distillerAllowed());
         if(!session.isDemo() && !exitWasOpen && session.arenaComplete()) {
             tutorialPanel.observe(TutorialTopic.GOALS);
             game.audio().play(SoundCue.PASSAGE);exitNoticeTimer=3.5f;
@@ -285,6 +330,10 @@ public class GameScreen extends ScreenAdapter {
             for (CombatHit hit : enemy.archer().advanceArrows(delta, navigation, player.hitbox()::sweptHits))
                 receiveHit(hit, enemy);
         }
+        if(!stats.estaMorto()&&arrivalGrace==0){
+            var threat=distillerFields.pollHit(player.x+8,player.y+8,player.hitbox()::overlapsCircle);
+            if(threat!=null)receiveHit(threat.hit(),threat.source());
+        }
         if (miniBoss != null) {
             MiniBossEncounter.State beforeState=miniBoss.state();
             float beforeMiniX=miniBoss.x,beforeMiniY=miniBoss.y;
@@ -293,9 +342,9 @@ public class GameScreen extends ScreenAdapter {
             if(!miniBossVisible()) game.audio().stopEmitter(miniBoss);
             else if(beforeState!=MiniBossEncounter.State.TELEGRAPH && miniBoss.state()==MiniBossEncounter.State.TELEGRAPH)
                 game.audio().play(SoundCue.BOSS_WARNING,miniBoss);
-            if (miniDamage > 0 && miniHitCooldown == 0) {
+            if (miniDamage > 0 && miniHitCooldown == 0 && arrivalGrace==0) {
                 CombatDefense.resolve(stats, miniBoss.hits(), player.x + 8, player.y + 8, miniBoss, combatRandom,session.statistics(),
-                    (hit,blocked,actual,counter)->feedback.receive(hit,blocked,actual,counter,stats.getWeapon(),player.x+8,player.y+8,miniBoss.centerX(),miniBoss.centerY()));
+                    feedback.defenseObserver(stats.getWeapon(),player.x+8,player.y+8,miniBoss.centerX(),miniBoss.centerY()));
                 miniHitCooldown = 0.35f;
             }
         }
@@ -321,6 +370,7 @@ public class GameScreen extends ScreenAdapter {
                 orbIterator.remove();
             } else if (Vector2.dst2(player.x + 8, player.y + 8, orb.x + 3, orb.y + 3) > 900 * 900) orbIterator.remove();
         }
+        xpCompaction.compact(orbs,player.x+8,player.y+8,stats.getRaioAtracaoXp());
         for (DamageNumber number : damageNumbers) number.update(delta);
         damageNumbers.removeIf(DamageNumber::deveSerRemovido);
 
@@ -331,9 +381,10 @@ public class GameScreen extends ScreenAdapter {
         tutorialPanel.advance(delta, tutorialContext());
     }
     private int activeFast(){return (int)enemies.stream().filter(enemy->!enemy.estaMorto()&&enemy.getType()==EnemyType.FAST).count();}
+    private boolean distillerAllowed(){return !session.isDemo()&&HordeSchedule.allowsRegularAt(session.arenaElapsed());}
     private void spawnEnemies(float delta) {
         var batches=hordes.update(session.isDemo()?progress.elapsed():session.arenaElapsed(),progress.elapsed(),
-            !session.isDemo(),session.variation(),activeFast());
+            !session.isDemo(),session.waveVariation(),activeFast());
         if(!hordes.allowsRegularSpawns()) {
             spawnTimer=0;
             for(var request:batches) {
@@ -353,14 +404,32 @@ public class GameScreen extends ScreenAdapter {
         spawnTimer += delta;
         while (spawnTimer >= session.spawnInterval()) {
             spawnTimer -= session.spawnInterval();
-            int activeArchers = (int) enemies.stream().filter(Inimigo::isArcher).count(), waveArchers = 0;
-            for (EnemyType type : waves.next(session.waveSize(), session.difficultyTime(), !session.isDemo(), session.variation(),
-                    activeFast())) {
+            int[] living = new int[EnemyType.values().length];
+            for (Inimigo enemy : enemies) if (!enemy.estaMorto()) living[enemy.getType().ordinal()]++;
+            var wave = waves.next(session.waveSize(), session.difficultyTime(), !session.isDemo(), session.waveVariation(),
+                living[EnemyType.FAST.ordinal()]);
+            var balanced=session.balanceWave(wave,type->living[type.ordinal()]);
+            if(encounterDirector!=null){spawnComposition(balanced);continue;}
+            int activeArchers = (int) enemies.stream().filter(enemy->!enemy.estaMorto()&&enemy.isArcher()).count(), waveArchers = 0;
+            int activeFlyers=(int)enemies.stream().filter(enemy->!enemy.estaMorto()&&enemy.isFlyer()).count(),waveFlyers=0;
+            int activeSupports=(int)enemies.stream().filter(enemy->!enemy.estaMorto()&&enemy.isSupport()).count(),waveSupports=0;
+            int activeControllers=(int)enemies.stream().filter(enemy->!enemy.estaMorto()&&enemy.isController()).count(),waveControllers=0;
+            for (EnemyType type : balanced) {
                 // Bound simultaneous simulation work, never total enemies generated for the phase.
                 if (enemies.size() >= 160) break;
-                Inimigo enemy = EnemySpawner.spawnInimigoForaDaTela((OrthographicCamera) world.getCamera(), atlas, map, type, navigation, game.visuals());
+                boolean flyer=waves.flyer(type,session.omen(),activeFlyers,waveFlyers);
+                Inimigo enemy = flyer?EnemySpawner.spawnFlyerForaDaTela((OrthographicCamera)world.getCamera(),atlas,map,navigation,game.visuals())
+                    :EnemySpawner.spawnInimigoForaDaTela((OrthographicCamera) world.getCamera(), atlas, map, type, navigation, game.visuals());
                 if (enemy != null) {
-                    if (waves.archer(type, progress.elapsed(), !session.isDemo(), activeArchers, waveArchers)) {
+                    if(flyer){activeFlyers++;waveFlyers++;}
+                    else if(waves.controller(type,session.arenaElapsed(),!session.isDemo(),activeControllers,waveControllers,
+                        activeArchers+activeControllers,waveArchers+waveControllers)){
+                        enemy.configureController();activeControllers++;waveControllers++;
+                    }
+                    else if(waves.support(type,session.arenaElapsed(),!session.isDemo(),activeSupports,waveSupports)) {
+                        enemy.configureSupport();activeSupports++;waveSupports++;
+                    }
+                    else if (waves.archer(type, progress.elapsed(), !session.isDemo(), activeArchers+activeControllers, waveArchers+waveControllers,session.omen())) {
                         enemy.configureArcher(); activeArchers++; waveArchers++;
                     }
                     enemy.applyDifficulty(session.enemyDifficulty()); enemies.add(enemy);
@@ -368,8 +437,34 @@ public class GameScreen extends ScreenAdapter {
             }
         }
     }
+    private EncounterDirector.Counts encounterCounts(){
+        int fast=0,archers=0,heralds=0,distillers=0,flyers=0;
+        for(Inimigo enemy:enemies){
+            if(enemy.estaMorto())continue;
+            if(enemy.getType()==EnemyType.FAST)fast++;
+            if(enemy.isArcher())archers++;
+            if(enemy.isSupport())heralds++;
+            if(enemy.isController())distillers++;
+            if(enemy.isFlyer())flyers++;
+        }
+        return new EncounterDirector.Counts(fast,archers,heralds,distillers,flyers);
+    }
+    private void spawnComposition(List<EnemyType> balanced){
+        var alive=encounterCounts();var inWave=EncounterDirector.Counts.ZERO;
+        lastEncounterPlan=encounterDirector.next(balanced,session.arenaElapsed(),progress.elapsed(),alive);
+        for(int index=0;index<lastEncounterPlan.slots().size();index++){
+            if(enemies.size()>=160)break;
+            var slot=lastEncounterPlan.slots().get(index);var role=slot.role();
+            if(!EncounterDirector.allowed(role,session.arenaElapsed(),progress.elapsed(),alive,inWave))role=EncounterDirector.Role.BASE;
+            Inimigo enemy=EncounterApproach.spawn((OrthographicCamera)world.getCamera(),atlas,map,navigation,game.visuals(),lastEncounterPlan,index,role);
+            if(enemy==null)continue;
+            enemy.applyDifficulty(session.enemyDifficulty());enemies.add(enemy);
+            encounterDirector.recordSpawn(lastEncounterPlan,index,role);
+            alive=alive.added(slot.type(),role);inWave=inWave.added(slot.type(),role);
+        }
+    }
     private TutorialGuide.Context tutorialContext() {
-        boolean active = state == State.PLAYING && !endingStarted && !controlsPanel.open() && !videoPanel.open() && !tutorialPanel.open() && !boonPanel.open() && !audioPanel.open();
+        boolean active = arrival==null&&state == State.PLAYING && !endingStarted && !controlsPanel.open() && !videoPanel.open() && !tutorialPanel.open() && !boonPanel.open() && !audioPanel.open();
         boolean priority = session.fury().warned() || exitNoticeTimer > 0 || chestFeedbackTimer > 0 || encounterFeedbackTimer > 0
             || chests.nearby(player.x + 8, player.y + 8) != null || !game.profiles().error().isEmpty()
             || hordes.phase()==HordeSchedule.Phase.WARNING || hordes.phase()==HordeSchedule.Phase.HORDE;
@@ -406,25 +501,53 @@ public class GameScreen extends ScreenAdapter {
     private void weaponHit(CombatTarget target, float damage,WeaponBonus bonus) {
         float before=Math.max(0,target.health());
         session.statistics().deal(target,damage,DamageSource.WEAPON);
-        feedback.hit(stats.getWeapon(),target.centerX(),target.centerY(),Math.max(0,before-Math.max(0,target.health())));
+        float actual = Math.max(0,before-Math.max(0,target.health()));
+        feedback.hit(stats.getWeapon(),target.centerX(),target.centerY(),actual,
+            target instanceof MiniBossEncounter,target.dead());
+        if(actual > 0) DamageNumber.add(damageNumbers, DamageNumber.weapon(actual, target.centerX(), target.centerY()+14, stats.getWeapon()));
         effects.weaponBonus(target,bonus);
         effects.onHit(stats, target, targets, player.x + 8, player.y + 8, navigation::clearLine, true);
     }
     private void receiveHit(CombatHit hit, CombatTarget source) {
+        if(arrival!=null||arrivalGrace>0)return;
         CombatDefense.resolve(stats,List.of(hit),player.x+8,player.y+8,source,combatRandom,session.statistics(),
-            (resolved,blocked,actual,counter)->feedback.receive(resolved,blocked,actual,counter,
-                stats.getWeapon(),player.x+8,player.y+8,source.centerX(),source.centerY()));
+            feedback.defenseObserver(stats.getWeapon(),player.x+8,player.y+8,source.centerX(),source.centerY()));
     }
     private void spawnMiniBoss() {
-        if (!session.miniBossDue()) return;
+        if (!session.miniBossDue()||arrival!=null||stats.podeSubirDeNivel()||hordes.phase()!=HordeSchedule.Phase.NORMAL) return;
         for (int attempt = 0; attempt < 16; attempt++) {
             float angle = attempt * (float) Math.PI / 8;
-            float x = player.x + (float) Math.cos(angle) * 135, y = player.y + (float) Math.sin(angle) * 100;
-            if (!navigation.canOccupy(x + 8, y + 8) || !navigation.reachable(x + 8, y + 8)) continue;
-            miniBoss = new MiniBossEncounter(x, y, session.enemyDifficulty());
+            float x=player.x+8+(float)Math.cos(angle)*130,y=player.y+8+(float)Math.sin(angle)*80;
+            float radius=MiniBossEncounter.BODY_RADIUS;
+            if(!navigation.canOccupy(x,y)||!navigation.reachable(x,y)||!navigation.clearLine(player.x+8,player.y+8,x,y)
+                ||map.ehSolido(x-radius,y-radius)||map.ehSolido(x+radius,y-radius)
+                ||map.ehSolido(x-radius,y+radius)||map.ehSolido(x+radius,y+radius))continue;
+            arrival=new CarrascoArrival(world.getCamera().position.x-world.getWorldWidth()/2-40,
+                world.getCamera().position.y-world.getWorldHeight()*.2f,x,y,false);
+            arrivalView=new CarrascoArrivalView(arrival);
+            stats.stopDirectedMotion();feedback.clear();game.controls().blockUntilReleased();
             miniReaction.clear();
             session.markMiniBossSpawned(); return;
         }
+    }
+    private void updateArrival(float delta) {
+        arrivalView.input(game.controls());arrival.advance(delta);
+        if(arrival.takeLandingImpact()
+            &&Math.abs(arrival.landingX()-world.getCamera().position.x)<world.getWorldWidth()/2-24
+            &&Math.abs(arrival.landingY()-world.getCamera().position.y)<world.getWorldHeight()/2-24)
+            game.audio().play(SoundCue.HIT);
+        if(arrival.takeLandingCommit()){
+            miniBoss=new MiniBossEncounter(arrival.landingX()-8,arrival.landingY()-8,session.enemyDifficulty());
+            miniBoss.divineWard().enable(session.spark().unlocked());miniReaction.clear();
+            arrivalView.dispose();arrivalView=null;arrival=null;arrivalGrace=.6f;miniHitCooldown=.6f;
+            stats.stopDirectedMotion();feedback.clear();game.controls().blockUntilReleased();refreshTargets();
+        }
+    }
+    private void suspendArrivalInput(){if(arrival!=null)arrival.suspendInput();}
+    private void cancelArrival(){
+        if(arrival!=null)arrival.cancel();
+        if(arrivalView!=null)arrivalView.dispose();
+        arrivalView=null;arrival=null;arrivalGrace=0;
     }
     private void redirectRicochet(Projetil projectile) {
         if (!projectile.needsRicochet()) return;
@@ -499,23 +622,27 @@ public class GameScreen extends ScreenAdapter {
         }
     }
     private void prepareExit() {
+        cancelArrival();
+        game.controls().discardBufferedCombatPresses();
         tutorialPanel.observe(TutorialTopic.EXIT);
         if (!orbs.isEmpty()) tutorialPanel.observe(TutorialTopic.EXPERIENCE);
         for (OrbeXP orb : orbs) stats.ganharXP(orb.valorXP);
         orbs.clear();
-        for (Inimigo enemy : enemies) enemy.dispose();
+        xpCompaction.clear();
+        for (Inimigo enemy : enemies){game.audio().stopEmitter(enemy);enemy.dispose();}
         enemies.clear();
         if(miniBoss!=null)game.audio().stopEmitter(miniBoss);
         miniBoss = null;
         miniReaction.clear();deaths.clear();
         projectiles.clear();
         chests.clear();chestVisuals.clear();
-        effects.clear(); targets.clear(); feedback.clear();
+        effects.clear();distillerFields.clear();targets.clear();feedback.clear();sparkCast.clear();
         leavingArena = true;
         if (stats.podeSubirDeNivel()) iniciarLevelUp();
         else game.offerRoute(session);
     }
     private void attack(float x, float y) {
+        if(arrival!=null||state!=State.PLAYING||endingStarted)return;
         Vector2 direction = world.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())).sub(x, y);
         if (direction.isZero()) return;
         tutorialPanel.observe(TutorialTopic.ATTACK);
@@ -532,14 +659,12 @@ public class GameScreen extends ScreenAdapter {
                 if (!enemy.estaMorto() && WeaponAttack.hits(weapon, x, y, direction.x, direction.y,
                         enemy.x + 8, enemy.y + 8, stats.meleeReach(), radius, navigation::clearLine)) {
                     weaponHit(enemy, stats.getDano(),bonus);
-                    damageNumbers.add(new DamageNumber(CombatNumbers.format(stats.getDano()), enemy.x + 8, enemy.y + 16));
                 }
             }
             if (miniBoss != null && !miniBoss.defeated()
                 && WeaponAttack.hits(weapon, x, y, direction.x, direction.y, miniBoss.centerX(), miniBoss.centerY(),
                     stats.meleeReach(), MiniBossEncounter.BODY_RADIUS, navigation::clearLine)) {
                 weaponHit(miniBoss, stats.getDano(),bonus);
-                damageNumbers.add(new DamageNumber(CombatNumbers.format(stats.getDano()), miniBoss.centerX(), miniBoss.centerY() + 22));
             }
         } else {
             Projetil projectile = new Projetil(x, y, direction.nor(), weapon == WeaponType.BOW ? game.visuals().region("arrow-0") : Art.cell(atlas, 0, 3), weapon);
@@ -561,13 +686,14 @@ public class GameScreen extends ScreenAdapter {
                 stats.meleeReach() + MiniBossEncounter.BODY_RADIUS, 40)
             && navigation.clearLine(x, y, miniBoss.centerX(), miniBoss.centerY())) {
             weaponHit(miniBoss, stats.getDano(),bonus);
-            damageNumbers.add(new DamageNumber(CombatNumbers.format(stats.getDano()), miniBoss.centerX(), miniBoss.centerY() + 22));
         } else if (target != null) {
             weaponHit(target, stats.getDano(),bonus);
-            damageNumbers.add(new DamageNumber(CombatNumbers.format(stats.getDano()), target.x + 8, target.y + 16));
         }
     }
     private void draw() {
+        boolean active = arrival==null&&state == State.PLAYING && !boonPanel.open() && !audioPanel.open()
+            && !tutorialPanel.open() && !videoPanel.open() && !controlsPanel.open();
+        if(!active) game.controls().discardBufferedCombatPresses();
         if(state==State.LEVEL_UP) {
             hud.apply();shapes.setProjectionMatrix(hud.getCamera().combined);batch.setProjectionMatrix(hud.getCamera().combined);
             if(miniBoss!=null && !miniBossVisible())game.audio().stopEmitter(miniBoss);
@@ -578,11 +704,18 @@ public class GameScreen extends ScreenAdapter {
         }
         ScreenUtils.clear(0.045f, 0.055f, 0.085f, 1);
         world.apply();
-        batch.setProjectionMatrix(world.getCamera().combined);
-        shapes.setProjectionMatrix(world.getCamera().combined);
+        impactProjection.set(world.getCamera().combined);
+        if(active) impactProjection.translate(feedback.impact().offsetX(game.hudSettings().value()),
+            feedback.impact().offsetY(game.hudSettings().value()),0);
+        batch.setProjectionMatrix(impactProjection);
+        shapes.setProjectionMatrix(impactProjection);
         batch.begin();
         map.draw(batch);
         deaths.draw(batch,game.visuals().reactions());
+        DivineVisuals.ground(batch,game.visuals(),effects,progress.elapsed());
+        DistillerVisuals.ground(batch,game.visuals(),distillerFields);
+        HeraldVisuals.draw(batch,game.visuals(),enemies,progress.elapsed());
+        if(miniBoss!=null)SparkVisuals.ward(batch,game.visuals(),miniBoss,miniTime);
         batch.end();
         drawChests();
         drawMiniBoss();
@@ -595,13 +728,24 @@ public class GameScreen extends ScreenAdapter {
         for (Inimigo enemy : enemies) enemy.draw(batch);
         CombatVisuals.allies(batch, game.visuals(), session.necromancy());
         for (Projetil projectile : projectiles) projectile.draw(batch);
-        for(Inimigo enemy:enemies){WeaponVisuals.arrows(batch,game.visuals(),enemy);TacticalVisuals.archer(batch,game.visuals(),enemy);}
+        DistillerVisuals.projectiles(batch,game.visuals(),distillerFields);
+        for(Inimigo enemy:enemies)WeaponVisuals.arrows(batch,game.visuals(),enemy);
         DivineVisuals.effects(batch,game.visuals(),effects,targets,progress.elapsed());
         if(!hideEndingPlayer)DivineVisuals.slash(batch,game.visuals(),slashWeapon,slashReach,slashX,slashY,slashAngle,slashTimer);
         if(!hideEndingPlayer&&blessingTime>0)DivineVisuals.blessing(batch,game.visuals(),blessing,player.x+8,player.y+8,1-blessingTime/.8f);
         font.getData().setScale(0.65f);
-        for (DamageNumber number : damageNumbers) number.draw(batch, font);
+        DamageNumber.drawAll(damageNumbers,batch,font,game.hudSettings().value().damageNumbers());
         FeedbackVisuals.labels(batch,font,feedback);
+        batch.end();
+        // Threat markings use the stable projection; aiming/culling always use the logical camera.
+        batch.setProjectionMatrix(world.getCamera().combined);batch.begin();
+        if(miniBoss!=null) {
+            SparkVisuals.label(batch,font,miniBoss);
+        }
+        SparkVisuals.rupture(batch,game.visuals(),sparkCast);
+        if(arrivalView!=null)arrivalView.drawWorld(batch,game.visuals());
+        for(Inimigo enemy:enemies)TacticalVisuals.archer(batch,game.visuals(),enemy);
+        if(miniBoss!=null)TacticalVisuals.mini(batch,game.visuals(),miniBoss);
         batch.end();
         if(miniBossVisible()) {
             shapes.begin(ShapeRenderer.ShapeType.Filled);
@@ -613,13 +757,17 @@ public class GameScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(hud.getCamera().combined);batch.setProjectionMatrix(hud.getCamera().combined);
         // Re-evaluate even while paused/resizing so a source hidden by the new viewport becomes silent.
         if(miniBoss!=null && !miniBossVisible())game.audio().stopEmitter(miniBoss);
+        for(Inimigo enemy:enemies)if(enemy.isController()&&!archerVisible(enemy))game.audio().stopEmitter(enemy);
         HudSettings hudSettings=game.hudSettings().value();
         hudScaleRenderer.begin(batch,shapes,hudSettings,HudLayout.Anchor.LEFT);
-        try {CombatHud.player(batch,shapes,font,stats,game.visuals());}finally {hudScaleRenderer.end();}
+        try {CombatHud.player(batch,shapes,font,stats,game.visuals());
+            SparkVisuals.hud(batch,shapes,font,game.visuals(),session,game.controls());
+            BoonBehaviorVisuals.hud(batch,shapes,font,game.visuals(),session,game.controls());}finally {hudScaleRenderer.end();}
         hudScaleRenderer.begin(batch,shapes,hudSettings,HudLayout.Anchor.RIGHT);
         try {CombatHud.goals(batch,shapes,font,session,game.controls());}finally {hudScaleRenderer.end();}
         FeedbackVisuals.damageBorder(shapes,feedback);
         batch.begin();font.getData().setScale(.9f);font.setColor(Color.GOLD);
+        if(!sparkCast.notice().isEmpty())UiTheme.caption(batch,font,sparkCast.notice(),320,108,Color.GOLD);
         if(chests.nearby(player.x+8,player.y+8)!=null)UiTheme.caption(batch,font,primaryControl(ControlAction.OPEN_CHEST)+": abrir baú",650,461,Color.GOLD);
         if(exitNoticeTimer>0)UiTheme.caption(batch,font,"Passagem liberada — "+primaryControl(ControlAction.INTERACT)+" para avançar",320,85,Color.GOLD);
         if(chestFeedbackTimer>0)UiTheme.caption(batch,font,chestFeedback,18,79,Color.GOLD);
@@ -637,6 +785,7 @@ public class GameScreen extends ScreenAdapter {
             font.setColor(Color.SALMON);font.draw(batch,game.profiles().error(),18,110,924,8,true);
         }
         font.getData().setScale(1);font.setColor(Color.WHITE);batch.end();
+        if(arrivalView!=null)arrivalView.drawHud(batch,shapes,font,game.visuals(),game.controls());
         if (state != State.PLAYING) drawOverlay();
         if (boonPanel.open()) boonPanel.draw(batch, shapes, font,game.visuals());
         if(audioPanel.open())audioPanel.draw(batch,shapes,font);
@@ -654,7 +803,6 @@ public class GameScreen extends ScreenAdapter {
     private void drawMiniBoss() {
         if(miniBoss==null)return;
         batch.begin();
-        TacticalVisuals.mini(batch,game.visuals(),miniBoss);
         for(MiniBossEncounter.Stone stone:miniBoss.stones())batch.draw(Art.cell(atlas,3,2),stone.x-3,stone.y-3,6,6);
         batch.setColor(miniBoss.flashing()?Color.SALMON:Color.WHITE);
         if(miniHurtVisible())miniReactionBody.draw(batch,miniReaction,miniReactionDirection,miniBoss.centerX(),miniBoss.centerY(),32);
@@ -685,8 +833,14 @@ public class GameScreen extends ScreenAdapter {
         font.getData().setScale(.9f);
         font.draw(batch,"ESC: continuar | F1: guia | F2: vídeo | F3: controles | O: áudio | "+primaryControl(ControlAction.BOONS)+": dádivas | M: menu",140,270);batch.end();
     }
+    @Override public void suspendFocusInput() {
+        suspendArrivalInput();
+        videoPanel.suspendInput();controlsPanel.suspendInput();audioPanel.suspendInput();
+        if(boonPanel.open()){sheetDelay=.2f;sheetMouseReleased=false;}
+    }
     @Override public void pause() {
         videoPanel.suspendInput();
+        if(arrival!=null){suspendArrivalInput();if(!arrival.paused())arrival.togglePause();return;}
         if (state != State.PAUSED) { beforePause = state; state = State.PAUSED; }
     }
     private String primaryControl(ControlAction action) {
@@ -695,6 +849,7 @@ public class GameScreen extends ScreenAdapter {
     @Override public void dispose() {
         if (disposed) return;
         disposed = true;
+        cancelArrival();
         videoPanel.close();
         controlsPanel.close();
         batch.dispose();
@@ -702,13 +857,14 @@ public class GameScreen extends ScreenAdapter {
         atlas.dispose();
         font.dispose();
         map.dispose();
-        for (Inimigo enemy : enemies) enemy.dispose();
+        for (Inimigo enemy : enemies){game.audio().stopEmitter(enemy);enemy.dispose();}
         enemies.clear();
         if(miniBoss!=null)game.audio().stopEmitter(miniBoss);
         miniBoss = null;
         projectiles.clear();
         orbs.clear();
+        xpCompaction.clear();
         chests.clear();
-        damageNumbers.clear(); deaths.clear();miniReaction.clear();effects.clear(); targets.clear(); feedback.clear(); audioPanel.close();tutorialPanel.close();
+        damageNumbers.clear();deaths.clear();miniReaction.clear();effects.clear();distillerFields.clear();targets.clear();feedback.clear();sparkCast.clear();audioPanel.close();tutorialPanel.close();
     }
 }

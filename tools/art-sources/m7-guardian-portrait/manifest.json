@@ -1,0 +1,42 @@
+{
+  "asset": "portrait-guardian",
+  "createdOn": "2026-11-20",
+  "generator": "built-in image_gen.imagegen",
+  "mode": "new portrait using two identity references",
+  "transparentBackgroundRequested": true,
+  "promptFile": "prompt.txt",
+  "promptSha256": "244d76d4489c455a5e2afc57c8bf9a9f75f49aeaa0bdac448bd9b53dc78e5c8a",
+  "references": [
+    {
+      "path": "build/smoke/m7-guardian-preview-800.png",
+      "role": "Guardian identity, armor and colors; ignore arena and UI",
+      "sha256AtGeneration": "c0e08249deba47ffff1ffed51a002b1530ac80824a82cf8d10ad2b63f6bce93d"
+    },
+    {
+      "path": "core/assets/visual/equipped.png",
+      "role": "Guardian full-body sprite reference near bottom of atlas",
+      "sha256AtGeneration": "859d6bf5b022e1ca5fa10fc8b67bfce54b64064687251da3f47554d50f124191"
+    }
+  ],
+  "selectedOutput": "exec-1d200388-e5ef-44dc-8de4-b47e95104d4d.png",
+  "archivedOriginal": "tools/art-sources/m7-guardian-portrait/guardian-original.png",
+  "runtimeAsset": "core/assets/visual/portrait-guardian.png",
+  "sourceSha256": "384a6e44872c329476d53fb7caeca305464b6437800f54c31d033d8612e90c5c",
+  "runtimeSha256": "384a6e44872c329476d53fb7caeca305464b6437800f54c31d033d8612e90c5c",
+  "width": 1254,
+  "height": 1254,
+  "bytes": 1357119,
+  "pixelFormat": "32-bit RGBA PNG",
+  "alpha": {
+    "minimum": 0,
+    "maximum": 255,
+    "fullyTransparentPixels": 789660,
+    "fullyOpaquePixels": 661,
+    "partiallyTransparentPixels": 782195,
+    "visibleBoundsExclusive": [0, 49, 1254, 1254],
+    "preservedWithoutModification": true
+  },
+  "processing": "Exact file copies only; no crop, resize, alpha replacement or image editing.",
+  "inspection": "Viewed original generated output and copied runtime PNG. Complete helmet and shoulder armor, bronze trim, purple mantle, stern enclosed mask. No scenery, letters, frame or extra figures. Runtime composition and filtering require in-game verification.",
+  "metadataInspection": "System.Drawing pixel reads and PowerShell SHA-256; Pillow unavailable. No image data modified."
+}

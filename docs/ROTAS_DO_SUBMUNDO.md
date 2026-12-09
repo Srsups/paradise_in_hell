@@ -5,6 +5,11 @@ a forja: **a melhoria da arma é permanente no save**, inclusive após morrer.
 Dádivas, nível e XP continuam temporários. Valores das rotas e pesos dos eventos
 são iniciais para playtests.
 
+Atualizado em **19/11/2026** para os pesos/limites atuais, fornecimento das metas
+e [presságios nas salas opcionais](MARCO_7_PRESSAGIOS_E_ROTAS.md). O incremento
+passou em 572 testes de lógica, integração OpenGL e execução nativa Windows;
+o equilíbrio das rotas ainda requer partidas.
+
 ## Escolher o caminho
 
 Após cumprir todas as metas do Estige, use E/Enter, recolha o XP restante e
@@ -57,19 +62,38 @@ mostra o evento no HUD. Ao entrar ou reabrir uma tela, a variação permanece.
 
 | Evento | Comum | Rápido | Tank |
 | --- | --- | --- | --- |
-| Hordas mistas | 50% | 35% | 15% |
-| Caçada veloz | 35% | 50% | 15% |
-| Marcha pesada | 40% | 25% | 35% |
+| Hordas mistas | 60% | 20% | 20% |
+| Caçada veloz | 45% | 35% | 20% |
+| Marcha pesada | 50% | 15% | 35% |
 
 As porcentagens são pesos de escolha dos tipos. A chance de onda de um único
 tipo continua em 35%; as demais ondas misturam tipos. Todos os tipos conservam
 chance positiva, permitindo cumprir todas as metas. A tabela descreve os pesos
-brutos: os limites de 2 rápidos por onda e 24 ativos redistribuem spawns
+brutos: os limites de 2 rápidos por onda e 16 ativos redistribuem spawns
 excedentes entre comuns/tanks, mudando a composição efetiva. Rápidos alternam
 1 s de arrancada e 1 s de recuperação, permitindo reposicionar sem Hermes. Os eventos não mudam o XP
 por tipo, o limite de material nem os ataques de mini-boss/chefe. Outra tentativa
 sorteia novamente; pode repetir um evento por acaso. A demo isolada mantém sua
 distribuição gradual e não usa as recompensas das rotas.
+
+Antes da saída ser liberada, o [fornecimento das metas](MARCO_7_FLUXO_DAS_METAS.md)
+pode substituir até um membro da onda normal pelo grupo menos abastecido,
+considerando abates + inimigos vivos. Bandos periódicos preservam seu único
+papel e os horários de aviso/entrada/respiro.
+
+## Presságios das salas opcionais
+
+Cinzas e Sombras recebem dois presságios distintos por tentativa, divulgados
+nos cartões. Ninhada converte comuns elegíveis em morcegos e oferece 6 Óbolos
+base; Procissão usa Marcha pesada e oferece 8 Óbolos base; Vigília aumenta a
+chance de arqueiro para 40% e oferece 20 Almas base. Os primeiros bandos são,
+respectivamente, voadores, tanks e comuns. Os limites e regras completos estão
+no [contrato do incremento](MARCO_7_PRESSAGIOS_E_ROTAS.md).
+
+O bônus usa a dificuldade e vem junto da recompensa original, uma vez, sem
+etapa adicional. Reabrir a rota/recompensa ou retomar o checkpoint conserva o
+sorteio e o consumo. Checkpoints antigos continuam com `NONE`. A sala inicial,
+demo e chefe não recebem presságios; não há uma sala adicional na travessia.
 
 ## Forja permanente e saves
 

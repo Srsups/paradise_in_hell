@@ -97,6 +97,17 @@ class PlayerCheckpointTest {
         player.advance(.7f);restored.advance(.7f);same(player,restored);assertFalse(restored.isEscudoAtivo());
     }
 
+    @Test void ashStormCooldownRequiresBothElementalComponentsOnRestore() {
+        PlayerState player=new PlayerState();
+        Upgrade.QUEIMADURA.apply(player);Upgrade.CHOQUE.apply(player);
+        assertTrue(player.boons().tryAshStorm());
+        same(player,reload(player));
+        invalid(player,state->state.get("burnRank").set(0L,null));
+        invalid(player,state->state.get("shockRank").set(0L,null));
+        player.advance(BoonState.ASH_STORM_COOLDOWN);
+        assertEquals(0,reload(player).boons().ashStormCooldownRemaining());
+    }
+
     @Test void schemaRejectsUnknownMissingDuplicateNonFiniteAndInconsistentPlayerFields() {
         PlayerState player=new PlayerState();
         assertThrows(IllegalArgumentException.class,()->PlayerState.fromCheckpointState(null));
@@ -115,7 +126,7 @@ class PlayerCheckpointTest {
         invalid(player,state->state.get("tempoEntreTiros").set(.1d,null));
         invalid(player,state->state.get("guarding").set(true));
         invalid(player,state->state.get("guardX").set(0d,null));
-        invalid(player,state->state.get("version").set(2L,null));
+        invalid(player,state->state.get("version").set((long)PlayerState.CURRENT_VERSION+1,null));
         invalid(player,state->state.get("walkingSpeedLimit").set(-1d,null));
     }
 

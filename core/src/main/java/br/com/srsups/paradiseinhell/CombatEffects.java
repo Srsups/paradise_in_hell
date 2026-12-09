@@ -8,8 +8,17 @@ import java.util.Map;
 /** Bounded status effects shared by arenas and guardians, independent of rendering. */
 public final class CombatEffects {
     @FunctionalInterface public interface LineOfSight { boolean clear(float x, float y, float ox, float oy); }
-    public enum Kind { FIRE, CURSE, SHOCK, SPELL, IMPACT, AMBUSH, CONVERGENCE, ECHO }
+    public enum Kind { FIRE, CURSE, SHOCK, SPELL, IMPACT, AMBUSH, CONVERGENCE, ECHO, FIRE_TRAIL, FOCUS, TIDE, ASH_STORM }
     public static final float ECHO_DELAY=.35f,ECHO_RADIUS=44,CONVERGENCE_RADIUS=28;
+    public static final float FIRE_TRAIL_SECONDS=2,FIRE_TRAIL_RADIUS=26,FOCUS_RADIUS=28,TIDE_RADIUS=56,ASH_STORM_RADIUS=32;
+    public static final int FIRE_TRAIL_LIMIT=4;
+    public static final class FireZone {
+        public final float x,y,radius=FIRE_TRAIL_RADIUS,dps;
+        private float remaining=FIRE_TRAIL_SECONDS;
+        private FireZone(float x,float y,float dps){this.x=x;this.y=y;this.dps=dps;}
+        public float remaining(){return remaining;}
+        public float progress(){return 1-remaining/FIRE_TRAIL_SECONDS;}
+    }
     public static final class Echo {
         public final float x,y,damage;
         private float remaining=ECHO_DELAY;
@@ -19,10 +28,12 @@ public final class CombatEffects {
     public static final class Flash {
         public final Kind kind;
         public final float x, y, ox, oy;
-        private float life = 0.18f;
-        public float progress() { return 1-life/.18f; }
+        private final float duration;
+        private float life;
+        public float progress() { return 1-life/duration; }
         Flash(Kind kind, float x, float y, float ox, float oy) {
             this.kind = kind; this.x = x; this.y = y; this.ox = ox; this.oy = oy;
+            life=duration=kind==Kind.TIDE||kind==Kind.ASH_STORM||kind==Kind.FOCUS?.32f:.18f;
         }
     }
     private static final class Dot {
@@ -35,10 +46,26 @@ public final class CombatEffects {
     private final Map<CombatTarget, Dot> dots = new IdentityHashMap<>();
     private final List<Flash> flashes = new ArrayList<>();
     private final List<Echo> echoes=new ArrayList<>();
+    private final List<FireZone> zones=new ArrayList<>(FIRE_TRAIL_LIMIT);
     public List<Echo> echoes(){return java.util.Collections.unmodifiableList(echoes);}
+    public List<FireZone> zones(){return java.util.Collections.unmodifiableList(zones);}
     public void dash(PlayerState player,float originX,float originY){
+        dash(player,originX,originY,originX,originY,List.of(),(x,y,tx,ty)->true);
+    }
+    /** Dash side effects are consumed once; the immediate tide shares the existing Echo cooldown. */
+    public void dash(PlayerState player,float originX,float originY,float currentX,float currentY,
+                     List<? extends CombatTarget> targets,LineOfSight line){
         float damage=player.boons().takeEcho();
         if(damage>0&&echoes.size()<4)echoes.add(new Echo(originX,originY,damage));
+        if(damage>0&&BoonSynergies.stygianTide(player)) {
+            area(currentX,currentY,TIDE_RADIUS,damage*(.35f/.6f),targets,line,DamageSource.STYGIAN_ECHO);
+            flash(Kind.TIDE,currentX,currentY,TIDE_RADIUS,0);
+        }
+        float fire=player.boons().takeFireTrail();
+        if(fire>0&&zones.size()<FIRE_TRAIL_LIMIT){
+            zones.add(new FireZone(originX,originY,fire));
+            flash(Kind.FIRE_TRAIL,originX,originY,FIRE_TRAIL_RADIUS,0);
+        }
     }
     public void weaponBonus(CombatTarget target,WeaponBonus bonus){
         float damage=bonus.take();
@@ -48,6 +75,13 @@ public final class CombatEffects {
     }
     public void update(float delta,List<? extends CombatTarget> targets,LineOfSight line){
         update(delta);
+        var fire=zones.iterator();
+        while(fire.hasNext()) {
+            FireZone zone=fire.next();float active=Math.min(delta,zone.remaining);
+            if(active>0)area(zone.x,zone.y,zone.radius,zone.dps*active,targets,line,DamageSource.BURN);
+            zone.remaining=Math.max(0,zone.remaining-delta);
+            if(zone.remaining==0)fire.remove();
+        }
         var iterator=echoes.iterator();
         while(iterator.hasNext()){
             Echo echo=iterator.next();echo.remaining-=delta;
@@ -75,11 +109,20 @@ public final class CombatEffects {
         flashes.removeIf(f -> (f.life -= delta) <= 0);
     }
     public void forget(CombatTarget target) { dots.remove(target); }
-    public void clear() { dots.clear(); flashes.clear(); echoes.clear(); }
+    public void clear() { dots.clear(); flashes.clear(); echoes.clear();zones.clear(); }
     public void onHit(PlayerState player, CombatTarget target, List<? extends CombatTarget> targets,
                       float playerX, float playerY, LineOfSight line, boolean weaponHit) {
         float dps = player.dps();
-        boolean existingStatus=burning(target)||cursed(target);
+        boolean existingBurn=burning(target),existingStatus=existingBurn||cursed(target);
+        if(weaponHit&&player.boons().tryFocus()) {
+            area(target.centerX(),target.centerY(),FOCUS_RADIUS,dps*.45f,targets,line,DamageSource.SPELL);
+            flash(Kind.FOCUS,target.centerX(),target.centerY(),FOCUS_RADIUS,0);
+        }
+        if(weaponHit&&existingBurn&&BoonSynergies.ashStorm(player)&&player.boons().tryAshStorm()) {
+            dots.get(target).fireTime=0;
+            area(target.centerX(),target.centerY(),ASH_STORM_RADIUS,dps*.45f,targets,line,DamageSource.SHOCK);
+            flash(Kind.ASH_STORM,target.centerX(),target.centerY(),ASH_STORM_RADIUS,0);
+        }
         if(weaponHit&&existingStatus&&player.boons().tryConvergence()){
             area(target.centerX(),target.centerY(),CONVERGENCE_RADIUS,
                 dps*.30f*player.boons().rank(Upgrade.CONVERGENCIA),targets,line,DamageSource.CONVERGENCE);
@@ -111,7 +154,7 @@ public final class CombatEffects {
             List<CombatTarget> visited = new ArrayList<>(); visited.add(target);
             CombatTarget from = target;
             for (int jump = 0; jump <= player.shockRank(); jump++) {
-                float damage = dps * 0.35f * player.shockRank() * (burning(from) || cursed(from) ? 1.25f : 1);
+                float damage = dps * 0.35f * player.shockRank() * (burning(from) || cursed(from) || from==target&&existingBurn ? 1.25f : 1);
                 if (from.targetable()) damageSink.deal(from,damage,DamageSource.SHOCK);
                 CombatTarget nearest = null; float best = 90 * 90;
                 for (CombatTarget other : targets) {

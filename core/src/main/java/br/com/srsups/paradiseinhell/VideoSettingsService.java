@@ -12,7 +12,7 @@ public final class VideoSettingsService {
     private final LongSupplier nanoClock;
     private VideoSettings value,before,target;
     private VideoBackend.Snapshot beforeState;
-    private long started;
+    private long started,transitionRevision;
     private boolean writable=true,pendingSave,busy,cancelRequested,initialized;
     private String error="",notice="";
     public VideoSettingsService(VideoSettingsStore store,VideoBackend backend){this(store,backend,System::nanoTime);}
@@ -31,6 +31,8 @@ public final class VideoSettingsService {
     }
     public boolean previewing(){return target!=null;}
     public boolean busy(){return busy;}
+    /** Changes before every native apply/restore attempt, including synchronous or failed transitions. */
+    public long transitionRevision(){return transitionRevision;}
     public boolean pendingSave(){return pendingSave;}
     public String error(){return error;}
     public String notice(){return notice;}
@@ -85,6 +87,7 @@ public final class VideoSettingsService {
         return effective;
     }
     private boolean apply(VideoSettings next) {
+        transitionRevision++;
         try{return backend.apply(next);}catch(RuntimeException failed){return false;}
     }
     private boolean matches(VideoSettings expected) {
@@ -112,7 +115,7 @@ public final class VideoSettingsService {
     private boolean restore(VideoBackend.Snapshot snapshot) {
         busy=true;
         try {
-            try{if(backend.restore(snapshot)&&matches(snapshot.settings()))return true;}
+            try{transitionRevision++;if(backend.restore(snapshot)&&matches(snapshot.settings()))return true;}
             catch(RuntimeException unavailable){/* Try a fitted safe window below. */}
             return restoreSafeWhileBusy();
         } finally {busy=false;cancelRequested=false;}

@@ -28,6 +28,12 @@ public class Main extends Game {
     private HudSettingsService hudSettings;
     private final ReportExportStore reportExportStore;
     private ReportExportService reportExports;
+    private final DiagnosticStore diagnosticStore;
+    private DiagnosticService diagnostics;
+    private final FocusSuspension focusSuspension=new FocusSuspension();
+    private FocusPauseView focusPauseView;
+    private boolean pendingWindowPresence,windowFocused=true,windowMinimized;
+    private long diagnosticVideoRevision;
     private boolean closing;
     public Main() { this(new GdxVideoBackend()); }
     public Main(VideoBackend desktopVideo) { this(SaveSlots.files(FileProfileStore.defaultPath()),
@@ -35,7 +41,8 @@ public class Main extends Game {
         new FileVideoSettingsStore(FileProfileStore.defaultPath().resolveSibling("video-settings.json")),desktopVideo,
         new FileControlSettingsStore(FileProfileStore.defaultPath().resolveSibling("control-settings.json")),
         new FileHudSettingsStore(FileProfileStore.defaultPath().resolveSibling("hud-settings.json")),
-        new FileReportExportStore(FileProfileStore.defaultPath().resolveSibling("exports"))); }
+        new FileReportExportStore(FileProfileStore.defaultPath().resolveSibling("exports")),
+        new FileDiagnosticStore(FileProfileStore.defaultPath().resolveSibling("diagnostics"))); }
     public Main(ProfileStore first) { this(new SaveSlots(first)); }
     public Main(SaveSlots saves) { this(saves,AudioSettingsStore.memory(),null); }
     public Main(SaveSlots saves,AudioSettingsStore audioStore,AudioBackend output) {
@@ -54,12 +61,42 @@ public class Main extends Game {
     }
     public Main(SaveSlots saves,AudioSettingsStore audioStore,AudioBackend output,VideoSettingsStore videoStore,VideoBackend videoBackend,
                 ControlSettingsStore controlStore,HudSettingsStore hudStore,ReportExportStore reportExportStore) {
+        this(saves,audioStore,output,videoStore,videoBackend,controlStore,hudStore,reportExportStore,DiagnosticStore.memory());
+    }
+    public Main(SaveSlots saves,AudioSettingsStore audioStore,AudioBackend output,VideoSettingsStore videoStore,VideoBackend videoBackend,
+                ControlSettingsStore controlStore,HudSettingsStore hudStore,ReportExportStore reportExportStore,DiagnosticStore diagnosticStore) {
         this.saves=saves;this.audioStore=audioStore;this.suppliedAudio=output;
         this.videoStore=java.util.Objects.requireNonNull(videoStore);this.suppliedVideo=java.util.Objects.requireNonNull(videoBackend);
         this.controlStore=java.util.Objects.requireNonNull(controlStore);
         this.hudStore=java.util.Objects.requireNonNull(hudStore);
         this.reportExportStore=java.util.Objects.requireNonNull(reportExportStore);
+        this.diagnosticStore=java.util.Objects.requireNonNull(diagnosticStore);
     }
+    public DiagnosticService diagnostics() {
+        if(diagnostics==null)diagnostics=new DiagnosticService(new FrameDiagnostics(),diagnosticStore);return diagnostics;
+    }
+    /** Allowlisted technical context only. Never load profiles/shared progress to inspect the application. */
+    public java.util.Map<String,String> diagnosticEnvironment() {
+        var result=new java.util.LinkedHashMap<String,String>();
+        result.put("appVersion","0.1.0-dev");result.put("balanceRevision",RunContext.CURRENT_REVISION);
+        result.put("osName",System.getProperty("os.name","unknown"));result.put("osVersion",System.getProperty("os.version","unknown"));
+        result.put("architecture",System.getProperty("os.arch","unknown"));result.put("javaVersion",System.getProperty("java.runtime.version","unknown"));
+        result.put("processors",Integer.toString(Runtime.getRuntime().availableProcessors()));
+        result.put("maxJavaHeapBytes",Long.toString(Runtime.getRuntime().maxMemory()));
+        result.put("glVendor",diagnosticGl(com.badlogic.gdx.graphics.GL20.GL_VENDOR));
+        result.put("glRenderer",diagnosticGl(com.badlogic.gdx.graphics.GL20.GL_RENDERER));
+        result.put("glVersion",diagnosticGl(com.badlogic.gdx.graphics.GL20.GL_VERSION));
+        result.put("windowWidth",Integer.toString(Gdx.graphics==null?0:Gdx.graphics.getWidth()));
+        result.put("windowHeight",Integer.toString(Gdx.graphics==null?0:Gdx.graphics.getHeight()));
+        result.put("fullscreen",Boolean.toString(Gdx.graphics!=null&&Gdx.graphics.isFullscreen()));
+        result.put("screen",getScreen()==null?"None":getScreen().getClass().getSimpleName());return result;
+    }
+    private static String diagnosticGl(int key) {
+        if(Gdx.gl==null)return "Indisponível";
+        try{String value=Gdx.gl.glGetString(key);return value==null?"Indisponível":value;}
+        catch(RuntimeException unavailable){return "Indisponível";}
+    }
+    public void openDiagnostics() { setScreen(new DiagnosticsScreen(this,()->new MenuScreen(this,true))); }
     public ReportExportService reportExports() {
         if(reportExports==null)reportExports=new ReportExportService(reportExportStore);return reportExports;
     }
@@ -83,13 +120,73 @@ public class Main extends Game {
         return audio;
     }
     @Override public void render() {
-        if(closing || video!=null && video.busy())return;
-        if(controls!=null)controls.poll();
-        if(video!=null)video.tick();
-        audio().advance(Gdx.graphics.getDeltaTime());super.render();
+        if(closing)return;
+        if(video!=null&&video.busy()){resetDiagnosticInterval();return;}
+        applyWindowPresence();
+        if(focusSuspension.blocking()){renderFocusSuspension();return;}
+        long videoRevision=video==null?0:video.transitionRevision();
+        if(videoRevision!=diagnosticVideoRevision)resetDiagnosticInterval();
+        diagnosticVideoRevision=videoRevision;
+        boolean measure=!(getScreen() instanceof DiagnosticsScreen),completed=false;
+        long started=measure?System.nanoTime():0;
+        try {
+            if(controls!=null)controls.poll();
+            if(video!=null)video.tick();
+            applyWindowPresence();
+            if(focusSuspension.blocking()){renderFocusSuspension();return;}
+            audio().advance(Gdx.graphics.getDeltaTime());super.render();
+            applyWindowPresence();
+            if(focusSuspension.blocking()){renderFocusSuspension();return;}
+            completed=true;
+        } finally {
+            long finishedVideoRevision=video==null?0:video.transitionRevision();
+            diagnosticVideoRevision=finishedVideoRevision;
+            if(completed&&measure&&!(getScreen() instanceof DiagnosticsScreen)&&finishedVideoRevision==videoRevision)
+                diagnostics().frames().recordFrame(started,System.nanoTime()-started,
+                    Math.max(0,Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory()));
+            else resetDiagnosticInterval();
+        }
     }
     @Override public void create() { profileAt(0); audio(); setScreen(new MenuScreen(this));video().initialize(); }
-    @Override public void pause(){if(video!=null)video.cancelPreview();super.pause();}
+    private void resetDiagnosticInterval(){if(diagnostics!=null)diagnostics.frames().resetInterval();}
+    public FocusSuspension focusSuspension(){return focusSuspension;}
+    /** Native callbacks supply their new values; backend window fields may still contain the previous values. */
+    public void windowPresenceChanged(boolean focused,boolean minimized) {
+        if(closing)return;
+        windowFocused=focused;windowMinimized=minimized;pendingWindowPresence=true;applyWindowPresence();
+    }
+    private void applyWindowPresence() {
+        if(!pendingWindowPresence||video!=null&&video.busy())return;
+        pendingWindowPresence=false;
+        boolean before=focusSuspension.available();focusSuspension.windowState(windowFocused,windowMinimized);
+        if(before!=focusSuspension.available())suspendFocusInputs(!focusSuspension.available());
+    }
+    private void suspendFocusInputs(boolean lost) {
+        resetDiagnosticInterval();
+        if(controls!=null)controls.blockUntilReleased();
+        if(getScreen() instanceof FocusInputScreen screen)screen.suspendFocusInput();
+        if(lost){if(audio!=null)audio.stopEffects();if(video!=null)video.cancelPreview();}
+    }
+    private void renderFocusSuspension() {
+        resetDiagnosticInterval();
+        if(focusPauseView==null){focusPauseView=new FocusPauseView();focusPauseView.resize(Gdx.graphics.getWidth(),Gdx.graphics.getHeight());}
+        boolean confirm=Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ENTER)
+            ||Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)
+            ||Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)
+                &&focusPauseView.containsResume(Gdx.input.getX(),Gdx.input.getY());
+        float delta=Gdx.graphics.getDeltaTime();
+        focusSuspension.advance(Float.isFinite(delta)?Math.min(.05f,Math.max(0,delta)):0,focusInputsHeld(),confirm);
+        focusPauseView.render(focusSuspension);
+        if(!focusSuspension.blocking()&&controls!=null)controls.blockUntilReleased();
+    }
+    private static boolean focusInputsHeld() {
+        for(int key=0;key<256;key++)if(Gdx.input.isKeyPressed(key)||Gdx.input.isKeyJustPressed(key))return true;
+        for(int button=0;button<5;button++)if(Gdx.input.isButtonPressed(button)||Gdx.input.isButtonJustPressed(button))return true;
+        return false;
+    }
+    @Override public void resize(int width,int height){super.resize(width,height);if(focusPauseView!=null)focusPauseView.resize(width,height);}
+    @Override public void pause(){if(closing)return;focusSuspension.pause();suspendFocusInputs(true);super.pause();}
+    @Override public void resume(){if(closing)return;focusSuspension.resume();suspendFocusInputs(false);super.resume();}
     public ProfileService profiles() { return profileAt(activeSlot); }
     public ProfileService profileAt(int index) {
         ProfileStore store = saves.store(index);
@@ -110,6 +207,17 @@ public class Main extends Game {
         return shared;
     }
     public boolean necromancerUnlocked() { return shared().progress().necromancerUnlocked(); }
+    /** Read only loaded progression. Opening a sheet must never trigger legacy unlock migrations. */
+    public CharacterSheet characterSheet(RunSession run) {
+        if(run.isDemo())return CharacterSheet.forRun(run,null,null);
+        CampaignProfile profile=profiles().profile();
+        if(!profile.professionChosen()||!run.characterId().equals(profile.characterId()))
+            return CharacterSheet.forRun(run,null,null);
+        return CharacterSheet.forRun(run,profile,shared==null?null:shared.progress());
+    }
+    public CharacterSheet refugeCharacterSheet() {
+        return CharacterSheet.forRefuge(profiles().profile(),shared==null?null:shared.progress());
+    }
     public boolean unlockNecromancer() { return shared().unlockNecromancer(); }
     public boolean farmerUnlocked() { return shared().progress().farmerUnlocked(); }
     public boolean professionUnlocked(Profession profession) {
@@ -150,6 +258,15 @@ public class Main extends Game {
     }
     public void openCampaign() { setScreen(new SaveSelectionScreen(this, false)); }
     public void openDemo() { setScreen(new SaveSelectionScreen(this, true)); }
+    public void openScenes() {
+        setScreen(new SceneGalleryScreen(this,()->new MenuScreen(this,true)));
+    }
+    /** Present only: no character identity, attempt, settlement or checkpoint is created. */
+    public void openGuardianPreview(java.util.function.Supplier<Screen> returnTo) {
+        CampaignProfile profile=profiles().profile();
+        Profession profession=profile.professionChosen()?profile.profession():Profession.CACADOR;
+        setScreen(BossRoomScreen.preview(this,profession,returnTo));
+    }
     public void openOpening(java.util.function.Supplier<Screen> returnTo,boolean recordCompletion) {
         CampaignProfile profile=profiles().profile();
         if(recordCompletion && !profile.professionChosen())throw new IllegalStateException("Choose a character before the campaign introduction");
@@ -210,6 +327,10 @@ public class Main extends Game {
         if(run.attemptSequence()>0)reachSafePoint(run,stage,next);else setScreen(next.get());
     }
     public void enterNextArena(RunSession run,String destination) {
+        if(run.attemptSequence()>0&&run.canOfferPact(destination)){
+            run.offerPact(destination);
+            safeScreen(run,RunCheckpoint.Stage.ROUTE,()->new PactScreen(this,run));return;
+        }
         run.enterArena(destination);
         safeScreen(run,RunCheckpoint.Stage.ROOM_START,()->combatScreen(run));
     }
@@ -224,12 +345,15 @@ public class Main extends Game {
         final RunSession run;
         try { run=checkpoint.restore(campaignRegion());profiles().prepareRun(run); }
         catch(IllegalArgumentException | IllegalStateException invalid) { setScreen(new ResumeRunScreen(this));return; }
+        if(checkpoint.stage()==RunCheckpoint.Stage.ROUTE&&run.pact().status()==PactTrial.Status.ACCEPTED){
+            enterNextArena(run,run.pact().destination());return;
+        }
         setScreen(switch(checkpoint.stage()) {
             case ROOM_START -> combatScreen(run);
             case ARENA_REWARD -> new ArenaRewardScreen(this,run);
             case BLACKSMITH -> new BlacksmithScreen(this,run);
             case FARMER -> new FarmerQuestScreen(this,run);
-            case ROUTE -> new RouteScreen(this,run);
+            case ROUTE -> run.pact().status()==PactTrial.Status.OFFERED?new PactScreen(this,run):new RouteScreen(this,run);
         });
     }
     /** Called only after the resume screen's explicit confirmation. */
@@ -247,6 +371,12 @@ public class Main extends Game {
     }
     public void offerRoute(RunSession session) {
         if (session.isDemo() || session.finished() || !session.arenaComplete()) throw new IllegalStateException("No safe exit");
+        if(session.pact().status()==PactTrial.Status.READY){
+            RunCheckpoint.Stage stage=session.canClaimArenaReward()?RunCheckpoint.Stage.ARENA_REWARD:RunCheckpoint.Stage.ROUTE;
+            if(!profiles().claimPact(session,stage)){
+                setScreen(new CheckpointSaveErrorScreen(this,"A recompensa do pacto ainda não foi gravada.",()->offerRoute(session)));return;
+            }
+        }
         if (session.canClaimArenaReward()) {
             if(session.arena().reward()==ArenaReward.RARE_BOON)session.arenaRewardChoices();
             safeScreen(session,RunCheckpoint.Stage.ARENA_REWARD,()->new ArenaRewardScreen(this,session));return;
@@ -285,6 +415,7 @@ public class Main extends Game {
     @Override public void setScreen(Screen next) {
         Screen previous = getScreen();
         if (previous == next) return;
+        if(controls!=null)controls.discardBufferedCombatPresses();
         if(video!=null)video.cancelPreview();
         super.setScreen(next);
         if (previous != null) previous.dispose();
@@ -295,6 +426,6 @@ public class Main extends Game {
     }
     @Override public void dispose() {
         if(closing)return;closing=true;if(video!=null)video.cancelPreview();
-        setScreen(null);if(audio!=null)audio.dispose();if(visuals!=null)visuals.dispose();
+        setScreen(null);if(focusPauseView!=null)focusPauseView.dispose();if(audio!=null)audio.dispose();if(visuals!=null)visuals.dispose();
     }
 }

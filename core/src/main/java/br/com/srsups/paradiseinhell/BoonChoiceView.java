@@ -47,7 +47,12 @@ public final class BoonChoiceView {
                 :boon.description(session.player());
             font.draw(batch,description,card.x+112,card.y+62,715,com.badlogic.gdx.utils.Align.left,true);
             font.setColor(Color.LIGHT_GRAY);font.getData().setScale(.85f);
-            if(boon!=null)font.draw(batch,boon.rarity.label+(boon==Upgrade.ECO_DO_ESTIGE?" | "+boon.originLabel():""),card.x+112,card.y+20);
+            if(boon!=null) {
+                List<String> completed=BoonSynergies.completes(session.player(),boon);
+                font.setColor(completed.isEmpty()?Color.LIGHT_GRAY:Color.GOLD);
+                font.draw(batch,boon.rarity.label+(boon==Upgrade.ECO_DO_ESTIGE?" | "+boon.originLabel():"")
+                    +(completed.isEmpty()?"":" | Combinação: "+String.join(", ",completed)),card.x+112,card.y+20);
+            }
         }
         font.getData().setScale(.95f);font.setColor(Color.GOLD);font.draw(batch,footer,45,53);
         font.setColor(Color.LIGHT_GRAY);font.getData().setScale(.9f);

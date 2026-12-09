@@ -4,6 +4,157 @@ Extraia o ZIP inteiro e abra paradise-in-hell-gdx.exe.
 Mantenha o executavel, o JAR e as pastas app e runtime juntos.
 Nao e necessario instalar Java.
 
+PACTO DE CARONTE E PASSO DA TRAVESSIA (E4 - 08/12/2026)
+Depois do Estige, escolher Cinzas ou Sombras abre uma oferta por tentativa.
+Aceitar faz os inimigos causarem 25% mais dano somente naquela sala, sem vida extra.
+Cumpra as tres metas e use a saida vivo para conquistar 15 Obolos extras fixos
+e desbloquear o Passo da Travessia neste personagem. O bonus continua 15 em toda
+dificuldade e soma-se aos ganhos normais, guardados no retorno ao refugio.
+Aguarde 1,5 s e solte o ataque antes de decidir. Recusar ou Esc grava a recusa
+e volta a rota, sem abandonar a tentativa ou repetir a oferta.
+Morrer/abandonar antes de receber na saida falha o pacto. O premio confirmado
+continua conquistado se voce morrer depois no chefe. Salvar/retomar nao repete premio.
+
+No refugio, a ultima pagina do altar, Travessia, permite escolher gratuitamente:
+Normal: dash de 0,15 s e recarga de 1 s.
+Travessia: dash de 0,1875 s (+25%) e recarga de 1,5 s (+50%).
+A velocidade e o custo de estamina sao iguais. Nenhum acrescenta invulnerabilidade.
+Pode voltar a Normal antes de outra tentativa. A escolha pertence ao personagem
+e fica bloqueada com checkpoint ou liquidacao pendente. Retomar conserva o estilo
+da tentativa salva. A demo usa Normal; checkpoints antigos usam Normal e nao
+recebem oferta retroativa de pacto.
+
+ARENA DO GUARDIAO - SEGUNDA FASE (E3 - 07/12/2026)
+Com metade da vida ou menos, o Guardiao cria selos fixos nas bordas da arena.
+Eles alternam entre laterais e extremidades: aviso de 2,4 s, perigo por 3 s
+e descanso de 2,2 s. Deixe os circulos e caminhe para o interior antes de ativarem.
+E possivel sair andando sem dadiva de velocidade, inclusive com a guarda do Guerreiro.
+O centro fica livre dos selos, mas os outros ataques do chefe continuam valendo.
+Circulos sobrepostos nao somam impactos. Escudo frontal e aparo nao bloqueiam
+esse dano de chao; resistencia, Egide e protecao de ressurreicao continuam funcionando.
+Toda a Queda do Tartaro, incluindo recuperacao, cancela os selos. Ao retornarem,
+ha novo aviso completo. O dash durante o vermelho da Queda continua necessario na fase 2.
+Menus, perda de foco e apresentacoes pausam o perigo. Nao ha novo painel ou comando.
+
+FAMILIAS DE ENCONTROS DA CAMPANHA (E3 - 07/12/2026)
+As ondas normais podem formar patrulhas, escoltas do Arauto, vigilias de
+arqueiros e grupos do Destilador. Nas salas da Ninhada tambem ha revoadas.
+Uma familia acompanha tres ondas, sem antecipar inimigos ou aumentar a
+quantidade gerada. Os grupos chegam por faixas fora da tela; as tres metas
+continuam valendo, assim como os limites dos rapidos e dos especialistas.
+Observe a composicao: derrotar o Arauto rompe a protecao, sair da marca evita
+a poca do Destilador e mudar de posicao ajuda contra a vigilia de arqueiros.
+Os bandos periodicos continuam sendo de um unico tipo, com aviso e respiro.
+Menus, perda de foco e a apresentacao do Carrasco pausam a geracao normal.
+O HUD e os controles continuam os mesmos. A demo de cinco minutos conserva
+seu fluxo de encontros; essas familias pertencem ao prototipo da campanha.
+
+ENCONTROS DA CAMPANHA (E3 - 06/12/2026)
+O Destilador do Estige arremessa anforas para formar pocas temporarias.
+Saia da marca no chao antes do impacto: ela fica parada e permite escapar
+andando, inclusive com a guarda do Guerreiro. O perigo de chao nao pode ser
+defendido nem aparado. Derrotar o Destilador ou tira-lo da tela encerra suas
+areas. Durante os bandos, suas pocas somem e os lancamentos ficam suspensos.
+As areas sobrepostas nao somam dano. Procure um caminho livre ou priorize
+o inimigo que esta lancando as anforas; o Arauto nao consegue protege-lo.
+
+O Arauto do Tartaro aparece nas ondas normais e protege ate dois comuns ou
+tanks proximos. O canto anuncia a protecao; procure derrotar o Arauto para
+encerrar o efeito. Ele nao cura nem acelera aliados. Os bandos de comuns,
+rapidos, tanks e morcegos continuam com suas pausas e formacoes.
+
+O Guardiao agora convoca o Carrasco antes de arremessa-lo para a sala.
+Solte o ataque ao iniciar a fala. ENTER, INTERAGIR/E ou clique revela ou
+continua o dialogo; T alterna o texto gradual/instantaneo.
+ESPACO pausa ou continua a apresentacao. ESC pula para o pouso; se a cena
+ja estiver pausada, ESC continua. Pular nao remove o Carrasco nem concede
+recompensas. O pouso nao causa dano e ha uma breve protecao ao retomar.
+Menus e perda de foco pausam a chegada. Fechar durante o combate retoma o
+ultimo checkpoint seguro; a convocacao pode aparecer novamente nessa sala.
+
+DADIVAS E COMBINACOES (E2 - 03/12/2026)
+O catalogo agora tem 25 dadivas, incluindo Aparo de Atena, Rastro de Hestia
+e Foco de Apolo.
+Aparo aparece para armas de curto alcance, incluindo os socos do Apostador,
+e para a varinha da Feiticeira, que forma um escudo magico.
+Depois de escolher a dadiva, mire no inimigo e aperte DEFESA instantes antes
+do impacto: botao direito por padrao. E uma acao de timing, com recarga;
+segurar o botao nao repete o aparo. Golpes marcados no chao nao sao aparaveis.
+O Guerreiro continua podendo manter a defesa com o escudo.
+F3 permite remapear Defesa. No refugio nao e possivel atacar ou aparar.
+
+Rastro de Hestia deixa fogo no ponto de partida do dash. Use-o para cobrir
+sua retirada ou atingir inimigos que cruzem o caminho. Rastro de Demeter
+continua sendo a dadiva que atrai cristais de XP.
+Com Foco de Apolo, fique parado para preparar a explosao no proximo acerto
+da arma. Voltar a andar desfaz a carga; escolha uma abertura segura.
+
+Correnteza de Poseidon + Eco do Estige ativa Mare do Estige: o dash causa
+um pulso junto ao personagem e conserva o eco atrasado na origem.
+Faisca de Zeus + Brasa de Hestia ativa Tempestade de Cinzas: acertar com
+a arma um inimigo que ja queimava consome a queimadura para explodir.
+As combinacoes ativam automaticamente quando voce tem os dois componentes.
+TAB abre a consulta; clique em COMBINACOES ou aperte J dentro dela para
+ver os pares, seus requisitos e quais estao ativos. A consulta pausa o jogo.
+J no refugio continua abrindo o diario. Dadivas reiniciam na nova tentativa;
+salvar e retomar conserva os poderes e recargas do ponto seguro.
+
+CENTELHA JOGAVEL (01/12/2026 - PILOTO E2, CAMPANHA)
+Apos conquistar a Centelha vencendo o Guardiao, as proximas tentativas daquele
+personagem permitem romper protecoes divinas de Carrasco e Guardiao.
+Mire de perto na protecao dourada e aperte ESPACO: alcance100, cone110graus,
+caminho livre e recarga12s. Sem alvo protegido valido, a recarga nao e gasta.
+A protecao tambem acaba sozinha; o Guardiao no ar continua imune.
+F3 permite remapear Centelha na segunda pagina. Se ESPACO ja estava ocupado
+em seus controles antigos, consulte a tecla livre escolhida no HUD ou em F3.
+Q continua trocando as ferramentas do Fazendeiro. A demo5min nao usa a Centelha.
+Pausa, consultas, cenas e areas seguras nao recarregam a habilidade.
+A recarga acompanha os checkpoints; uma tentativa nova comeca pronta.
+
+IMPACTO E CONFORTO VISUAL (30/11/2026 - PRIMEIRO LOTE E1)
+Golpes fortes tem uma pausa breve e seletiva de impacto; tiros rapidos comuns,
+dano continuo, aliados e coleta de XP nao pausam a simulacao a cada acerto.
+F2 > HUD E EFEITOS > EFEITOS DE COMBATE permite desligar a pausa, ajustar o
+tremor (desligado/reduzido/normal) e reduzir ou ocultar numeros de dano.
+Clique ou use cima/baixo e esquerda/direita. ENTER/Salvar aplica; ESC/Voltar
+descarta o rascunho. As preferencias valem para todos os personagens.
+A mira e as marcacoes de perigo permanecem estaveis durante o tremor.
+Cliques e dash durante a pausa breve sao atendidos quando o combate retoma;
+abrir menus, perder o foco ou trocar de sala cancela os comandos pendentes.
+Os numeros mostram a vida realmente retirada pelo golpe. Sete efeitos sonoros
+receberam uma nova amostra propria; o audio ainda esta em avaliacao artistica.
+
+CRISTAIS E SESSOES PROLONGADAS
+Grandes acumulos de cristais de XP proximos no chao podem formar um unico cristal.
+A XP base e somada sem descarte; o bonus de Atena continua aplicado ao coletar.
+Cristais dentro do alcance de atracao atual ficam individuais. Pausa e escolhas
+de dadiva tambem congelam a compactacao. A coleta automatica ao sair da sala
+continua incluindo toda a XP que ainda esta no chao.
+
+CONTEXTO DAS PARTIDAS (21/11/2026)
+R no resultado/refugio abre o resumo. Na ultima pagina, consulte o contexto inicial:
+data em UTC, revisao do balanceamento, seis niveis do altar e raridade da arma no inicio.
+A raridade ao terminar aparece separadamente, para comparar forjas durante a tentativa.
+E4 acrescenta o estilo de dash inicial e uma coluna ao fim do CSV.
+Estilo ausente em dados antigos usa Normal; outros metadados desconhecidos
+continuam desconhecidos, sem receber dados da versao atual por inferencia.
+E exporta o historico em JSON/CSV, incluindo esses dados quando registrados.
+Salvar/retomar conserva o contexto original, mesmo depois de atualizar o jogo.
+Relatorios e checkpoints antigos continuam sem os metadados que nao foram registrados.
+A demo registra altar zerado e arma comum, sem aplicar as compras da campanha.
+Consultar e exportar nao altera os atributos ou as moedas do personagem.
+
+GALERIA DE CENAS
+No menu, CENAS [G] abre as previas da abertura e do encontro com o Guardiao.
+1/I/ENTER assiste a abertura; 2/G assiste ao encontro. Clique nos cartoes tambem funciona.
+I no menu continua abrindo a abertura diretamente.
+A previa do Guardiao termina antes da luta e volta a galeria ao concluir ou pular.
+Ela usa a profissao do personagem selecionado, ou Cacador se o slot estiver vazio.
+Previas nao alteram personagens, checkpoints, moedas, conquistas ou recompensas.
+Solte ENTER, ESC ou o mouse ao voltar antes de escolher outra cena.
+Na previa do Guardiao, F1/H nao registram nem alteram dicas do personagem.
+F2/F3/O/TAB abrem os paineis existentes sem avancar a cena.
+
 Arte atualizada em 15/10/2026:
 Fontes incluidas, menu/molduras e retratos de Caronte e protagonista.
 Oito visuais de profissao, com armas integradas aos quadros de caminhada/ataque.
@@ -16,7 +167,7 @@ Caronte, altar e travessia usam sprites animadas no refugio.
 No refugio nao e possivel atacar; caminhar, conversar e interagir continuam disponiveis.
 Corpos proprios para comum, rapido, tank, arqueiro, Carrasco e Guardiao.
 Baus de suprimentos/Cinzas com abertura animada; recompensa unica.
-Escolha de dadiva em tela inteira, icones proprios das 22 dadivas e consulta TAB.
+Escolha de dadiva em tela inteira, icones proprios das 25 dadivas e consulta TAB.
 Arqueiro puxa/solta a corda com arco integrado. Carrasco gira espada e lanca pedras.
 Guardiao respira na espera, corre com ombrada, salta e aterrissa com joelho/punho.
 Avisos animados em imagens conservam as areas reais.
@@ -155,7 +306,7 @@ Sao aceitos teclado e ate cinco botoes do mouse, incluindo central e dois latera
 Gamepad, combinacoes de teclas, roda do mouse e remapeamento dos menus nao estao incluidos.
 
 ABERTURA EM CAMADAS
-I ou ABERTURA no menu permite assistir sem criar um personagem.
+I ou a abertura em CENAS [G] no menu permite assistir sem criar um personagem.
 I no refugio permite rever a introducao sem alterar suas conquistas.
 Na campanha, personagens novos veem a abertura depois de confirmar profissao/dificuldade,
 antes de chegar ao primeiro refugio. A demo nao abre essa historia automaticamente.
@@ -175,7 +326,8 @@ Os visuais e o movimento desta abertura sao um piloto que continuara sendo aperf
 No menu:
 Enter ou clique em Demo: sobreviver por cinco minutos.
 C ou clique em Campanha: refugio, hordas, caminhos e chefe.
-I ou ABERTURA: assistir a introducao sem criar um save.
+G ou CENAS: galeria com abertura e encontro do Guardiao, sem alterar saves.
+I: assistir a introducao diretamente sem criar um save.
 
 Escolha um dos 8 saves em duas paginas. Setas ou Anterior/Proxima trocam a pagina.
 Clique ou 1, 2, 3, 4 escolhem o cartao da pagina atual; 9 profissoes usam 3 paginas.
@@ -282,7 +434,8 @@ A segunda pagina do altar oferece reserva de estamina (+5% por nivel),
 recuperacao (+8% por nivel) e Armadura (+3 pontos percentuais de reducao de dano
 por nivel, ate 15%), ate 5 niveis.
 Reserva custa 6/11/16/21/26; recuperacao 7/12/17/22/27 Obolos.
-Setas ou Anterior/Proxima: mudar pagina. 1-3/clique: comprar na pagina atual.
+Setas ou Anterior/Proxima: mudar pagina. 1-3/clique: comprar nas paginas de atributos.
+A ultima pagina, Travessia, oferece a escolha gratuita de estilo ja descrita acima.
 A previsao mostra o valor atual e o proximo. Armadura substitui alcance de coleta:
 niveis antigos sao convertidos sem custo; perfis sem a compra comecam em zero.
 A reducao soma com resistencia ate 75% no total. Amparo reduz o dano restante.
@@ -330,7 +483,9 @@ Conta na meta de comuns, mas concede 3 XP e 3 Almas na campanha.
 Para e marca uma posicao por 1 segundo; a mira nao acompanha seu movimento.
 Saia do circulo e evite a linha da flecha. Paredes e escudo frontal bloqueiam.
 Na campanha pode aparecer apos 15 s; na demo, apos 60 s.
-Chance: 20% dos comuns elegiveis, ate 2 por onda e 6 ativos.
+Na campanha, a familia de Vigilia reserva ate dois arqueiros em tres ondas,
+respeitando os limites de dois por onda e seis ativos.
+Na demo, permanece a chance de 20% dos comuns elegiveis apos 60 s.
 Nao prepara disparos fora da tela. Ao morrer, suas flechas desaparecem.
 Vida e dano acompanham a escala da sala/tempo; Furia reduz XP/Almas.
 
@@ -339,6 +494,12 @@ um novo clique escolhe a opcao. A espera reinicia para cada nivel pendente.
 Celeridade mostra os ataques/s atuais e o valor depois da escolha.
 TAB consulta os atributos completos e as dadivas adquiridas: raridade, nivel e descricao.
 Setas trocam as paginas da lista. TAB ou ESC fecham, mantendo a tela anterior.
+Com a lista aberta, C ou FICHA [C] alterna para a ficha do personagem.
+Ela compara atributos base/permanentes/atuais e mostra arma, recursos e progresso.
+Setas mudam entre Atributos e Recursos. C retorna a lista de dadivas.
+No refugio, TAB abre diretamente a ficha. O comando acompanha o remapeamento em F3.
+Consulta pausa a tentativa; solte entradas mantidas antes de voltar a atacar/mover.
+Saldos guardados e ganhos ao retornar sao separados. A demo consulta apenas seus atributos.
 A consulta pausa combate, dificuldade, furia, efeitos e duracao dos aliados.
 Funciona nas hordas, no chefe e nas recompensas de rota.
 
@@ -359,7 +520,7 @@ Um comum rende 2,5 XP; um bau de 12 XP base concede e anuncia 30 XP.
 A barra representa as fracoes, conservadas no estado e consultadas em TAB. O bonus permanece entre salas e reinicia na nova tentativa.
 Colheita de Demeter: ima de XP, com ate 3 niveis de alcance e atracao.
 O ima reinicia junto com as outras dadivas na proxima tentativa.
-22 dadivas: incluem choque, queimadura, empurrao e os sete poderes novos do M4.
+25 dadivas: incluem choque, queimadura, empurrao, os sete poderes do M4 e tres de E2.
 Choque causa dano extra em alvos queimando/amaldicoados; aura reforca empurrao.
 Dadivas: Comum, Rara, Epica e Mitologica conforme a forca do efeito.
 Chances base: 70%, 23%, 6%, 1%; Apostador: aprox. 21,7%, 28,6%, 29,8%, 19,9%.
@@ -484,6 +645,8 @@ E / Exportar historico, na tela do relatorio: copiar resultados para JSON e CSV 
 F: abrir bau proximo
 E ou Enter apos cumprir metas: sair da arena
 TAB: consultar/fechar as dadivas da tentativa (setas: paginas)
+J dentro da consulta TAB: abrir/fechar COMBINACOES
+DEFESA/botao direito: aparar com Aparo de Atena; manter escudo do Guerreiro
 Esc: fechar a consulta, pausar ou continuar
 M durante a pausa: abandonar (refugio na campanha; menu na demo)
 Enter no resultado: refugio na campanha; repetir na demo
@@ -557,6 +720,44 @@ O salto conserva aviso vermelho travado por 1 s e a caminhada reduzida na fase 2
 Ao testar, observe a presenca dos rapidos, a espera pela ultima meta e a XP coletada.
 O objetivo e dar variedade e espaco de recuperacao sem alongar a sala ou ampliar ganhos sem intencao.
 
+FORNECIMENTO DAS METAS (19/11/2026)
+Ondas normais da campanha podem trocar ate um inimigo para favorecer o grupo
+proporcionalmente mais atrasado nas metas. Inimigos vivos ja contam como fornecimento;
+eles ainda precisam ser derrotados para liberar a passagem. O tamanho da onda,
+os limites de rapidos e os bandos continuam iguais. A prioridade termina ao liberar a saida.
+O efeito na pressao dos rapidos e na XP/dadivas antes do chefe ainda precisa de partidas.
+
+PRESSAGIOS DAS ROTAS OPCIONAIS (19/11/2026)
+Cinzas e Sombras recebem dois pressagios distintos por tentativa, anunciados na rota.
+Ninhada do Estige: o baralho recebe duas familias de Revoada, cada uma com ate
+um morcego em tres ondas, enquanto houver menos de dez vivos; primeiro bando de voadores;
+bonus base 6 Obolos. A antiga chance por comum foi substituida pelas familias.
+Os bandos dedicados podem ultrapassar dez morcegos: o limite acima impede novas conversoes normais.
+Procissao de Ferro: composicao Marcha pesada, primeiro bando de tanks; bonus base 8 Obolos.
+Vigilia dos Arqueiros: uma familia extra de arqueiros no baralho, conservando seis vivos/dois por onda
+e introducao aos 15 s de combate total; primeiro bando de comuns; bonus base 20 Almas.
+O bonus vem junto da recompensa original, uma vez, e usa o multiplicador da dificuldade.
+Os cartoes de rota mostram valores base; a tela de recompensa mostra os ganhos da escolha.
+Metas e horarios das hordas continuam; cada papel conserva seu tamanho proprio de bando.
+Estige, demo e rota direta ao Guardiao nao recebem pressagios.
+Checkpoints antigos continuam sem esses eventos, inclusive depois de regravar.
+Relatorios novos e rooms.csv registram pressagio e variacao; dados antigos continuam em branco.
+
+ENCONTRO COM O GUARDIAO (20/11/2026)
+Em tentativas novas, a conversa comeca imediatamente ao entrar na arena do Guardiao.
+O protagonista caminha automaticamente ate a marca. Nessa preparacao, ataques nao sao executados.
+ENTER, interacao remapeada ou clique no painel: revelar/continuar uma fala apos a protecao de 1,5 s.
+T: texto gradual/instantaneo. ESPACO: pausar/continuar a cena.
+ESC ou Pular: pedir pulo; ENTER confirma depois de soltar a entrada e aguardar 0,2 s; ESC cancela.
+F1/F2/F3, audio e consulta de dadivas suspendem a apresentacao.
+IA, dano, aliados e relogio da tentativa ficam congelados ate a liberacao do combate.
+Concluir/pular grava o estado antes da luta. Falha mantem a sala aberta: ENTER/S ou botao tenta novamente.
+Fechar antes da gravacao retoma a entrada; depois de gravar, retoma a luta sem repetir a cena.
+Checkpoints antigos mantem o comportamento anterior. Uma nova tentativa pode mostrar o encontro.
+Guardiao e protagonista tem retratos proprios nas falas; o Guardiao usa uma ilustracao dedicada.
+O piloto reutiliza os sprites de atuacao, sem dublagem e sem conceder ganhos.
+A abertura inicial continua disponivel como antes.
+
 Audio/efeitos sao provisorios. Ainda faltam revisao sonora/artistica, outros encontros,
 inventario geral e proximas regioes.
 Os atlas foram gerados com IA. Refugio e as salas atuais ja tem temas proprios;
@@ -566,5 +767,33 @@ Nome da moeda, custos e recompensas precisam de playtests.
 O guia contextual e o desfecho da primeira travessia estao disponiveis.
 A campanha atual termina no Submundo; a Ascensao ao Olimpo e o resgate continuam em desenvolvimento.
 
-Para relatar um problema, informe seu Windows, placa de video,
-o que estava acontecendo e os passos para repetir o problema.
+FOCO DA JANELA E RETOMADA
+Ao usar Alt+Tab, perder o foco ou minimizar, o jogo e os menus ficam suspensos.
+Volte a janela, aguarde a protecao inicial e solte os controles.
+Confirme com ENTER, ESC ou clique em Continuar; solte novamente para retomar.
+A confirmacao nao escolhe dadivas, avanca falas nem dispara ataques por baixo.
+A pausa manual, a ficha, as escolhas e as cenas anteriores sao preservadas.
+Previa de video nao confirmada e revertida. Arrastos sao interrompidos sem salvar.
+Esta pausa nao cria checkpoint: use Salvar e sair nos pontos seguros.
+
+MOVIMENTO PERTO DE ESTRUTURAS
+A verificacao dos eixos de movimento agora usa a posicao horizontal ja aplicada.
+Isso evita entrar na quina de uma estrutura ao caminhar ou dar dash em diagonal.
+Ao testar, observe o deslizamento pelas paredes e a saida das quinas.
+
+DIAGNOSTICO LOCAL E FALHAS JAVA
+No menu principal, D abre o diagnostico. Setas alternam Medicoes/Ambiente.
+E exporta JSON, CSV de frames/heap Java e instrucoes para uma pasta local.
+Esc volta ao menu. A leitura fica congelada enquanto a tela estiver aberta.
+As medicoes incluem menus/pausas. Tempo de render nao e tempo da GPU;
+heap Java nao representa toda a RAM. Nao e uma medicao de FPS minimo.
+Nenhum save e incluido; nao ha envio automatico pela rede.
+Pasta padrao: %LOCALAPPDATA%\ParadiseInHell\diagnostics\session-<UUID>.
+Falhas Java podem gerar last-crash.log e previous-crash.log nessa pasta diagnostics,
+com ate 64 KiB cada. Falhas nativas/encerramento forcado nao tem captura garantida.
+Mensagens de erro podem conter informacoes do contexto: revise antes de compartilhar.
+
+Para relatar um problema, anote o que aconteceu e os passos para repetir.
+Se o jogo continuar aberto, volte ao menu, abra D e exporte com E.
+Se encerrou com erro, procure last-crash.log. Revise os arquivos antes de compartilhar,
+junto de observacoes sobre a sala, Alt+Tab, modo de video e retomada de checkpoint.

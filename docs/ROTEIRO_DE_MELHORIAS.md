@@ -1,8 +1,383 @@
-# Roteiro de melhorias — revisão dos playtests
+# Roteiro de melhorias
 
-Revisado após os testes práticos de **13/10/2026**; M1/M2 implementados em **14/10/2026**.
-Este documento orienta os próximos incrementos e substitui a sequência de prioridades
-anterior. M1/M2 têm implementação e verificação automática/gráfica; a validação humana
+**Prioridades revisadas em 30/11/2026**, após o feedback externo sobre combate,
+identidade, apresentação e lançamento. Os playtests serão realizados **em paralelo
+ao desenvolvimento**, conforme orientação do autor. A análise e as ressalvas estão
+em [ANALISE_DO_FEEDBACK_2026_11.md](ANALISE_DO_FEEDBACK_2026_11.md).
+Esta sequência substitui a ordem futura do roteiro anterior; M1–M7 permanecem como
+histórico, com seus resultados e pendências humanas preservados.
+
+## Sequência atual de desenvolvimento
+
+O próximo objetivo é uma travessia do Submundo que dê vontade de repetir e mostre
+a sátira mitológica também nas ações do jogador. A base técnica existente será
+usada para entregar combate, decisões e conteúdo. Novos painéis de diagnóstico,
+inventário amplo, novas profissões e expansão simultânea de regiões ficam fora
+dos primeiros lotes. Correções de falhas observadas continuam tendo prioridade.
+
+**Atualização de 07/12/2026:** E1 tem o primeiro lote verificado; E2 tem a
+ativação piloto verificada e o lote de três dádivas/duas combinações implementado
+e tecnicamente verificado. **O primeiro lote de E3 está implementado e
+tecnicamente verificado: Arauto do Tártaro e chegada do Carrasco.** O segundo lote,
+[Destilador e controle de terreno](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md), está
+implementado e tecnicamente verificado em 07/12, após início em 06/12:
+844 testes unitários sem falhas, OpenGL focado/completo e Windows nativo
+aprovados. O terceiro lote, [composições de encontros](E3_COMPOSICOES_DE_ENCONTROS.md),
+está implementado e tecnicamente verificado em 07/12: 862 testes unitários sem
+falhas, OpenGL focado/completo e Windows nativo aprovados. Ele organiza três ondas normais por família,
+preservando tipos, quantidade e cadência. O quarto lote,
+[arena do Guardião](E3_ARENA_DO_GUARDIAO.md), está implementado e tecnicamente
+verificado: 877 testes unitários sem falhas, OpenGL focado/completo e Windows
+nativo aprovados em 07/12. **Em 08/12, E4 foi implementado e tecnicamente verificado:**
+[Pacto de Caronte e Passo da Travessia](E4_PACTO_E_TRAVESSIA.md), com risco
+de uma sala, 15 Óbolos fixos e escolha lateral de dash pessoal. As provas de
+E3 são históricas para esse incremento. E4 passou em **910 testes unitários,
+OpenGL focado/completo e Windows nativo**; E5/E6 continuam futuras e o aceite
+de E3 em partidas permanece aberto.
+As etapas E1–E6 não renomeiam os marcos históricos nem representam seis entregas já aprovadas em
+partidas. Cada etapa pode ser dividida em lotes pequenos e jogáveis.
+
+| Ordem | Entrega | Resultado a avaliar |
+| --- | --- | --- |
+| E1 | Impacto e leitura do combate, com áudio piloto | Acertar, desviar, defender e derrotar têm resposta clara sem encobrir perigos |
+| E2 | Centelha jogável e três dádivas de comportamento, com duas sinergias explícitas | A identidade mitológica muda decisões, posicionamento e combinações |
+| E3 | Variações de encontros/hordas, dois novos papéis de inimigo, entrada do Carrasco e evolução da arena do Guardião | Encontros pedem respostas diferentes, com dificuldade legível |
+| E4 | Um encontro opcional de risco e uma escolha de metaprogressão | A rota e o retorno ao refúgio oferecem opções além de aumentar atributos |
+| E5 | Fechamento visual/sonoro e demo pública representativa | Um recorte coerente comunica o jogo e funciona no hardware anunciado |
+| E6 | Expansão por região e definição do lançamento comercial | Ascensão, Olimpo e Zeus crescem a partir do recorte validado e do escopo viável |
+
+Arte, áudio e preparação de divulgação começam em E1; E5 é a consolidação,
+não o início dessas frentes. E2 começa após o primeiro lote curto de E1, sem
+esperar polir todas as armas. Tarefas independentes podem avançar enquanto uma
+hipótese de equilíbrio aguarda novas partidas.
+
+### Pedidos futuros de 01/12/2026
+
+Registrados em 01/12/2026. Parry e o par Poseidon/Eco foram implementados no
+incremento E2 de 03/12, tecnicamente verificado. A chegada do Carrasco está no
+lote E3 de 06/12, tecnicamente verificado; o cozinheiro permanece futuro.
+Os detalhes confirmados e a fala original estão no
+[design](DESIGN_DO_JOGO.md#adições-futuras-registradas-em-01122026).
+
+| Pedido | Encaixe no roteiro | Definição restante |
+| --- | --- | --- |
+| Cozinheiro sub-boss com mezzaluna e giro | Conteúdo da sub-área da “2ª fase”; etapa exata será encaixada ao planejar essa área | Localização, identidade, acesso, demais padrões e recompensas; não assumir fase 2 do Guardião ou uma região específica |
+| Carrasco arremessado para a tela, convocado pelo Guardião | Primeiro lote E3 tecnicamente verificado em 06/12 | Avaliar ritmo/leitura da fala, retrato e pouso; acabamento de atuação continua em E5 |
+| Dádiva de parry por arma, incluindo Apostador e escudo mágico da Feiticeira | E2 tecnicamente verificado | Aparo de Atena, Defesa/GUARD; avaliar timing e leitura nos playtests |
+| Correnteza de Poseidon + Eco do Estige com pulso ao dash | E2 tecnicamente verificado | Maré do Estige; avaliar posicionamento, dano e leitura nos playtests |
+
+### E1 — Impacto e leitura do combate
+
+**Primeiro lote implementado e verificado em 30/11/2026**:
+pausa seletiva, tremor/números ajustáveis no HUD existente, buffer de comandos e
+sete sons piloto. [Contrato da entrega](E1_IMPACTO_DO_COMBATE.md) e
+[estado da validação](RETOMADA_E1_IMPACTO_DO_COMBATE.md). **741 testes, smoke E1,
+OpenGL completo e execução nativa Windows aprovados.** A revisão artística e
+os playtests continuam em paralelo; os itens abaixo orientam os próximos lotes.
+
+**Primeiro lote de implementação:** usar arco, pistola e espada como amostra de
+arma lenta, cadência alta e corpo a corpo; conferir também maldição contínua,
+aliados e defesa para evitar efeitos excessivos. Reaproveitar `CombatFeedback`,
+reações, rastros, números e mortes existentes.
+
+- Rever som de ataque/impacto, dano recebido, dash, defesa e morte, com uma
+  amostra sonora coerente antes de substituir o catálogo inteiro. Usar sons
+  próprios ou licenciados, registrando origem e licença; compras/contratações
+  dependem de orçamento a definir com o autor.
+- Prototipar uma pausa breve no impacto forte, medida em tempo e limitada por
+  frequência. Não aplicar a cada bala, tick, aliado ou cristal de XP.
+- Adicionar tremor curto e limitado, com opção de desligar/reduzir, mantendo
+  a mira estável e os avisos legíveis. Conferir flash, contraste e partículas
+  sem ofuscar o personagem ou a área segura.
+- Melhorar a ênfase dos números existentes por origem real do dano; permitir
+  reduzir/ocultar informação. Não criar crítico/veneno só para variar sua cor.
+- Refinar entrada/morte dos bandos e pulso de coleta já existentes. Não elevar
+  limites de efeitos automaticamente nem acrescentar pausas à coleta comum.
+
+**Saída técnica:** efeitos acompanham eventos reais, respeitam pausa/foco,
+preservam a geometria de combate e não se acumulam durante cadência alta.
+**Pergunta do playtest:** o jogador percebe acertos e perigos sem perder o alvo
+ou sentir interrupções? Ausência de resposta deixa o aceite humano aberto e
+permite avançar o piloto independente de E2.
+
+### E2 — Centelha e builds que mudam a forma de jogar
+
+**Ativação piloto implementada e verificada em 01/12/2026**: comando
+remapeável, ruptura direcional, proteções opcionais dos dois elites e recarga
+preservada entre salas/checkpoints. [Contrato](E2_CENTELHA_JOGAVEL.md) e
+[marcos de retomada](RETOMADA_E2_CENTELHA.md). **771 testes, OpenGL do piloto/
+completo e execução nativa Windows aprovados.** Esses resultados pertencem à
+ativação piloto. O lote seguinte foi implementado e **tecnicamente verificado
+em 03/12/2026**, com resultados próprios abaixo.
+
+A Centelha tem prioridade como diferencial. Sua conquista continua após a
+primeira vitória real no Submundo e permanece no personagem. O piloto será
+utilizável nas tentativas seguintes da região existente, sem exigir que outra
+região inteira esteja pronta. Saves que já conquistaram a Centelha devem ser
+reconhecidos; não conceder a conquista antecipadamente aos demais.
+
+**Proposta inicial para experimentar, ainda sujeita a ajuste:** uma ativação
+breve que rompe uma proteção divina e abre uma oportunidade de ataque. Definir
+recurso/recarga, duração, comando remapeável e reação visual/sonora reconhecível
+antes de produzir sua arte final. Criar apenas a proteção necessária ao piloto;
+não tornar todos os inimigos resistentes por padrão nem substituir o dash.
+Essa proteção deve ter uma janela normal de vulnerabilidade, permitindo vencer
+sem a Centelha; a ativação antecipa uma oportunidade, sem bloquear personagens
+que ainda não a conquistaram. Não criar cadeias recursivas de ativações de efeitos.
+A Centelha não deve virar apenas mais um multiplicador de dano. Suas reações
+específicas aos deuses virão com os encontros desses deuses em E6.
+
+**Lote de comportamento implementado:** Aparo de Atena (Épica, armas curtas e
+varinha), Rastro de Héstia (Rara, fogo na origem do dash) e Foco de Apolo
+(Rara, carga parado para explosão no próximo acerto). O catálogo tem **25
+dádivas**. Aparo usa Defesa/GUARD, botão direito por padrão, preservando seu
+remapeamento e a defesa mantida do Guerreiro.
+
+**Combinações implementadas:** Maré do Estige (Correnteza de Poseidon + Eco do
+Estige) acrescenta pulso imediato ao dash e conserva o Eco atrasado; Tempestade
+de Cinzas (Faísca de Zeus + Brasa de Héstia) consome uma queimadura anterior
+para explodir. Ativam ao reunir os componentes, sem novo sorteio. Tab oferece
+Combinações/J para explicar requisitos e estado; efeitos secundários não
+disparam cadeias recursivas.
+
+O [contrato de E2](E2_DADIVAS_E_SINERGIAS.md) registra valores, limites, três
+ícones originais e seus prompts. Checkpoint v3, jogador v2, dádivas v1 e aparo
+v1 preservam os estados com compatibilidade legada. A revisão para novas partidas
+é `submundo-2026-12-03-dadivas-r1`. **801 testes unitários sem falhas, OpenGL
+focado/completo e execução nativa do pacote Windows aprovados em 03/12/2026.**
+A revisão humana em partidas permanece pendente e acompanha o desenvolvimento.
+
+**Saída técnica:** efeito da Centelha e combinações funcionam com hordas/chefe,
+pausa e checkpoints; nenhuma recarga, ativação ou retomada duplica dano/ganhos.
+Escolhas e estados necessários à retomada têm persistência e migração previstas.
+**Pergunta do playtest:** o jogador descreve o que mudou na sua maneira de jogar
+e experimenta outra combinação? Testar com personagens que obtiveram a Centelha
+pelo fluxo normal; o procedimento externo não exige editar saves. Antes de
+anunciar a demo representativa, definir um recorte que permita conquistá-la e
+experimentá-la numa sessão coerente. A demo temporizada atual não muda nesta revisão.
+
+### E3 — Inimigos com papéis distintos e Guardião com arena em evolução
+
+**Lote 1 implementado e tecnicamente verificado em 06/12/2026:** Arauto do Tártaro
+e entrada encenada do Carrasco. O Arauto ocupa um slot Comum de onda normal,
+protege até dois comuns/tanks por tempo limitado e perde o efeito ao morrer ou
+sair da tela. O Carrasco é arremessado após a convocação do Guardião, com retrato,
+fala e pouso sem dano; sua chegada não cria ataque de movimento. Regras e
+critérios em [E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md).
+
+**824 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows aprovados.** Playtests humanos de pressão, ritmo e clareza
+continuam em paralelo; essa aprovação técnica não encerra o marco E3 inteiro.
+
+**Lote 2 iniciado em 06/12/2026 e tecnicamente verificado em 07/12/2026:**
+[Destilador do Estige](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md), com 844 testes
+unitários sem falhas, OpenGL focado/completo e execução nativa Windows aprovados.
+O controlador lança uma ânfora em uma posição fixa do chão,
+com aviso de 1,5 s e poça temporária. Só coloca quando há fuga caminhando; dano e
+presença são limitados. Substitui um Comum normal e compartilha o orçamento de
+arqueiros, preservando as três metas. Campos cancelam com morte/saída da visão
+do emissor e são suspensos na janela dos bandos. Arte e efeitos usam sprites.
+
+**Lote 3 implementado e tecnicamente verificado em 07/12/2026:**
+[composições de encontros](E3_COMPOSICOES_DE_ENCONTROS.md). Cada família acompanha
+três ondas normais da campanha: Patrulha, Escolta do Arauto, Vigília dos Arqueiros,
+Destilaria e Revoada nas salas da Ninhada. Isso permite grupos graduais desde
+as ondas de um único slot, sem adiantar nem somar inimigos.
+
+A lista após `GoalSupply` conserva tipo, ordem e tamanho. Um baralho próprio
+de cada tentativa/sala define o padrão; quotas de papéis só são consumidas
+após um spawn válido. Papéis indisponíveis recebem o comportamento básico.
+As aproximações usam a câmera atual e pontos navegáveis fora da tela; os
+inimigos já presentes não são reposicionados. Rápidos mantêm seus limites e
+espaçamento, especialistas respeitam as capacidades existentes e a Destilaria
+evita acrescentar pressão quando há muitos rápidos ou um Arauto ativo.
+
+Os presságios continuam orientando os encontros: Ninhada acrescenta cartas de
+Revoada, Vigília acrescenta arqueiros e Procissão conserva a variação de tipos
+mais pesados. A aleatoriedade de dádivas/recompensas e o relógio dos bandos não
+são consumidos pelo diretor. O incremento não acrescenta arte nem HUD.
+**862 testes unitários sem falhas, erros ou testes ignorados, OpenGL
+focado/completo e execução nativa do ZIP Windows auditado aprovados.** Os
+playtests de pressão, variedade e leitura seguem em paralelo.
+[Retomada](RETOMADA_E3_COMPOSICOES.md).
+
+**Lote 4 implementado e tecnicamente verificado em 07/12/2026:**
+[arena do Guardião na segunda fase](E3_ARENA_DO_GUARDIAO.md). Selos de raio 22
+alternam entre laterais e extremidades após 50% da vida, com aviso de 2,4 s,
+atividade de 3 s e descanso de 2,2 s. A parte interna fica livre desse perigo,
+sem deixar de receber os ataques normais. Fuga andando sem bônus, incluindo
+guarda do Guerreiro, foi verificada. O dano base 10 recebe a escala
+da entrada e os círculos compartilham recarga de 0,8 s.
+
+Toda a Queda, incluindo a recuperação, cancela os selos. A próxima orientação
+começa com aviso integral, preservando o dash e a rota de esquiva do salto.
+O visual reutiliza sprites, sem obstáculo físico, novo HUD, RNG ou schema.
+Novas tentativas usam `submundo-2026-12-07-arena-r1`. **877 testes unitários
+aprovados, incluindo 15 novos, sem falhas, erros ou testes ignorados; OpenGL
+focado/completo e execução nativa Windows aprovados.** ZIP auditado, com
+409 classes, 69 recursos, guia idêntico e runtime incluído. Resultados em
+[RETOMADA_E3_ARENA_DO_GUARDIAO.md](RETOMADA_E3_ARENA_DO_GUARDIAO.md).
+
+As quatro hordas homogêneas, suas composições, pausas e limites permanecem nestes
+lotes. **E3 não está concluído:** o lote da arena tem verificação própria e o
+aceite de pressão/leitura continua em partidas paralelas. Nesse fechamento,
+E4 ficou para o incremento seguinte; a implementação atual está descrita abaixo. O
+cozinheiro com mezzaluna aguarda a localização da sub-área da “2ª fase”.
+
+Os **dois comportamentos** foram distribuídos entre os lotes: o suporte oferece
+um alvo prioritário; o controlador exige reposicionar. Os valores iniciais
+continuam em playtests paralelos. Defesa frontal e explosão ao morrer ficam
+como candidatos posteriores, após avaliar esses dois.
+
+Integrá-los às composições/hordas existentes ajustando os demais membros e o
+orçamento de pressão, sem apenas somar quantidade/dano à onda. Nenhum dos dois
+deve ser outro perseguidor rápido. Usar limites de presença e duração dos
+perigos. Evitar cura infinita, progressão travada, perigos permanentes e
+misturas que obriguem a ter dádiva de velocidade. Se não pertencerem às três
+metas atuais, sua introdução não pode reduzir indevidamente o fornecimento de
+comuns, rápidos e tanks. Metas independentes, pausas de spawn e identidade do
+Morcego do Estige são preservadas.
+
+O Guardião conserva quatro ataques e duas fases. O lote 4 implementa
+**uma mudança temporária de arena na segunda fase**, anunciada antes de ativar,
+com trajetos livres dos selos para a profissão mais lenta. O salto inteiro
+suspende o perigo secundário, preservando a esquiva aprovada. Tempo de luta,
+avisos e janelas de ataque continuam sob avaliação; a mudança de terreno
+não é substituída por aumentar vida/dano.
+
+**Saída técnica:** composições e padrões têm soluções sem bônus obrigatório,
+não bloqueiam a passagem e preservam fornecimento de XP/metas e desempenho.
+**Pergunta do playtest:** o jogador muda sua prioridade de alvo/posição e entende
+a causa da morte? Comparar também o acúmulo dos rápidos e a espera pela última
+meta; os relatos anteriores permanecem hipóteses para a build mais recente.
+
+### E4 — Risco, recompensa e metaprogressão com escolhas
+
+**Piloto aprovado pelo autor, implementado e tecnicamente verificado em 08/12/2026:**
+[Pacto de Caronte e Passo da Travessia](E4_PACTO_E_TRAVESSIA.md).
+Escolher Cinzas ou Sombras após Estige abre uma oferta por tentativa. Aceitar
+aplica +25% ao dano dos inimigos somente nessa sala; cumprir suas três metas e
+sair vivo concede **15 Óbolos fixos após o multiplicador da dificuldade** e
+libera Travessia nesse save. Recusar/Esc é gravado e volta à rota sem abandonar.
+
+No altar do refúgio, a escolha gratuita para novas tentativas compara Normal
+(dash 0,15 s/recarga 1 s) e Travessia (0,1875 s/1,5 s). Velocidade, estamina e
+ausência de invulnerabilidade permanecem. A seleção é pessoal e bloqueada com
+checkpoint ou liquidação pendente; a retomada mantém o estilo capturado.
+Legados sem pacto usam LEGACY e jogador v2 usa Normal; o JSON/fingerprint da
+região não muda. Oferta, decisão e cobrança usam os checkpoints existentes.
+Validação: **910 testes unitários, incluindo 33 novos, sem falhas, erros ou
+ignorados; OpenGL focado/completo e execução nativa Windows aprovados**.
+Provas em [marcos de E4](RETOMADA_E4_RISCO_E_ESCOLHAS.md).
+
+O recorte entregue inclui **um encontro opcional piloto**, aproveitando rotas, presságios,
+diálogos e checkpoints: escolher um pacto/desafio com desvantagem explícita,
+limite de duração e recompensa anunciada. Recusar continua sendo uma opção
+viável. A recompensa não autoriza repetir crédito ao salvar/retomar nem
+contorna o limite regional de material da forja.
+
+O **desbloqueio lateral** ligado ao encontro é o Passo da Travessia. Sua
+contrapartida e os requisitos aparecem antes de aceitar o pacto e de selecionar
+o estilo. O piloto não acrescenta moeda ou árvore de aspectos; profissão fixa,
+raridade permanente da forja e atributos existentes do altar são preservados.
+
+Loja intermediária, vários pactos e mais inimigos entram depois, se a primeira
+escolha sustentar decisões interessantes e a economia comportar a expansão.
+**Saída técnica:** oferta, escolha e recompensa são preservadas entre áreas e
+na retomada; morte limpa somente o estado temporário previsto.
+**Pergunta do playtest:** há motivo para aceitar e para recusar conforme a build,
+sem uma rota dominar sempre? A vontade de voltar não depende só de comprar dano.
+
+### E5 — Coerência artística, áudio e demo pública
+
+Desde E1, definir uma amostra com personagem, inimigo, cenário, retrato e UI na
+mesma direção: paleta por ambiente, contraste de perigos, escala, contorno,
+ritmo de animação e volumes. Submundo pode ter temas distintos sem parecer
+feito de lotes desconexos. Estige, Cinzas e Sombras são salas da mesma região;
+Ascensão e Olimpo permanecem regiões futuras.
+
+Expandir a amostra aceita ao conteúdo que realmente aparecerá na demo. Priorizar
+protagonista, Guardião, arma/impacto, tela de dádivas, música de combate e avisos
+sonoros. Refinar a tela de dádivas existente com som/transição por raridade sem
+atrapalhar o bloqueio contra clique acidental. Preservar HUD essencial, armas
+integradas ao corpo e animação direcional. Não refazer a abertura agora; cenas
+novas seguem atuação em sprites, retratos e sincronização por eventos.
+
+Rever origens/licenças, créditos e uso de IA. Contratar artista/compositor é uma
+opção de produção dependente de orçamento, não uma condição automática nem uma
+decisão tomada nesta revisão. Preparar logo/capa e trailer curto com gameplay
+real consolidado; capturar pequenos trechos e rascunhar a descrição já durante
+E1–E4. Preparar os materiais para revisão do autor; orçamento, data e evento
+entram na decisão comercial, conforme o conteúdo efetivamente disponível.
+
+**Critério de demo pública:** recorte representativo com objetivos e limites
+claros; problemas graves de entrada, saves e travessia resolvidos; retorno de
+pessoas externas incorporado ou registrado como pendência conhecida; hardware
+Windows/áudio/monitores verificados conforme o anúncio; arte/áudio/licenças e
+materiais de loja coerentes com o build. Cinco participantes são uma primeira
+rodada qualitativa, não uma comprovação estatística de diversão/equilíbrio.
+Checklist comercial em [PLANO_DE_LANCAMENTO.md](PLANO_DE_LANCAMENTO.md).
+
+### E6 — Campanha ampliada e lançamento comercial
+
+Usar a capacidade de produção e as observações do Submundo para fechar o tamanho
+do próximo recorte. Desenvolver **uma região por vez**: primeiro Ascensão com
+inimigos/chefe próprios, dádiva regional e reação à Centelha; depois Olimpo e
+Zeus. Preparar roteiro, conceitos e ferramentas de conteúdo em paralelo aos
+testes; consolidar cada região antes de multiplicar produção de arte e encontros.
+
+A meta narrativa da campanha completa continua sendo resgatar a esposa e
+confrontar Zeus em tentativas de aproximadamente 30–40 minutos. Um lançamento
+em Early Access com conteúdo parcial é uma alternativa a decidir com o autor,
+considerando valor do build disponível, capacidade de atualização e orçamento;
+não substitui automaticamente a campanha planejada. Não anunciar conteúdo,
+preço ou data que ainda não estejam definidos e sustentados pelo desenvolvimento.
+
+Localização dos textos do recorte público, suporte aos controles anunciados e
+homologação entram antes da respectiva publicação; Cloud, conquistas, novas
+plataformas e dublagem só entram no escopo quando escolhidos. O calendário de
+eventos/Steam será conferido ao preparar a publicação, sem impor hoje uma data.
+
+## Playtests em paralelo e revisão do plano
+
+Desenvolvimento segue E1 → E2 → E3 → E4 → E5 → E6, com arte/áudio e observações
+acompanhando cada lote. Não esperar completar a matriz de 18 partidas para
+começar E1. Enquanto não houver novas sessões, avançar tarefas independentes
+e manter as hipóteses humanas em aberto; não inferir diversão dos testes automáticos.
+
+| Trilha | Como trabalhar | O que registrar |
+| --- | --- | --- |
+| Primeira experiência | Convidar inicialmente 2–3 pessoas que não conhecem o projeto e ampliar para ao menos cinco; sem ensinar antes da primeira tentativa | Onde entenderam/travaram, causa percebida das mortes, escolhas e vontade espontânea de repetir; gravação só com concordância |
+| Comparação de mudanças | Manter um build estável de referência durante a rodada; identificar a revisão de cada sessão e não misturar seus resultados | Alteração investigada, profissão, dificuldade, altar/arma iniciais e rota; usar exportação já existente |
+| Cobertura de builds | Após a primeira observação, retomar a matriz de profissões/progressão/dificuldades do histórico | Lacunas, builds dominantes, rápidos, Guardião, espera por metas, economia e missão; não exigir classes ainda bloqueadas |
+| Apresentação/hardware | Observar combate, diálogos e sessões reais em Windows, áudio, GPU/monitor/HiDPI disponíveis | Legibilidade, fadiga sonora/visual, falhas reproduzíveis e ambiente; sem supor homologação por smoke oculto |
+
+Ao fechar um lote ou reunir novas sessões, revisar os achados: corrigir primeiro
+falhas graves; depois confusão/frustração recorrente; então equilíbrio e
+preferências. Registrar observação, hipótese, alteração proposta e resultado da
+próxima comparação. Não reequilibrar todas as classes por uma única partida nem
+transformar ausência de feedback em aprovação. A falta de playtest não bloqueia
+tarefas independentes, mas o aceite público de E5 exige revisão humana.
+
+**Primeira janela de trabalho:** o horizonte de 4–6 semanas do parecer é uma
+referência para revisar progresso, não um compromisso de concluir todos os itens.
+Concentrar os primeiros lotes em E1 e no piloto da Centelha de E2. Medir custo
+de implementação e produção artística antes de comprometer a extensão de E3–E6.
+
+Cada lote deve deixar no documento da entrega um ponto curto de retomada:
+objetivo, o que foi implementado, verificações executadas, dúvidas humanas e
+próxima ação concreta. Separar estados **planejado**, **implementado**,
+**verificado tecnicamente** e **avaliado em partida**. Não abrir outro sistema
+administrativo para isso. A base técnica anterior é o lote de foco, com 723
+testes registrados; o primeiro lote de E1 mantém seu próprio registro de validação
+no [documento de retomada](RETOMADA_E1_IMPACTO_DO_COMBATE.md).
+
+## Histórico dos marcos M1–M7
+
+O roteiro anterior foi revisado após os testes práticos de **13/10/2026**;
+M1/M2 foram implementados em **14/10/2026**. Os registros abaixo preservam
+entregas, propostas e verificações daquele ciclo. A ordem futura vigente é E1–E6,
+acima. M1/M2 têm implementação e verificação automática/gráfica; a validação humana
 de dificuldade continua. M3 e a expansão visual do elenco atual foram implementados
 em **15/10/2026**. Parte do M6 foi antecipada a pedido do autor antes do M4:
 [entrega visual e capturas](EXPANSAO_VISUAL.md).
@@ -95,18 +470,55 @@ potencial em algumas variações. A próxima coleta deve verificar esses efeitos
 junto à redução de proeminência, evitando alongar a sala ou ampliar ganhos
 de forma indesejada.
 
+Em **19/11/2026**, o [fornecimento das metas](MARCO_7_FLUXO_DAS_METAS.md) recebeu
+uma prioridade discreta nas ondas normais, considerando abates e inimigos vivos.
+Troca até um membro da onda para o grupo menos abastecido; quantidade, limites
+de rápidos e bandos permanecem. A prioridade termina ao liberar a passagem.
+O comparativo de 1.000 pares Estige/Hordas mistas reduz a mediana de 142,08
+para 94,17 s e a XP potencial média de 391,37 para 184,85. **547 testes de
+lógica, integração OpenGL e execução nativa Windows aprovados**. Validar em partidas
+a chegada mais cedo dos rápidos, as escolhas de dádivas e a dificuldade do chefe.
+
+O [lote de presságios](MARCO_7_PRESSAGIOS_E_ROTAS.md) está implementado:
+Cinzas/Sombras recebem dois eventos distintos por tentativa, revelados na rota.
+Ninhada converte comuns em morcegos; Procissão usa Marcha pesada e primeiro
+bando de tanks; Vigília recebe uma carta extra de arqueiros no diretor de E3.
+As conversões atuais seguem quotas por família. Recompensas adicionais
+usam a coleta já existente. Persistência inclui leitura de checkpoints antigos
+como NONE e metadados reais nos relatórios novos. **572 testes de lógica
+passaram**, com integração OpenGL e execução nativa Windows aprovadas. `omens.csv` compara 18 cenários,
+separando potencial dos inimigos e bônus fixos; partidas continuam necessárias.
+
+Em **20/11/2026**, o [encontro encenado com o Guardião](MARCO_7_CUTSCENE_DO_GUARDIAO.md)
+implementa a primeira cutscene na própria sala, por gatilho e eventos, com
+conversa, câmera, gesto/objeto, pulo protegido e gravação antes do combate.
+Falha de save mantém a arena e permite retry. Checkpoints antigos ficam LEGACY.
+**596 testes de lógica, integração OpenGL e execução nativa Windows aprovados**.
+O trabalho possui [marcos duráveis de retomada](RETOMADA_CUTSCENE_GUARDIAO.md)
+e teste gráfico isolado `lwjgl3:guardianSceneSmoke`. A abertura não foi refeita.
+
+O incremento seguinte, iniciado em **20/11/2026**, acrescenta **CENAS [G]** ao
+menu, com a abertura preservada e uma prévia isolada do encontro do Guardião.
+Externaliza o roteiro em JSON e separa o ator lógico da fala do nome exibido.
+Não altera progressão, recompensas ou checkpoints; I continua como atalho
+direto da abertura. A base passou em **611 testes de lógica, OpenGL e execução
+nativa Windows**; 596 é o histórico do primeiro piloto. No feedback seguinte,
+o autor pediu entrada imediata na cena do Guardião e retratos próprios para
+todos os falantes. Esses ajustes também foram implementados e aprovados.
+[Marcos atuais e retomada](RETOMADA_NARRATIVA_E_PREVIAS.md).
+
 ## Base existente e objetivo
 
 A campanha já permite atravessar o Estige, escolher Cinzas/Sombras ou o Guardião,
 retornar ao refúgio e manter profissão, arma forjada e compras. Há nove profissões,
-22 dádivas, seis atributos no altar, três NPCs, Arqueiro do Estige, Carrasco,
+25 dádivas, seis atributos no altar, três NPCs, Arqueiro do Estige, Carrasco,
 Fúria dos Deuses, Almas compartilhadas e relatórios por tentativa.
 Atena já foi ajustada para +150% de XP, Épica e uma escolha por tentativa.
 
-A última verificação registrada antes desta revisão teve 201 testes aprovados,
-verificação gráfica e pacote Windows validado. Esses resultados verificam regras
-e execução. O relato de chefe fácil e interface carregada passa a orientar o
-balanceamento e o acabamento.
+No registro inicial de **13/10/2026**, a base tinha 201 testes aprovados,
+verificação gráfica e pacote Windows validado. Esse número é histórico; os
+incrementos posteriores e seus resultados estão registrados acima. O relato
+de chefe fácil e interface carregada orientou o balanceamento e o acabamento.
 
 O próximo grande objetivo continua sendo **uma região completa e bem apresentada**.
 Expandir depois para Ascensão ao Olimpo e Olimpo/Zeus, dentro da proposta de
@@ -132,13 +544,14 @@ balanceamento ou produção de arte ainda presentes no Submundo.
 | Personagens | Visuais distintos para inimigos e profissões, com mudanças de direção suaves |
 | Poder do Submundo — confirmado em 27/10 | Centelha da Insurgência permitirá ferir deuses; agora é conquista narrativa permanente, sem bônus de combate |
 | Cutscenes e diálogos futuros — confirmado em 27/10 | Referências Symphony of the Night e Metal Slug: atuação em sprites na sala, retratos, gatilhos espaciais e ações sincronizadas por eventos; geometria 3D texturizada conforme o efeito. Conservar a abertura atual |
+| Revisão de cutscenes — 20/11 | Usar os dois vídeos agora em `docs/`; iniciar o encontro do Guardião imediatamente na entrada da arena e exigir retrato próprio por falante nas cenas novas/revisadas. Preservar a composição da abertura em camadas |
 
 Profissão fixa, forja permanente, dádivas temporárias, limite regional de material,
 metas independentes de abate e mira pelo mouse continuam sendo regras do jogo.
 “Andar” significa uma **região com seu guardião**; Estige, Cinzas e Sombras são
 salas do mesmo Submundo.
 
-## Ordem dos marcos
+## Ordem dos marcos anteriores
 
 | Marco | Entrega principal | Dependências | Critério para avançar |
 | --- | --- | --- | --- |
@@ -148,7 +561,7 @@ salas do mesmo Submundo.
 | M4 — implementado; playtests pendentes | Seis dádivas gerais novas, Eco do Estige e três compras do altar | M2/M3 | 263 testes/OpenGL; validar builds, dificuldade e economia em partidas |
 | M5 — implementado; playtests pendentes | NPC de desafio, missão persistente e Fazendeiro desbloqueável | M2–M4 | 290 testes/OpenGL/Windows aprovados; validar utilidade das ferramentas e ritmo em partidas |
 | M6 — em andamento | Elenco/efeitos, diálogos, dano/morte e cenários/rotas implementados | M3–M5 | Cenários: 336 testes/0 falhas, OpenGL/Windows aprovados; revisar o conjunto em partidas |
-| M7 — tutorial/Centelha, vídeo, abertura, controles, HUD, checkpoints, balanceamento e hordas implementados | Guia, desfecho, três modos, introdução, remapeamento, HUD, retomada, exportação, comparativos e voadores | M1–M6 | 534 testes/0 falhas ou erros, OpenGL e Windows aprovados; revisão humana, monitores reais e playtests antes da expansão |
+| M7 — base implementada; playtests e hardware em revisão | Guia/Centelha, vídeo, abertura, controles, HUD, checkpoints, balanceamento, hordas, presságios, encontro encenado, galeria/JSON, contexto inicial, compactação da XP, diagnóstico local, travessia integrada, ficha e suspensão por foco | M1–M6 | 723 testes, quatro jornadas sintéticas, ficha/foco, OpenGL e Windows aprovados; ensaio sustentado anterior; revisão humana e monitores reais antes da expansão |
 
 Cada marco deve gerar um build jogável e um registro curto dos resultados.
 Não há estimativa de prazo fechada: medir o trabalho do primeiro pacote de arte
@@ -551,14 +964,55 @@ diagnóstico do executável empacotado.
 sem encerrar o acabamento cinematográfico. [Direção adotada](CUTSCENES_E_ABERTURA.md)
 e [implementação do piloto](PILOTO_DA_ABERTURA.md).
 
-**Direção futura registrada em 27/10/2026, sem refazer a abertura:** o autor
+**Direção registrada em 27/10/2026, sem refazer a abertura:** o autor
 escolheu Symphony of the Night e Metal Slug como referências de encenação e
-animação. Quando retomarmos cutscenes, prototipar uma sequência curta na sala,
-com gatilho por cruzamento, modo CUTSCENE, fala/retrato, gesto e objeto acionados
-por eventos, pulo seguro e devolução do controle. Planejar planos/geometria 3D
-texturizados para efeitos de perspectiva, com custo medido. Isso é trabalho
-futuro; o piloto e o pacote existentes permanecem como entregues.
+animação. A proposta de protótipo na sala foi implementada no Guardião em
+**20/11/2026**, com gatilho por cruzamento, modo CUTSCENE, fala/retrato, gesto
+e objeto por eventos, pulo seguro e devolução do controle. O feedback seguinte
+substitui o cruzamento por início imediato ao entrar na arena do Guardião;
+gatilhos espaciais continuam disponíveis para outras cenas. A abertura existente
+continua intacta. Planos/geometria 3D texturizados, áudio real e novas atuações
+continuam futuros, conforme o efeito exigido e o custo medido.
 [Direção, referências dos vídeos e contrato técnico](CUTSCENES_E_ABERTURA.md).
+
+**Galeria e roteiro editável — base verificada em 611 testes, OpenGL e Windows:** CENAS [G] reúne abertura e
+encontro do Guardião para revisão, com I direto da abertura mantido. A prévia
+do encontro começa automaticamente, usa a profissão atual ou Caçador em slot
+vazio e uma sessão isolada. Conclusão/pulo voltam à galeria antes do combate;
+não há gravação de progresso, liquidação, ganhos ou alteração da tentativa suspensa.
+Proteção de 0,2 s e soltura das entradas impedem reabrir uma cena por comando
+mantido. F2/F3/O/Tab congelam a apresentação; F1/H ficam sem ação na prévia
+para não registrar guia ou preferência no personagem.
+
+O arquivo `core/assets/cinematics/guardian-intro.json` conserva
+`guardian-intro-v1`, tempos, ações e estado final do piloto. Um parser limitado
+valida campos, tipos, atores, limites e identidades. `Say.actorId` e
+`CutsceneDirector.speakerActor()` separam o ator do nome exibido, permitindo
+revisar as falas sem depender do texto “Guardião” para selecionar o retrato.
+O [guia de edição](CUTSCENES_E_ABERTURA.md#roteiro-editável-do-encontro) explica
+esse contrato. A base não acrescentou falas condicionais, arte, áudio real,
+3D ou região. Conservar a invariância dos saves com slot vazio/tentativa suspensa,
+pausa/overlays, pulo e retorno protegido nos ajustes seguintes.
+[Marcos e verificações](RETOMADA_NARRATIVA_E_PREVIAS.md).
+
+**Ajuste implementado — entrada imediata e identidade dos falantes:** iniciar a cena
+pendente assim que a arena do Guardião carrega, sem exigir movimento até uma
+faixa. Os movimentos do roteiro continuam automáticos e as cenas já registradas
+mantêm a política de checkpoint. O retrato próprio do Guardião substitui
+o recorte do sprite. Cada personagem que fala em cenas novas ou
+revisadas deve ter seu retrato associado ao ID lógico, coerente com o corpo e
+o nome; não reutilizar a imagem de outro personagem como substituto.
+
+Os vídeos [Castlevania](videoplayback.mp4) e [Metal Slug](<videoplayback (1).mp4>)
+foram reexaminados localmente por amostragem em 20/11: o primeiro orienta a
+alternância de retratos/falantes com atores presentes na sala; o segundo,
+reações de corpo inteiro, gestos e encadeamento de ações. Metadados, hashes,
+amostras e limites dessa observação estão na
+[direção de cutscenes](CUTSCENES_E_ABERTURA.md#direção-para-as-próximas-cutscenes-e-diálogos).
+A revisão não refaz agora a abertura em camadas, nem acrescenta voz, 3D ou
+região. Entrada automática, identidade dos dois retratos, leitura, pulo, saves
+e transição ao combate passaram em 611 testes, OpenGL e Windows. A revisão
+humana do ritmo e das poses continua em partidas.
 
 **Remapeamento implementado, com 424 testes, OpenGL e Windows aprovados:** F3 abre controles pelo
 menu e sobrepõe o painel no refúgio/arena/chefe, conservando seus estados. Onze
@@ -611,19 +1065,100 @@ rotas e builds. Testar sessões longas, pausa/Tab/Alt+Tab, minimizar, resoluçõ
 falhas de gravação, exclusão de personagem e outro hardware Windows.
 Conservar a meta anterior de feedback de pelo menos cinco pessoas externas ao projeto.
 
-Somente depois ampliar Ascensão/Olimpo, seus inimigos, dádivas regionais,
-chefes e Zeus. Fechar escopo da 1.0, revisão das músicas/sons e materiais de loja.
+A expansão de Ascensão/Olimpo, seus inimigos, dádivas e chefes segue E6 da
+sequência atual. A revisão sonora e os materiais de divulgação começam antes,
+em paralelo a E1–E4; o fechamento da demo pública fica em E5.
 Preparação Steam e homologação continuam no [plano de lançamento](PLANO_DE_LANCAMENTO.md).
 
 **Aceite:** repetir a região gera decisões novas e mantém objetivos claros;
 nenhuma build domina as demais em todas as situações; curva e economia registradas
 por dificuldade; produção de nova região reutiliza dados/assets e os mesmos sistemas.
 
-## Próxima entrega concreta e decisões restantes
+## Registro de fechamento do ciclo anterior e pendências humanas
 
-Checkpoints verificados; concluir a verificação das **hordas periódicas, voador
-e Guardião** e continuar a rodada de balanceamento do Submundo em partidas
-completas, apoiada no baseline atualizado e na exportação de relatórios.
+Este registro descreve as últimas entregas de M7, não a próxima fila de
+implementação. O primeiro lote de E1 e o piloto de ativação de E2 estão concluídos
+tecnicamente. O lote de dádivas de comportamento e combinações foi implementado
+e tecnicamente verificado em 03/12/2026. O próximo marco planejado é E3, conforme a
+sequência atual no início do documento.
+As revisões humanas abaixo acompanham o desenvolvimento em paralelo.
+
+A sequência de **29/11/2026** completa a suspensão por foco/Alt+Tab/minimização:
+Main deixa de renderizar/processar a tela, preserva modais/cenas e exige nova
+confirmação com entradas liberadas para voltar. A prévia de vídeo é revertida;
+arrastos/capturas têm guardas reiniciadas sem gravação. [Contrato](MARCO_7_FOCO_E_PAUSA.md),
+[marcos e resultados](RETOMADA_FOCO_E_PAUSA.md). Continua necessária a revisão
+visível no Windows e em outras combinações de monitores/HiDPI.
+**723 testes, smoke isolado, OpenGL completo e Windows nativo aprovados**, com
+hashes do conteúdo conferidos. O diagnóstico usa callbacks controlados sem
+alterar o foco real do desktop; preservar a revisão visível como aceite aberto.
+
+O incremento de **29/11/2026** inicia o inventário com a ficha do personagem:
+atributos base/permanentes/atuais, arma/raridade, recursos e progresso em duas
+páginas. TAB abre no refúgio; TAB → C alterna dádivas/ficha na tentativa. Consulta
+pausa a simulação, usa recursos existentes e não grava progresso. [Contrato](MARCO_7_FICHA_DO_PERSONAGEM.md),
+[marcos e validação](RETOMADA_FICHA_DO_PERSONAGEM.md). O escopo de outros itens
+guardáveis e equipamentos permanece para definição posterior.
+**710 testes, smoke isolado, OpenGL completo e Windows nativo aprovados**,
+com revisão visual em 800×600 e hashes do pacote conferidos. O refúgio mostra
+a prévia da próxima tentativa; a coluna Atual pertence à tentativa em andamento.
+
+A sequência de **28/11/2026** verifica agora a travessia integrada do Submundo:
+três vitórias pelas rotas atuais e uma morte, com JSON em memória, retorno ao
+refúgio e nova tentativa. A auditoria também encontrou entrada diagonal em
+quinas; a correção consulta Y após aplicar X. Abates e dano letal são preparados
+no ensaio, sem tirar conclusões de equilíbrio. [Escopo](MARCO_7_TRAVESSIA_INTEGRADA.md),
+[marcos e validação](RETOMADA_TRAVESSIA_SUBMUNDO.md). A rodada humana continua
+pendente; o autor confirmou que ainda não testou esta versão.
+Os ensaios isolados, OpenGL completo e os três diagnósticos Windows passaram;
+JAR, instruções e Jogador.class conferidos por hash. As quatro jornadas
+verificam crédito único e uma tentativa seguinte com forja/altar permanentes
+e dádivas resetadas. Não são partidas humanas nem medição de dificuldade.
+
+O incremento de **28/11/2026** acrescenta diagnóstico local no menu (D), com
+exportação manual (E) de observações limitadas de frames/heap e ambiente, e
+logs de falhas Java com rotação. Não acrescenta informação permanente ao HUD
+nem coleta progresso do jogador. [Uso e limites](MARCO_7_DIAGNOSTICO_LOCAL.md),
+[estado da validação e marcos](RETOMADA_DIAGNOSTICO_LOCAL.md).
+**698 testes, OpenGL completo e Windows nativo aprovados**, com hashes do pacote
+conferidos. Playtests completos e triagem orientam os ajustes do Submundo,
+sem impedir o desenvolvimento independente dos lotes E1–E4.
+
+O incremento de **25/11/2026** trata a estabilidade de sessões prolongadas.
+A auditoria identificou cristais de XP acumulando na mesma área, fora do ímã,
+sem compactação. O lote agrupa cristais distantes da atração em células de
+8×8, conservando a XP base e protegendo os cristais próximos do jogador.
+Listas com até 256 cristais não são agrupadas; overflow de um cristal conserva
+outro, sem perda do excedente. Não há teto global fixo ou descarte extra de XP.
+A integração passou em **641 testes**, OpenGL completo e Windows nativo.
+
+Além da regressão rápida, uma tarefa separada `:lwjgl3:stabilitySmoke` verifica
+600 segundos simulados e dez ciclos de telas, com entidades/cache limitados e
+recursos gráficos voltando à referência aquecida. Tempos de renderização e
+heap são observações técnicas; não equivalem a FPS real, GPU/VRAM ou homologação.
+[Contrato e limites](MARCO_7_ESTABILIDADE_E_XP.md) e
+[marcos de retomada](RETOMADA_ESTABILIDADE_E_XP.md).
+
+O incremento iniciado em **21/11/2026** prepara a próxima rodada de partidas:
+registrar automaticamente início UTC, revisão de balanceamento, seis níveis
+do altar e raridade inicial da arma; conservar esse contexto na retomada e
+exportá-lo com os relatórios. A revisão inicial é `submundo-2026-11-21-r1`.
+Dados antigos continuam desconhecidos, sem inferir contexto atual. Este lote
+passou em **631 testes de lógica, OpenGL completo e Windows nativo**, com hashes
+conferidos no [registro de retomada](RETOMADA_CONTEXTO_DAS_PARTIDAS.md).
+O trabalho não altera dano, vida, probabilidades, custos ou metas por hipótese.
+
+Galeria, entrada imediata e retrato próprio estão implementados e verificados:
+611 testes de lógica, OpenGL completo e Windows nativo, com hashes do pacote
+conferidos no [registro de retomada](RETOMADA_NARRATIVA_E_PREVIAS.md).
+Usar CENAS [G] para revisar ritmo, falas, poses e enquadramento do encontro
+sem repetir a travessia; confirmar em campanha a passagem ao combate. A revisão
+humana do M6 e o fechamento do M7 continuam abertos.
+
+Checkpoints, hordas periódicas, voador e Guardião estão verificados. O ajuste
+de fornecimento das metas fecha o gargalo técnico identificado no baseline;
+continuar a rodada de balanceamento do Submundo em partidas completas,
+apoiada na comparação anterior/atual e na exportação de relatórios.
 Comparar personagens novos/evoluídos por profissão e dificuldade,
 incluindo Fazendeiro/Necromante, rotas diretas/opcionais, tempo até as passagens,
 pressão dos rápidos, Guardião e economia. Comparar também a espera pela última
@@ -631,10 +1166,57 @@ meta e a XP coletada: reduzir a proeminência dos rápidos não deve alongar a s
 nem multiplicar ganhos sem intenção. Ajustes precisam registrar o problema
 observado e o efeito esperado para a rodada seguinte.
 
-Em seguida, revisar estabilidade e apresentação em sessões longas e hardware
-Windows real, ampliar variedade entre tentativas e prototipar o sistema futuro
-de cutscenes por gatilhos/eventos conforme SOTN/Metal Slug, preservando a abertura
-atual. Só depois ampliar Ascensão/Centelha, Olimpo e Zeus e preparar o lançamento.
+O ensaio anterior iniciou a verificação automatizada de estabilidade; a avaliação
+de sessões longas e apresentação em hardware Windows real continua necessária.
+O diagnóstico local apoia essa investigação; ainda é necessário observar partidas
+e outros monitores/GPUs. Os **presságios nas salas opcionais** acrescentam composição e
+recompensa anunciadas nos cartões, sorteadas uma vez por tentativa e preservadas
+na retomada. Comparar suas escolhas, economia e pressão em partidas; não há
+salas adicionais. O primeiro protótipo de cutscene por gatilhos/eventos já está
+implementado no Guardião; a galeria e o roteiro externo facilitam revisar ritmo,
+poses e diálogo, preservando a confirmação em campanha da passagem ao combate.
+O retrato próprio do Guardião pertence ao ajuste atual; voz real, falas
+condicionais, novos atores/atuações e geometria 3D ficam para cenas que os demandem.
+A abertura atual é preservada. A aplicação jogável da Centelha foi antecipada
+para E2; a preparação artística/sonora e de divulgação corre em paralelo.
+Ascensão, Olimpo e Zeus continuam na expansão por regiões de E6.
+
+### Rodada de partidas com contexto
+
+O contexto automático evita transcrever altar, raridade inicial e revisão em
+tentativas novas. Continuar anotando percepção de pressão dos rápidos, espera
+pela última meta, clareza dos avisos, ritmo da cutscene e do chefe, legibilidade
+e vontade de repetir. Registrar os passos de falhas de navegação/entrada/save.
+O modelo não transforma essas observações em conclusões automáticas.
+
+A matriz abaixo é uma **triagem inicial de cobertura**, com uma tentativa por
+profissão em cada bloco: 18 partidas se todos forem executados. Não é a combinação
+completa das nove profissões, três dificuldades, progressões e rotas, nem um
+experimento pareado. Usar os personagens disponíveis; profissões bloqueadas
+podem ficar pendentes, sem editar saves para fabricar progressão.
+
+| Bloco | Dificuldade | Personagem | Rota | Profissões |
+| --- | --- | --- | --- | --- |
+| A | Fácil | Novo | Direta ao Guardião | Caçador, Ferreiro, Apostador |
+| B | Fácil | Evoluído | Uma sala opcional | Feiticeira, Sacerdote, Guerreiro |
+| C | Média | Novo | Uma sala opcional | Vigilante, Necromante, Fazendeiro |
+| D | Média | Evoluído | Direta ao Guardião | Caçador, Ferreiro, Apostador |
+| E | Difícil | Novo | Direta ao Guardião | Feiticeira, Sacerdote, Guerreiro |
+| F | Difícil | Evoluído | Uma sala opcional | Vigilante, Necromante, Fazendeiro |
+
+Novo significa sem compras do altar e arma Comum; evoluído significa um
+personagem com progressão real disponível. Os níveis/raridade exatos ficam
+no relatório, em vez de tratar todos os evoluídos como equivalentes. Quando
+houver sala opcional, anotar Cinzas ou Sombras e conservar o presságio registrado.
+Salvar/retomar entre salas em parte das tentativas para conferir continuidade.
+
+Uma hipótese descoberta nessa triagem exige uma comparação adicional que fixe
+profissão, dificuldade, rota, revisão e progressão inicial, alterando apenas a
+condição investigada quando possível. Não comparar, por exemplo, o tempo do
+bloco A com D como prova de força da classe: dificuldade e altar mudaram juntos.
+Separar registros conhecidos dos legados e exportar o histórico regularmente,
+pois o limite é de 20 tentativas globais. Isso prepara ajustes medidos do
+Submundo; não comprova equilíbrio ou encerra o aceite humano do M6/M7.
 
 **Entrega artística antecipada concluída para o elenco atual**:
 [EXPANSAO_VISUAL.md](EXPANSAO_VISUAL.md). Revisar caminhada/viradas, distinção dos
@@ -656,8 +1238,8 @@ O lote de diálogos de 23/10 passou nos testes de regras, OpenGL e execução na
 do pacote Windows. As novas poses de dano/morte também foram verificadas.
 Os cenários do Submundo e as rotas foram implementados em 25/10, com 336 testes
 de lógica/0 falhas, OpenGL e execução nativa do pacote Windows aprovados.
-Revisar contraste dos perigos, obstáculos, portais e cartões em uma partida
-completa antes de avançar o conteúdo; novas regiões permanecem posteriores ao M7.
+Revisar contraste dos perigos, obstáculos, portais e cartões em partidas
+completas durante os próximos lotes; novas regiões seguem o recorte de E6.
 
 Documentos relacionados: [design](DESIGN_DO_JOGO.md),
 [balanceamento e saves](BALANCEAMENTO_E_SAVES.md), [arte](ARTE_DA_DEMO.md),

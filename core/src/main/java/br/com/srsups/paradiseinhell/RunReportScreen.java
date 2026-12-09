@@ -40,7 +40,7 @@ public final class RunReportScreen extends ScreenAdapter {
     private int roomPages() { return Math.max(1,(report().rooms().size()+4)/5); }
     private int boonPages() { return Math.max(1,(report().boons().size()+9)/10); }
     private List<RunReport.Room> bossRooms() { return report().rooms().stream().filter(r->r.bossFight()!=null).toList(); }
-    public int pageCount() { return 2+roomPages()+boonPages()+bossRooms().size(); }
+    public int pageCount() { return 3+roomPages()+boonPages()+bossRooms().size(); }
     @Override public void show() { Gdx.input.setInputProcessor(null); }
     @Override public void resize(int width,int height) { viewport.update(width,height,true); }
     @Override public void render(float delta) {
@@ -66,7 +66,8 @@ public final class RunReportScreen extends ScreenAdapter {
         batch.begin(); RunReport r=report();
         text("RESUMO DA TENTATIVA",35,504,1.6f,Color.GOLD);
         text("Save "+r.saveSlot()+" | "+r.profession().title+" | "+(r.demo()?"Demo":"Campanha")+" | "+r.resultLabel()+" | "+r.difficulty().label,35,462,1,Color.WHITE);
-        if(page==0) overview(r);
+        if(page==pageCount()-1) context(r);
+        else if(page==0) overview(r);
         else if(page<=roomPages()) rooms(r,page-1);
         else if(page<=roomPages()+boonPages()) boons(r,page-roomPages()-1);
         else if(page==1+roomPages()+boonPages())damage(r);
@@ -109,10 +110,13 @@ public final class RunReportScreen extends ScreenAdapter {
         text("TRAVESSIA POR SALA",35,416,1.2f,Color.CYAN);
         for(int i=sheet*5;i<Math.min(r.rooms().size(),(sheet+1)*5);i++) {
             RunReport.Room room=r.rooms().get(i); float y=375-(i%5)*58;
-            text(room.title()+" | "+RunProgress.formatTime(room.duration())+" | "+room.kills()+" abates",35,y,1.05f,Color.GOLD);
+            text(room.title()+" | "+RunProgress.formatTime(room.duration())+" | "+room.kills()+" abates",35,y,1f,Color.GOLD);
             text("Vida: "+CombatNumbers.format(room.entryLife())+" para "+CombatNumbers.format(room.exitLife())
                 +" | Dano: "+CombatNumbers.format(room.dealt())+" causado / "+CombatNumbers.format(room.received())+" recebido"
-                +(room.unlockedAt()==null?" | Meta não concluída":" | Meta em "+RunProgress.formatTime(room.unlockedAt())),35,y-23,.9f,Color.WHITE);
+                +(room.unlockedAt()==null?" | Meta não concluída":" | Meta em "+RunProgress.formatTime(room.unlockedAt())),35,y-19,.85f,Color.WHITE);
+            if(room.variation()!=null||room.omen()!=null)
+                text((room.variation()==null?"Composição não registrada":room.variation().label)+" | "
+                    +(room.omen()==null?"Presságio não registrado":room.omen()==RoomOmen.NONE?"Sem presságio":room.omen().label),35,y-36,.8f,UiTheme.TEAL);
         }
     }
     private void boons(RunReport r,int sheet) {
@@ -149,6 +153,31 @@ public final class RunReportScreen extends ScreenAdapter {
             text(attack.label+": "+fight.attacks().getOrDefault(attack,0)+" iniciado(s)",35,y,1,Color.WHITE);y-=31;
         }
         text("Contagem de avisos iniciados; não representa acertos ou ataques concluídos.",35,125,.9f,Color.LIGHT_GRAY);
+    }
+    private void context(RunReport report) {
+        text("CONTEXTO INICIAL DA TENTATIVA",35,416,1.2f,Color.CYAN);
+        RunContext context=report.context();
+        if(context==null){
+            text("Contexto inicial não registrado nesta tentativa.",35,370,1.1f,Color.WHITE);
+            text("Data, revisão, altar e raridade inicial: desconhecidos.",35,330,1,Color.LIGHT_GRAY);
+            text("Os atributos atuais do personagem não reconstroem uma partida antiga.",35,280,.95f,Color.LIGHT_GRAY);
+            return;
+        }
+        String started=java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm:ss 'UTC'",java.util.Locale.ROOT)
+            .withZone(java.time.ZoneOffset.UTC).format(java.time.Instant.parse(context.startedAtUtc()));
+        text("Início: "+started,35,375,1,Color.WHITE);
+        font.getData().setScale(.95f);font.setColor(Color.WHITE);
+        font.draw(batch,"Revisão do balanceamento: "+context.balanceRevision(),35,342,890,8,true);
+        text("Arma no início: "+context.initialRarity().label+" | Ao terminar: "+report.rarity().label,35,292,1,Color.GOLD);
+        PermanentBonuses b=context.initialBonuses();
+        text("NÍVEIS INICIAIS DO ALTAR",35,251,1,Color.CYAN);
+        String[] labels={"Vitalidade", "Força", "Agilidade", "Reserva de estamina", "Recuperação de estamina", "Armadura"};
+        int[] ranks={b.vitality(),b.strength(),b.agility(),b.endurance(),b.recovery(),b.armor()};
+        for(int i=0;i<labels.length;i++)text(labels[i]+": "+ranks[i]+" / "+PermanentAttribute.MAX_RANK,
+            i<3?35:490,215-(i%3)*33,1,Color.WHITE);
+        text("Travessia inicial: "+(context.initialTraversalStyle()==TraversalStyle.NORMAL?"Passo normal":"Passo da Travessia"),35,115,.9f,Color.LIGHT_GRAY);
+        text(report.demo()?"A demo começa sem melhorias permanentes; a profissão e a dificuldade são mantidas.":
+            "Registrado no início da partida; forjar durante a run não muda esses níveis.",35,85,.85f,Color.LIGHT_GRAY);
     }
     private void text(String value,float x,float y,float scale,Color color) {
         font.getData().setScale(scale); font.setColor(color); font.draw(batch,value,x,y);

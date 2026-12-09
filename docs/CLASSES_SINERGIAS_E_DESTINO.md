@@ -77,6 +77,9 @@ J no refúgio consulta o diário; Tab mostra o objetivo da missão aceita na ten
 O [M4](MARCO_4_DADIVAS_E_ALTAR.md) ampliou o catálogo para 22 dádivas, com seis
 geralistas novas e Eco do Estige exclusivo do Submundo. Novas regiões terão opções
 próprias quando forem produzidas.
+O [incremento E2](E2_DADIVAS_E_SINERGIAS.md), implementado e tecnicamente
+verificado em 03/12/2026, amplia o catálogo para **25 dádivas** com Aparo de Atena, Rastro de
+Héstia e Foco de Apolo, além de duas combinações automáticas.
 
 ## Armas e forja permanente
 
@@ -120,6 +123,35 @@ As escolhas de dádivas têm 1,5 s de espera e exigem soltar o ataque antes de c
 Tab consulta as dádivas adquiridas e seus níveis, pausando a tentativa. O HUD
 mostra ataques por segundo e Celeridade exibe a taxa atual e a taxa após a escolha.
 
+## Parry e combinações de E2 — tecnicamente verificados
+
+**Aparo de Atena:** Épica, limite 1, oferece aparo por timing a Ferreiro,
+Guerreiro, Apostador e Fazendeiro (ancinho/foice), além da Feiticeira com escudo
+mágico. Usa Defesa/GUARD, botão direito por padrão e remapeável por F3. Sua
+janela de 0,18 s absorve um único impacto frontal em 120°, custa 15 de estamina,
+devolve 8 no sucesso e recarrega em 1,8 s. Ataques de chão não são aparáveis.
+A defesa mantida e o revide raro do Guerreiro permanecem distintos.
+
+**Rastro de Héstia:** Rara, limite 1; dash deixa fogo na origem por 2 s, em raio
+26, com 35% do DPS por segundo e recarga de 3 s. **Foco de Apolo:** Rara,
+limite 1; ficar parado por 0,75 s prepara explosão de 45% do DPS, raio 28,
+no próximo acerto direto da arma, com recarga de 3 s. Mover desfaz a carga.
+
+**Maré do Estige** reúne Correnteza de Poseidon + Eco do Estige: pulso imediato
+ao dashar junto ao personagem, mantendo o Eco atrasado e sua recarga de 3 s.
+**Tempestade de Cinzas** reúne Faísca de Zeus + Brasa de Héstia: um acerto
+direto em alvo já queimando consome a queimadura para explodir, com recarga de
+2 s. Os pares ativam automaticamente, sem nova escolha ou sorteio. Tab oferece
+Combinações/J para consultar requisitos e estado, sem ocupar o HUD de combate.
+
+As novas partidas usam `submundo-2026-12-03-dadivas-r1`. Checkpoint v3, jogador
+v2, dádivas v1 e aparo v1 preservam as janelas e recargas com leitura dos legados;
+uma nova tentativa limpa esses poderes. O
+[contrato de E2](E2_DADIVAS_E_SINERGIAS.md) registra limites, arte e resultados:
+**801 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows aprovados em 03/12/2026**. Equilíbrio e leitura em playtests
+humanos continuam pendentes.
+
 ## Necromancia
 
 | Inimigo na escala base | Índice de força | Chance com cajado comum |
@@ -152,7 +184,8 @@ participam do sorteio de reviver.
 
 ## Dádivas e três combinações para testar
 
-Este primeiro lote ampliou de 12 para 15; o M4 posterior chegou a **22 dádivas**. As três novas são Raras, com três níveis:
+Este primeiro lote ampliou de 12 para 15; o M4 posterior chegou a 22 e E2 a
+**25 dádivas**. As três deste lote original são Raras, com três níveis:
 
 | Dádiva | Efeito por nível | Recarga |
 | --- | --- | --- |

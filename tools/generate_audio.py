@@ -1,5 +1,7 @@
-"""Rebuild original provisional PCM clips and loops without external recordings or packages."""
+"""Rebuild original PCM clips/loops; --pilot updates only the E1 impact sample."""
 from pathlib import Path
+import argparse
+import hashlib
 import math
 import random
 import struct
@@ -18,6 +20,99 @@ DURATIONS = {
     "red_lock": .55, "level_up": .70, "chest": .50, "passage": .80,
     "resurrection": 1.2, "death": 1.4, "victory": 1.8,
 }
+PILOT_EFFECTS = (
+    "attack_bow", "attack_sword", "attack_pistol", "hit", "block", "dash", "player_hurt",
+)
+
+
+def pilot_effect(name, duration):
+    """Original layered transients: no recordings, samples or third-party packages.
+
+    The weapon launches deliberately leave room for a separate collision sound.
+    Fixed seeds and sample-clock envelopes make the pilot reproducible at any FPS.
+    """
+    rng = random.Random(4109 + sum((i + 1) * ord(ch) for i, ch in enumerate(name)))
+    count = round(duration * RATE)
+    noise = [rng.uniform(-1, 1) for _ in range(count)]
+
+    def lowpass(cutoff):
+        alpha = 1 - math.exp(-TAU * cutoff / RATE)
+        state = 0.0
+        result = []
+        for sample in noise:
+            state += alpha * (sample - state)
+            result.append(state)
+        return result
+
+    low = lowpass(650)
+    medium = lowpass(2300)
+    air = lowpass(5100)
+    string = []
+    if name == "attack_bow":
+        # A damped plucked string, not a downward electronic whistle.
+        delay = round(RATE / 178)
+        ring = [rng.uniform(-1, 1) for _ in range(delay)]
+        for index in range(count):
+            slot = index % delay
+            value = ring[slot]
+            ring[slot] = .985 * .5 * (value + ring[(slot + 1) % delay])
+            string.append(value)
+
+    data = []
+    for index in range(count):
+        t = index / RATE
+        body = low[index]
+        brush = medium[index] - low[index]
+        grit = air[index] - medium[index]
+        if name == "attack_bow":
+            value = .64 * string[index] * math.exp(-t * 15)
+            value += .35 * brush * math.exp(-t * 83)
+            value += .28 * grit * math.exp(-((t - .014) / .012) ** 2)
+        elif name == "attack_sword":
+            # Air crossing the blade plus a short edge resonance, without a hit.
+            sweep = math.exp(-((t - .042) / .028) ** 2)
+            value = sweep * (.85 * brush + .28 * grit + .18 * body)
+            value += .035 * (tone(821, t) + .5 * tone(1379, t)) * math.exp(-t * 53)
+        elif name == "attack_pistol":
+            # Fast filtered crack, low recoil body and an unobtrusive dry tail.
+            value = .40 * (brush + .65 * grit) * math.exp(-t * 190)
+            value += .35 * (tone(112, t) + .4 * tone(71, t)) * math.exp(-t * 45)
+            value += .30 * body * math.exp(-t * 37)
+        elif name == "hit":
+            value = .22 * brush * math.exp(-t * 135)
+            value += .30 * body * math.exp(-t * 47)
+            value += .32 * (tone(127, t) + .45 * tone(193, t)) * math.exp(-t * 36)
+        elif name == "block":
+            # Inharmonic metal modes distinguish a shield from a flesh impact.
+            value = .20 * (brush + grit) * math.exp(-t * 151)
+            value += (.20 * tone(677, t) * math.exp(-t * 27)
+                      + .145 * tone(1171, t) * math.exp(-t * 35)
+                      + .080 * tone(1811, t) * math.exp(-t * 50))
+        elif name == "dash":
+            sweep = math.exp(-((t - .049) / .032) ** 2)
+            value = sweep * (.7 * brush + .23 * grit + .16 * body)
+            value += .12 * body * math.exp(-t * 24)
+        elif name == "player_hurt":
+            # A heavier contact, rather than a human scream or alarm-like chord.
+            value = .22 * brush * math.exp(-t * 107)
+            value += .35 * body * math.exp(-t * 28)
+            value += .30 * (tone(91, t) + .45 * tone(153, t)) * math.exp(-t * 22)
+            after = max(0.0, t - .025)
+            if t >= .025:
+                value += .095 * tone(67, after) * math.exp(-after * 30)
+        else:
+            raise ValueError(f"Not an E1 pilot cue: {name}")
+        data.append(math.tanh(value * 1.2))
+
+    # Remove DC and taper both ends, including the final sample, to avoid clicks.
+    dc = sum(data) / len(data)
+    data = [(sample - dc) * min(1, i / (RATE * .0007),
+                              (count - 1 - i) / (RATE * .006))
+            for i, sample in enumerate(data)]
+    ceiling = {"attack_bow": .54, "attack_sword": .48, "attack_pistol": .58,
+               "hit": .50, "block": .52, "dash": .35, "player_hurt": .56}[name]
+    gain = ceiling / max(.001, max(abs(sample) for sample in data))
+    return [sample * gain for sample in data]
 
 def tone(freq, t):
     return math.sin(TAU * freq * t)
@@ -33,6 +128,8 @@ def sequence(t, frequencies, total):
     return sum(note(freq, t - i * spacing, spacing * 1.45) for i, freq in enumerate(frequencies))
 
 def effect(name, duration):
+    if name in PILOT_EFFECTS:
+        return pilot_effect(name, duration)
     rng = random.Random(701 + sum((i + 1) * ord(ch) for i, ch in enumerate(name)))
     data = []
     smooth = 0.0
@@ -108,21 +205,60 @@ def loop(combat):
         data[index] = value
     return data
 
-def write(name, data, ceiling):
+def pcm16(data, ceiling):
     peak = max(abs(value) for value in data)
     gain = min(1, ceiling / max(.001, peak))
     # Write PCM16 mono, supported directly by LWJGL/OpenAL.
     payload = bytearray()
     for value in data:
         payload.extend(struct.pack("<h", round(max(-1, min(1, value * gain)) * 32767)))
+    return payload
+
+
+def write(name, data, ceiling):
+    payload = pcm16(data, ceiling)
     with wave.open(str(DEST / (name + ".wav")), "wb") as output:
         output.setnchannels(1)
         output.setsampwidth(2)
         output.setframerate(RATE)
         output.writeframes(payload)
 
+def verify_pilot():
+    for name in PILOT_EFFECTS:
+        path = DEST / (name + ".wav")
+        with wave.open(str(path), "rb") as audio:
+            assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) == (1, 2, RATE), name
+            assert audio.getnframes() == round(DURATIONS[name] * RATE), name
+            payload = audio.readframes(audio.getnframes())
+        expected = pcm16(pilot_effect(name, DURATIONS[name]), .62)
+        assert payload == expected, f"Non-reproducible pilot: {name}"
+        samples = struct.unpack("<" + "h" * (len(payload) // 2), payload)
+        peak = max(abs(sample) for sample in samples) / 32767
+        rms = math.sqrt(sum(sample * sample for sample in samples) / len(samples)) / 32767
+        assert samples[0] == samples[-1] == 0, f"Discontinuous boundaries: {name}"
+        assert .01 < rms < .20 and .20 < peak < .60, f"Unusable level: {name}"
+        assert abs(sum(samples) / len(samples)) < 180, f"DC offset: {name}"
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        print(f"{name}: peak={20 * math.log10(peak):.2f} dBFS, "
+              f"RMS={20 * math.log10(rms):.2f} dBFS, sha256={digest}")
+    print(f"AUDIO_PILOT_OK: {len(PILOT_EFFECTS)} deterministic clips; quiet boundaries and headroom")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pilot", action="store_true", help="Rebuild only the seven E1 pilot cues")
+    mode.add_argument("--verify-pilot", action="store_true", help="Read-only PCM/level/reproducibility check")
+    args = parser.parse_args()
+    if args.verify_pilot:
+        verify_pilot()
+        return
     DEST.mkdir(parents=True, exist_ok=True)
+    if args.pilot:
+        for name in PILOT_EFFECTS:
+            write(name, pilot_effect(name, DURATIONS[name]), .62)
+        verify_pilot()
+        return
     for name, duration in DURATIONS.items():
         write(name, effect(name, duration), .62)
     write("refuge_loop", loop(False), .35)

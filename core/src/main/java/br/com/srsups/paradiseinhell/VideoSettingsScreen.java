@@ -12,7 +12,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import java.util.function.Supplier;
 
 /** Standalone entry for safe menus; active arenas embed VideoPanel instead. */
-public final class VideoSettingsScreen extends ScreenAdapter {
+public final class VideoSettingsScreen extends ScreenAdapter implements FocusInputScreen {
     private final Main game;
     private final Supplier<Screen> returnTo;
     private final VideoPanel panel;
@@ -35,6 +35,7 @@ public final class VideoSettingsScreen extends ScreenAdapter {
         batch.setProjectionMatrix(viewport.getCamera().combined); shapes.setProjectionMatrix(viewport.getCamera().combined);
         panel.draw(batch, shapes, font);
     }
+    @Override public void suspendFocusInput(){panel.suspendInput();}
     @Override public void pause(){panel.suspendInput();}
     @Override public void dispose() { panel.close(); batch.dispose(); shapes.dispose(); font.dispose(); }
 }

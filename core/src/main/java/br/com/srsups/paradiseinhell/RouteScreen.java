@@ -29,7 +29,7 @@ public final class RouteScreen extends ScreenAdapter {
     private final SafeRunExit safeExit;
     private float inputDelay = 0.2f;
     private boolean mouseReleased;
-    public static final float BODY_SCALE=.90f,TITLE_SCALE=1.12f,TEXT_GAP=11;
+    public static final float BODY_SCALE=.86f,TITLE_SCALE=1.12f,TEXT_GAP=7;
 
     public RouteScreen(Main game, RunSession session) {
         this.game = game;
@@ -47,14 +47,23 @@ public final class RouteScreen extends ScreenAdapter {
                 width-24,previewHeight());
         }
     }
-    public float previewHeight(){return cards.length==1?140:104;}
+    public float previewHeight(){return cards.length==1?140:80;}
     public float textTop(){return 474-previewHeight()-34;}
     public static List<String> details(RunSession session,ArenaDefinition arena) {
         String event=arena.kind()==ArenaDefinition.Kind.COMBAT
             ? "Evento: "+session.variation(arena.id()).label+"\n"+session.variation(arena.id()).description : "Chefe da região";
         String reward=arena.reward().description.isEmpty()
             ? arena.kind()==ArenaDefinition.Kind.BOSS_ROOM?"Vitória: conclui a travessia":"Recompensa da travessia" : arena.reward().description;
-        return List.of(arena.title(),arena.description(),event,reward,arena.goalDescription());
+        RoomOmen omen=session.omen(arena.id());
+        String description=arena.description();
+        if(omen!=RoomOmen.NONE) {
+            description=arena.reward()==ArenaReward.RECOVERY_CHEST?"Rota de recuperação.":"Rota de risco e poder.";
+            event=omen.label+"\n"+omen.description+"\nOndas: "+session.waveVariation(arena.id()).label
+                +"\n1º bando: "+omen.firstHorde().label();
+            reward=arena.reward()==ArenaReward.RECOVERY_CHEST?"Baú: cura ou Óbolos":"Dádiva extra Rara ou superior";
+            reward+="\nExtra: "+omen.bonusLabel();
+        }
+        return List.of(arena.title(),description,event,reward,arena.goalDescription());
     }
     @Override public void show() { Gdx.input.setInputProcessor(null); }
     @Override public void resize(int width, int height) { viewport.update(width, height, true); }

@@ -94,4 +94,43 @@ class HordeScheduleTest {
         assertThrows(IllegalArgumentException.class,()->schedule.update(21,21,true,ArenaVariation.BALANCED,-1));
         assertThrows(NullPointerException.class,()->schedule.update(21,21,true,null,0));
     }
+    @Test void omensDiscloseTheFirstCampaignPackWithoutChangingItsTimingOrLaterDeckDiversity(){
+        for(RoomOmen omen:RoomOmen.values())for(int seed=0;seed<50;seed++) {
+            HordeSchedule schedule=new HordeSchedule(seed,omen);
+            assertTrue(at(schedule,32).isEmpty());assertEquals(HordeSchedule.Phase.WARNING,schedule.phase());
+            assertEquals(omen.firstHorde(),schedule.kind());assertEquals(3,schedule.secondsRemaining(),.0001f);
+            assertEquals(omen.firstHorde(),at(schedule,35).getFirst().kind());
+            at(schedule,40);assertEquals(HordeSchedule.Phase.RECOVERY,schedule.phase());
+            at(schedule,44);assertTrue(schedule.allowsRegularSpawns());
+            var previous=omen.firstHorde();
+            for(int deck=0;deck<4;deck++) {
+                EnumSet<HordeSchedule.Kind> kinds=EnumSet.noneOf(HordeSchedule.Kind.class);
+                for(int offset=0;offset<4;offset++) {
+                    var current=at(schedule,75+(deck*4+offset)*40).getFirst().kind();
+                    assertNotEquals(previous,current,"Adjacent hordes remain distinct, including the disclosed first pack");
+                    kinds.add(current);previous=current;
+                }
+                assertEquals(EnumSet.allOf(HordeSchedule.Kind.class),kinds);
+            }
+        }
+    }
+    @Test void omenPacksRemainCompleteAcrossFrameRatesAndDemoIgnoresCampaignOmens(){
+        for(RoomOmen omen:RoomOmen.values()) {
+            assertEquals(omenRun(omen,60),omenRun(omen,120));
+            HordeSchedule legacy=new HordeSchedule(93),explicitNone=new HordeSchedule(93,RoomOmen.NONE);
+            HordeSchedule demo=new HordeSchedule(93,omen),ordinaryDemo=new HordeSchedule(93);
+            for(int index=0;index<20;index++) {
+                float seconds=35+40*index;
+                assertEquals(at(legacy,seconds),at(explicitNone,seconds));
+                assertEquals(ordinaryDemo.update(seconds,seconds,false,ArenaVariation.BALANCED,0),
+                    demo.update(seconds,seconds,false,ArenaVariation.BALANCED,0));
+            }
+        }
+        assertThrows(NullPointerException.class,()->new HordeSchedule(0,null));
+    }
+    private static Map<HordeSchedule.Kind,Integer> omenRun(RoomOmen omen,int fps){
+        var schedule=new HordeSchedule(93,omen);Map<HordeSchedule.Kind,Integer> counts=new java.util.EnumMap<>(HordeSchedule.Kind.class);
+        for(int frame=0;frame<=44*fps;frame++)for(var batch:at(schedule,frame/(float)fps))counts.merge(batch.kind(),batch.count(),Integer::sum);
+        assertEquals(Map.of(omen.firstHorde(),omen.firstHorde().size()),counts);return counts;
+    }
 }

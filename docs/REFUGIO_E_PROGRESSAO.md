@@ -4,6 +4,30 @@ Este incremento fecha o ciclo inicial da campanha: preparar no refúgio, jogar,
 voltar após morte/vitória/abandono e começar de novo. O autor confirmou compras
 permanentes e baús aleatórios. Óbolos, fontes, custos e números são provisórios.
 
+## Pacto e estilo pessoal — E4, 08/12/2026
+
+Implementado e tecnicamente verificado: o [Pacto de Caronte](E4_PACTO_E_TRAVESSIA.md)
+é oferecido uma vez antes de Cinzas/Sombras. Aceitar aumenta o dano dos inimigos
+daquela sala em 25%; cumprir as três metas e sair vivo conquista 15 Óbolos fixos
+e desbloqueia **Passo da Travessia** nesse personagem. Recusar/Esc grava a recusa
+e retorna à rota, sem abandonar. O risco acaba ao deixar a sala; o prêmio já
+confirmado permanece se houver morte depois. Os Óbolos entram nos ganhos da
+tentativa e são guardados no retorno, sem multiplicar o bônus de 15 pela dificuldade.
+
+Na última página do altar, **Travessia**, o estilo é uma escolha gratuita e
+reversível para novas tentativas: Normal dura 0,15 s com recarga de 1 s;
+Travessia dura 0,1875 s com recarga de 1,5 s. Velocidade e custo de estamina são
+iguais; nenhum estilo acrescenta invulnerabilidade. A profissão e as melhorias
+permanentes da arma continuam pertencendo ao mesmo save.
+
+Checkpoint ou liquidação pendentes bloqueiam a troca. Retomar usa o estilo da
+run, sem importar a seleção atual do perfil. Saves/jogadores antigos usam Normal
+e não recebem oferta retroativa no checkpoint; a demo conserva Normal.
+Os 877 testes de E3 são históricos. E4 passou em **910 testes unitários sem
+falhas, erros ou ignorados, OpenGL focado/completo e Windows nativo**; provas atuais em
+[RETOMADA_E4_RISCO_E_ESCOLHAS.md](RETOMADA_E4_RISCO_E_ESCOLHAS.md).
+Playtests desse risco e da contrapartida do dash seguem em paralelo.
+
 ## Refúgio e Caronte
 
 Escolha um dos oito saves (duas páginas, com setas ou Anterior/Próxima) antes de começar. Em um save vazio, o narrador pergunta
@@ -94,6 +118,8 @@ permitem **S no refúgio** para repetir o autosave.
 | Recompensa da rota | Uma por sala concluída | Novamente disponível; dádiva/cura são temporárias |
 | Evento de hordas | Fixo para cada sala da tentativa | Novo sorteio |
 | Raridade da arma forjada | Mantida | Mantida permanentemente no save |
+| Pacto de Caronte | Risco só na sala anunciada; consumo confirmado na saída viva | Nova oferta; morte antes de receber falha o pacto |
+| Passo da Travessia | Estilo capturado, preservado no checkpoint | Desbloqueio e seleção pessoais; escolha gratuita no altar antes de partir |
 | Fragmentos de Forja | Guardados imediatamente no perfil | Mantidos no save |
 | Região que já concedeu fragmento | Registrada no perfil | Continua bloqueada mesmo após gastar |
 | Óbolos da travessia | Acumulados | Guardados no perfil ao retornar |
@@ -111,7 +137,9 @@ compras; não mistura esses níveis com os limites das dádivas.
 
 Uma compra só é aplicada após a gravação do perfil. Falhar ao salvar não consome
 moedas nem sobe o nível. A interface informa saldo, nível atual, comparação atual/próximo, preço e resultado.
-Setas ou Anterior/Próxima mudam entre as duas páginas; 1–3/clique compram na página atual.
+Setas ou Anterior/Próxima percorrem as páginas de atributos e a última página,
+Travessia. Nas páginas de atributos, 1–3/clique compram; na de Travessia,
+escolha gratuitamente o estilo desbloqueado para a próxima tentativa.
 
 No altar, N ou clique no texto do Necromante gasta **1.000 Almas compartilhadas**
 para desbloquear a classe em novos personagens. O personagem atual continua

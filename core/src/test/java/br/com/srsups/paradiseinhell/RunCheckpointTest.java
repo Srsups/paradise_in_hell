@@ -118,7 +118,7 @@ class RunCheckpointTest {
         assertThrows(IllegalArgumentException.class,()->checkpoint.restore(region("Conteúdo modificado")));
         JsonValue bad=checkpoint.json();bad.get("state").get("characterId").set(UUID.randomUUID().toString());
         assertThrows(IllegalArgumentException.class,()->RunCheckpoint.fromJson(bad));
-        JsonValue future=checkpoint.json();future.get("version").set(2L,null);future.addChild("newField",new JsonValue(true));
+        JsonValue future=checkpoint.json();future.get("version").set(RunCheckpoint.CURRENT_VERSION+1L,null);future.addChild("newField",new JsonValue(true));
         assertThrows(RunCheckpoint.UnsupportedVersion.class,()->RunCheckpoint.fromJson(future));
         JsonValue wrongStage=checkpoint.json();wrongStage.get("stage").set(RunCheckpoint.Stage.ROUTE.name());
         assertThrows(IllegalArgumentException.class,()->RunCheckpoint.fromJson(wrongStage).restore(region()));

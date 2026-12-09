@@ -8,3 +8,10 @@ Arquivos sao uma base provisoria para testes de gameplay.
 Timbres, composicao, mixagem e fadiga auditiva precisam de avaliacao com jogadores.
 Documentacao: docs/AUDIO_E_FEEDBACK.md.
 
+Piloto E1 de 30/11/2026: arco, espada, pistola, impacto, defesa, dash e dano
+recebido receberam sintese original em camadas, com transientes/ruido filtrado
+e ressonancias amortecidas. Formato/duracao preservados; musicas inalteradas.
+Regenerar somente a amostra: python tools/generate_audio.py --pilot
+Conferir sem escrever: python tools/generate_audio.py --verify-pilot
+Escopo e limites da avaliacao: docs/E1_AUDIO_PILOTO.md.
+

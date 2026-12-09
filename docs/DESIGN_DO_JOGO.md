@@ -4,6 +4,139 @@ Documento de trabalho iniciado em 07/10/2026. As decisões confirmadas vêm da
 conversa com o autor; propostas de conteúdo e números servem para discussão e
 playtests. Este documento descreve a campanha planejada, ainda em desenvolvimento.
 
+**Revisão de prioridades em 30/11/2026:** desenvolver impacto do combate,
+Centelha jogável e escolhas de build antes de multiplicar conteúdo/regiões.
+Playtests correm em paralelo ao desenvolvimento e informam os lotes seguintes.
+[Sequência vigente E1–E6](ROTEIRO_DE_MELHORIAS.md#sequência-atual-de-desenvolvimento)
+e [análise do feedback](ANALISE_DO_FEEDBACK_2026_11.md). O primeiro lote de
+[impacto e leitura de E1](E1_IMPACTO_DO_COMBATE.md) está implementado; o restante
+do conteúdo continua sendo entregue nos lotes abaixo. A [ativação piloto da Centelha](E2_CENTELHA_JOGAVEL.md)
+também está implementada, com validação em [marcos de retomada](RETOMADA_E2_CENTELHA.md). A campanha
+completa e as regras confirmadas abaixo permanecem; Early Access está em avaliação.
+
+**Atualização de 08/12/2026 — E4 implementado e tecnicamente verificado:**
+[Pacto de Caronte e Passo da Travessia](E4_PACTO_E_TRAVESSIA.md), aprovado pelo
+autor. Antes de Cinzas/Sombras, Caronte propõe um risco limitado àquela sala:
+inimigos causam 25% mais dano. Cumprir as três metas e sair vivo conquista 15
+Óbolos extras fixos, sem multiplicar esse bônus pela dificuldade, e uma escolha
+lateral permanente para o personagem. Recusar é viável, é gravado e volta à rota.
+
+O Passo da Travessia é gratuito na última página do altar: dash de 0,1875 s
+em troca de recarga de 1,5 s, contra 0,15 s/1 s no Normal. Velocidade e estamina
+são iguais e não há invulnerabilidade adicional. A escolha pode voltar a Normal,
+vale para novas runs e é bloqueada enquanto há checkpoint/liquidação pendentes.
+O estilo é pessoal; a demo usa Normal e retomar conserva o snapshot da tentativa.
+
+Oferta, decisão e recompensa têm consumo persistido, sem material extra,
+moeda nova ou troca da profissão fixa. O desbloqueio confirmado sobrevive à
+morte posterior; morrer antes de sair vivo falha o pacto. Os 877 testes do
+incremento E3 são históricos. E4 passou em **910 testes unitários, sem falhas,
+erros ou ignorados, OpenGL focado/completo e execução nativa Windows**; validação própria em
+[RETOMADA_E4_RISCO_E_ESCOLHAS.md](RETOMADA_E4_RISCO_E_ESCOLHAS.md).
+E5 será a consolidação visual/sonora e revisão do recorte da demo; playtests
+de risco/recompensa e utilidade do estilo continuam em paralelo.
+
+**Atualização de 03/12/2026:** [três dádivas e duas combinações de E2](E2_DADIVAS_E_SINERGIAS.md)
+estão implementadas e tecnicamente verificadas. Aparo de Atena, Rastro de Héstia e
+Foco de Apolo ampliam o catálogo para **25 dádivas**; Maré do Estige e Tempestade
+de Cinzas ativam ao reunir os componentes. A consulta Tab oferece Combinações/J.
+E3 começou pelo lote de suporte/chegada descrito a seguir; o controlador foi
+acrescentado no segundo lote. Composições de encontros estão implementadas
+no terceiro lote; a arena do Guardião está tecnicamente verificada no quarto.
+O incremento passou em **801 testes unitários sem falhas, OpenGL focado/completo
+e execução nativa do pacote Windows em 03/12/2026**. Playtests humanos de
+equilíbrio, ritmo e leitura continuam pendentes e ocorrem em paralelo.
+
+**Atualização de 06/12/2026 — primeiro lote E3:**
+[Arauto do Tártaro e entrada encenada do Carrasco](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md)
+implementados e tecnicamente verificados: 824 testes unitários sem falhas,
+OpenGL focado/completo e execução nativa do pacote Windows aprovados.
+O Arauto oferece um alvo prioritário: protege até dois comuns/tanks próximos,
+por tempo limitado, sem cura, aceleração ou empilhamento. Surge apenas nas
+ondas normais da campanha, contando como Comum e preservando as três metas.
+Os quatro bandos homogêneos e suas pausas continuam sem novas variantes neste
+lote. O Carrasco chega depois da fala do Guardião com retrato, voo e pouso sem
+dano; Esc pula a encenação e preserva o encontro. Novas partidas usam
+`submundo-2026-12-06-encontros-r1`, sem mudar os schemas de save/fingerprint.
+**E3 não está encerrado:** o controlador veio no segundo lote abaixo e as
+composições estão no terceiro lote. A arena do Guardião na segunda fase está
+no quarto lote, descrito abaixo.
+O cozinheiro ainda depende da localização
+da sub-área pedida. Playtests humanos continuam em paralelo.
+
+**Atualização de 07/12/2026 — segundo lote E3, iniciado em 06/12:**
+[Destilador do Estige](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md), tecnicamente
+verificado: 844 testes unitários sem falhas, OpenGL focado/completo e execução
+nativa do pacote Windows aprovados. Lança uma ânfora
+para criar poça de duração limitada numa marca fixa. O aviso de 1,5 s e a
+validação de fuga permitem sair andando mesmo com a guarda do Guerreiro. O
+perigo de chão não pode ser defendido/aparado; não causa lentidão ou atordoamento.
+Até dois campos compartilham a recarga de dano, sem somar impactos sobrepostos.
+
+No lote 2, o papel usou slot Comum de onda normal da campanha, após 30 s, chance inicial de
+14%, máximo um vivo/um por onda. Divide o limite de seis fontes à distância/dois
+por onda com arqueiros. O Arauto não o protege; morte, descarte ou saída da tela
+cancelam seus campos imediatamente. As janelas dos bandos suspendem o ataque e
+limpam poças. A chegada do Carrasco e os menus congelam seus relógios.
+
+Corpo/ânfora integrados e sprites de aviso, poça e projétil têm fontes próprias
+em `tools/art-sources/e3-distiller/`. Metas e saves são preservados; tentativas
+novas usam `submundo-2026-12-06-terreno-r1`. A arte/pressão continuam sujeitas aos
+playtests paralelos. As composições são o terceiro lote abaixo; a evolução da
+arena do Guardião está tecnicamente verificada no quarto lote.
+
+**Atualização de 07/12/2026 — terceiro lote E3, implementado e tecnicamente verificado:**
+[composições de encontros](E3_COMPOSICOES_DE_ENCONTROS.md). Famílias de três
+ondas normais organizam a Patrulha, Escolta do Arauto, Vigília dos Arqueiros,
+Destilaria e Revoada das salas da Ninhada. Os grupos começam gradualmente,
+inclusive com apenas um slot por onda no início. Não há geração antecipada,
+aumento de tamanho/intervalo ou mudança na lista de tipos após a assistência
+às metas.
+
+Cada tentativa/sala tem um baralho próprio. As quotas de papéis são consumidas
+quando um inimigo aparece de verdade; papéis indisponíveis ficam básicos.
+Faixas de aproximação acompanham a câmera para os novos spawns e buscam pontos
+fora da tela e navegáveis quando há estruturas. Os inimigos existentes
+continuam em suas posições. As capacidades dos rápidos e dos especialistas
+são preservadas, com restrições para evitar acrescentar Arauto e Destilador
+juntos ou controlador numa onda já pressionada por rápidos.
+
+Ninhada acrescenta Revoadas ao baralho e Vigília aumenta a presença de arqueiros.
+Procissão conserva a variação mais pesada dos tipos. Os quatro bandos
+homogêneos, suas pausas e formação atual permanecem. Não há nova arte nem HUD.
+O sorteio por slot dos lotes históricos é substituído na campanha pelas quotas
+planejadas; a demo conserva o comportamento anterior. A revisão nova é
+`submundo-2026-12-07-composicoes-r1`, mantendo metas, schemas e checkpoint seguro.
+**862 testes unitários sem falhas, erros ou testes ignorados, OpenGL
+focado/completo e execução nativa do ZIP Windows auditado aprovados.** Equilíbrio
+e variedade continuam avaliados em partidas paralelas. A arena do Guardião na
+segunda fase está no quarto lote abaixo; E3 inteiro permanece aberto.
+
+**Atualização de 07/12/2026 — quarto lote E3, implementado e tecnicamente verificado:**
+[arena do Guardião](E3_ARENA_DO_GUARDIAO.md). Ao chegar a metade da vida ou menos,
+o chefe ativa selos nas bordas, alternando laterais e extremidades a cada aviso.
+Cada círculo tem raio 22: avisa por 2,4 s, fica ativo por 3 s e descansa por
+2,2 s. O centro fica livre dos novos selos; os demais ataques continuam valendo.
+Os círculos têm dano base 10 escalado pela entrada e compartilham a recarga de
+0,8 s. O perigo não permite parry/escudo frontal, respeitando resistências e
+proteções existentes. Não aumenta os atributos dos quatro ataques anteriores.
+
+O salto inteiro, incluindo recuperação, cancela os selos e preserva o dash de
+esquiva. Ao retomar, a próxima orientação começa com aviso completo. O
+Guerreiro com guarda consegue sair andando sem bônus. Pausas/foco e cutscenes
+não avançam o ciclo; morte/encerramento limpam o perigo. Estado local, sem
+RNG, save novo, obstáculo físico ou contador permanente. O visual reutiliza
+sprites em âmbar/vermelho sob os atores. A revisão de novas tentativas é
+`submundo-2026-12-07-arena-r1`; schemas 3/2/1/1 permanecem.
+
+**877 testes unitários aprovados, incluindo 15 novos, sem falhas, erros ou
+testes ignorados. OpenGL focado/completo e execução nativa Windows aprovados.**
+O ZIP teve 409 classes, 69 recursos, guia e runtime conferidos. As provas dos
+lotes anteriores permanecem históricas. Equilíbrio e leitura continuam nos
+playtests paralelos. E3 permanece aberto ao aceite humano. Nesse fechamento,
+E4 ficou para o incremento seguinte; a implementação de 08/12 está descrita
+acima. O cozinheiro com mezzaluna aguarda a localização da sub-área.
+
 ## Decisões confirmadas
 
 | Tema | Direção escolhida |
@@ -14,7 +147,7 @@ playtests. Este documento descreve a campanha planejada, ainda em desenvolviment
 | Protagonista | Um mortal comum que decide enfrentar os deuses |
 | Motivação | Resgatar a esposa, raptada por Zeus para ser sua concubina |
 | Jornada | Buscar um item ou poder no submundo e alcançar o Olimpo |
-| Poder buscado | Centelha da Insurgência: permitirá ferir deuses; conquista narrativa permanente sem efeito no combate neste incremento |
+| Poder buscado | Centelha da Insurgência: permitirá ferir deuses; conquista narrativa permanente e piloto de ruptura jogável em E2 |
 | Desfecho principal | Confrontar Zeus e completar a história |
 | Tom | Sátira, humor leve e ação frequente |
 | Estrutura de tentativa | Percorrer a jornada inteira, com duração aproximada de 30–40 minutos |
@@ -129,7 +262,7 @@ permanecem no save, com consulta por V no refúgio ou C no resultado.
 | Desafio da Camponesa | Aceitação e semente mantidas no personagem | Aceitação/semente persistem; conclusão libera novos Fazendeiros em todos os saves |
 | Armas futuras desbloqueadas | Disponíveis conforme as regras da profissão | Permanecem disponíveis; catálogo e regras ainda a definir |
 | Informações e eventos de história | Mantidos | Permanecem registrados |
-| Centelha e leitura do desfecho | Mantidas por personagem após a vitória do Submundo | Permanecem no save; não concedem atributos neste lote |
+| Centelha e leitura do desfecho | Conquista e recarga preservadas entre salas; leitura permanece por personagem | Conquista permanece e habilita a ruptura; recarga pronta na nova tentativa |
 | Dicas aprendidas e preferência H | Mantidas por personagem | Mantidas; F1 continua disponível para consulta |
 | Óbolos e atributos comprados no refúgio | Atributos mantidos; Óbolos da travessia guardados no retorno | Saldo e compras preservados |
 | Relações e encontros com NPCs | Atualizados pelos eventos | Memória dos encontros preservada |
@@ -254,6 +387,66 @@ Testar se o encontro com o ferreiro, as recompensas distintas e os eventos mudam
 as decisões na primeira região e só então ampliar o catálogo. Variedade precisa oferecer
 escolhas com consequências; trocar cores ou aumentar números tem alcance limitado.
 
+## Adições futuras registradas em 01/12/2026
+
+Pedidos do autor registrados em 01/12/2026. Aparo e duas combinações foram
+implementados e tecnicamente verificados em E2 em 03/12. A entrada encenada do
+Carrasco foi implementada e tecnicamente verificada no primeiro lote E3 de 06/12. O
+cozinheiro permanece planejado. Os playtests continuam em paralelo.
+
+### Cozinheiro com mezzaluna
+
+Novo **sub-boss cozinheiro**, encontrado em uma **sub-área da 2ª fase**, portando
+uma **mezzaluna** e usando um **golpe giratório**. É um encontro distinto do
+Carrasco atual e do chefe principal. Nome, demais padrões, atributos, acesso e
+recompensas ficam para o planejamento dessa área.
+
+Manter “2ª fase” como localização pedida: ainda não foi definido se corresponde
+a uma sala, região ou outro trecho da campanha. Não atribuir automaticamente
+à Ascensão nem à segunda fase da luta do Guardião.
+
+### Entrada encenada do Carrasco
+
+**Implementado e tecnicamente verificado no primeiro lote E3 de 06/12/2026:** o Carrasco
+do Tártaro é **jogado/arremessado para dentro da tela** ao surgir, acompanhado
+pela fala do Guardião pedida originalmente:
+
+> Quem ousa causar esse tumulto todo no meu território? Ei você, vai lá resolver isso
+
+A fala usa o retrato do Guardião, conforme o padrão de diálogos. A apresentação
+congela o combate e segue diálogo, voo de 0,7 s e pouso de 0,45 s sem dano; o
+combatente nasce ao final. Esc pula para o pouso, sem cancelar o encontro ou
+conceder recompensas. O arremesso não é um ataque de movimento. A atuação
+piloto pode receber poses exclusivas no acabamento. [Contrato e critérios do
+lote](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md).
+
+### Dádiva de parry — aparar
+
+**Implementado em E2:** Aparo de Atena é uma dádiva Épica, limite 1, para
+Ferreiro, Guerreiro, Apostador e Fazendeiro (ancinho/foice), usando a arma ou
+os punhos. A Feiticeira apara com escudo mágico. Usa Defesa/GUARD, botão direito
+por padrão, respeitando o remapeamento. A janela de 0,18 s absorve um impacto
+frontal em 120°, sem aparar ataques de chão; custa 15 de estamina, devolve 8
+no sucesso e recarrega em 1,8 s. A defesa mantida e o revide raro do Guerreiro
+conservam suas funções. [Contrato e verificação técnica](E2_DADIVAS_E_SINERGIAS.md).
+
+### Dádivas melhoradas pela combinação
+
+**Implementado em E2:** Correnteza de Poseidon + Eco do Estige ativa **Maré do
+Estige**, acrescentando pulso imediato junto ao personagem ao dashar, enquanto
+preserva o eco atrasado na origem e compartilha sua recarga. Faísca de Zeus +
+Brasa de Héstia ativa **Tempestade de Cinzas**: um acerto direto em alvo já
+queimando consome a queimadura e causa explosão. Os pares são automáticos,
+sem sorteio adicional; Tab → Combinações/J mostra componentes e estado.
+
+Rastro de Héstia deixa fogo na origem do dash; Foco de Apolo recompensa ficar
+parado antes de acertar a arma. As três novas dádivas têm limites e recargas
+próprios. Checkpoints v3, jogador v2, dádivas v1 e aparo v1 conservam seus
+estados com leitura dos legados; morrer e iniciar outra tentativa limpa esses
+poderes temporários. A revisão usada no lote E2 foi
+`submundo-2026-12-03-dadivas-r1`. Regras completas e resultados da verificação estão
+no [documento de E2](E2_DADIVAS_E_SINERGIAS.md). Outros pares continuam futuros.
+
 ## Direção narrativa proposta
 
 O humor pode surgir da vaidade dos deuses, de disputas de prestígio, de favores
@@ -330,6 +523,10 @@ da conclusão ainda estão abertos. As propostas acima não são roteiro aprovad
 ## Próximo marco: uma região completa
 
 Concluir primeiro uma travessia curta no submundo para validar o ciclo da campanha.
+Na revisão de 30/11/2026, isso significa melhorar combate e decisões em E1–E4
+e consolidar uma demo representativa em E5, com partidas observadas em paralelo.
+Estudos narrativos/visuais de regiões futuras podem avançar sem esperar todas
+as partidas; produzir a expansão completa segue E6, região por região.
 O protótipo já oferece Estige, duas rotas opcionais alternativas, três NPCs e
 o Guardião. O tutorial contextual e o fechamento narrativo da primeira vitória
 entraram no primeiro incremento do M7 em 27/10/2026, implementado e verificado. F1 consulta
@@ -353,7 +550,7 @@ Critérios de conclusão:
 - [x] Introduzir Feiticeira, Sacerdote, Necromante lendário e Guerreiro com defesa/revide.
 - [x] Combinar choque, queimadura, impacto e aura com recargas próprias.
 - [x] Introduzir Arqueiro do Estige com aviso de mira fixa, flechas bloqueáveis e XP/Almas próprios.
-- [ ] Validar leitura e equilíbrio do inimigo à distância nas oito profissões em travessias completas.
+- [ ] Validar leitura e equilíbrio do inimigo à distância nas nove profissões atuais em travessias completas.
 - [x] Gerar Fúria dos Deuses por farming após a saída liberada, com aviso e escala pela build.
 - [ ] Validar ao menos três combinações viáveis e economia do desbloqueio lendário em partidas completas.
 - [x] Atravessar arenas com objetivos e saídas claramente apresentados no protótipo.
@@ -365,7 +562,8 @@ Critérios de conclusão:
 - [ ] Validar leitura dos cenários, perigos e cartões de rota em partidas completas.
 - [ ] Ampliar desafios opcionais e validar o valor de cada rota em playtests.
 - [x] Preservar vida, XP, nível, dádivas, estamina e recargas ao mudar de arena.
-- [ ] Introduzir inventário temporário e preservá-lo nas transições.
+- [x] Oferecer ficha de consulta de atributos, arma, recursos e progresso; inventário amplo/equipamentos continuam fora do próximo lote.
+- [ ] Definir outros itens guardáveis e inventário temporário, preservando seu estado nas transições; proposta futura além de E1–E4.
 - [x] Interagir com Caronte e o Ferreiro Errante, com presente, eventos e melhoria permanente da arma.
 - [x] Implementar retratos/expressões e leitura compartilhada dos três NPCs, com falas condicionais de missão/forja.
 - [x] Enfrentar um chefe com ataques sinalizados e vitória por derrota do chefe no protótipo.
@@ -386,8 +584,13 @@ Critérios de conclusão:
 
 ## Ordem de implementação
 
-Ordem revisada após os playtests de 13/10/2026. A base funcional das etapas
-anteriores permanece registrada no plano de lançamento; os próximos marcos são:
+**Ordem atual:** E1 impacto/áudio → E2 Centelha/builds → E3 encontros/Guardião →
+E4 risco/metaprogressão → E5 demo pública → E6 expansão e lançamento.
+Arte, áudio e playtests acompanham essa sequência desde E1. Conteúdo, limites e
+critérios estão no [roteiro atual](ROTEIRO_DE_MELHORIAS.md#sequência-atual-de-desenvolvimento).
+
+A tabela abaixo conserva o ciclo M1–M7, iniciado após os playtests de 13/10/2026;
+não é uma lista de entregas por implementar:
 
 | Etapa | Entrega | Verificação principal |
 | --- | --- | --- |
@@ -397,17 +600,20 @@ anteriores permanece registrada no plano de lançamento; os próximos marcos sã
 | M4 — implementado; playtests pendentes | Catálogo de 22 dádivas e seis compras do altar | Seis gerais + Eco regional, três compras novas, migração e 263 testes/OpenGL |
 | M5 — implementado; playtests pendentes | Desafio de NPC e Fazendeiro Épico | 290 testes/OpenGL/Windows aprovados; missão persistente e duas ferramentas; validar equilíbrio em partidas |
 | M6 — em andamento | Arte, diálogos, dano/morte e cenários/rotas implementados | Cenários: 336 testes/0 falhas, OpenGL/Windows aprovados; aceite humano da apresentação |
-| M7 — primeiro incremento implementado e verificado | Tutorial contextual e desfecho da Centelha | 372 testes/0 falhas, OpenGL/Windows aprovados; playtests, vídeo, remapeamento, retomada e expansão em aberto |
+| M7 — base técnica implementada; revisão humana em aberto | Tutorial/Centelha narrativa, vídeo, controles, HUD, checkpoints, hordas, presságios, cenas, diagnóstico, ficha e foco | Último lote registrado: 723 testes, OpenGL e Windows aprovados; partidas e outro hardware continuam pendentes |
 
 Critérios completos e decisões ainda abertas: [ROTEIRO_DE_MELHORIAS.md](ROTEIRO_DE_MELHORIAS.md).
 
-O estado da tentativa será responsável por nível, poderes, inventário e caminho
-atual. O perfil persistente guardará desbloqueios e eventos narrativos. Cada arena
-terá suas entidades e recursos gráficos, que serão liberados na transição.
+O estado da tentativa mantém nível, poderes e caminho atual. O perfil
+persistente guarda desbloqueios e eventos narrativos. As arenas administram
+suas entidades e recursos gráficos nas transições. Outros itens guardáveis
+dependem de escopo; a ficha atual não implica um inventário amplo.
 
-Salvar para interromper e retomar uma tentativa é uma funcionalidade proposta,
-separada da regra de morte. Definir quando e como o jogo será salvo antes de
-implementá-la; morrer deve concluir a tentativa em andamento.
+Salvar e retomar já está implementado por checkpoints entre salas e áreas
+seguras, conforme decisão do autor. Fechar durante combate retorna ao último
+checkpoint; morrer conclui a tentativa. Novas mecânicas precisam preservar
+esses contratos e a prevenção de crédito duplicado.
+[Regras de retomada](MARCO_7_CHECKPOINTS.md).
 
 O Arqueiro do Estige acrescenta pressão à distância às hordas, preservando as
 metas de comuns, rápidos e tanks. Regras e matriz de partidas das oito profissões:
@@ -423,11 +629,12 @@ os testes manuais de equilíbrio continuam pendentes.
 - Revisão do estilo piloto em escala real antes de expandir a arte do elenco.
 
 - Condições da maldição, impedimento para Zeus revogá-la e seu estado após o resgate.
-- Aplicação jogável futura da Centelha contra deuses; nome e função narrativa já aprovados.
+- Ajustar alcance, recarga de 12 s e ciclo das proteções após partidas do piloto E2; conquista e função narrativa permanecem. Reações de deuses vêm com E6.
 - Identidade dos primeiros aliados e do chefe do submundo.
 - Quais escolhas de dádivas envolvem custos, rivalidades ou condições.
 - Nome final da moeda, fontes, custos e balanceamento das melhorias permanentes.
-- Interrupção e retomada de uma tentativa ao fechar o jogo.
+- Estados de encontros futuros que precisarão acompanhar checkpoints; Centelha e dádivas de E2 já têm contrato de persistência.
+- Tamanho do recorte público e modelo de lançamento: campanha concluída ou Early Access; não houve decisão de cortar o confronto com Zeus.
 - Conteúdo disponível após completar a história pela primeira vez.
 
 ## Relação com o projeto atual

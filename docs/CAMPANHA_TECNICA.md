@@ -1,11 +1,268 @@
 # Base da campanha
 
+## E4 — Pacto de Caronte e Passo da Travessia, 08/12/2026
+
+Incremento implementado e tecnicamente verificado em **08/12/2026**. O
+[contrato](E4_PACTO_E_TRAVESSIA.md) usa uma oferta por tentativa após Estige,
+antes de entrar em Cinzas/Sombras. `PactTrial` guarda estado e destino sem RNG:
+aceitar aplica ×1,25 ao dano dos inimigos só nessa sala. Metas liberam READY;
+somente sair vivo permite CLAIMED, com 15 Óbolos fixos e desbloqueio pessoal.
+O bônus é somado depois de `difficulty.reward`, sem mudar a vida dos inimigos,
+o material regional ou as recompensas normais. A recusa é durável e retorna à rota.
+
+A oferta usa Stage.ROUTE; retomada OFFERED reabre Caronte. `ProfileService`
+grava decisão e cobrança por candidato de perfil/checkpoint antes de alterar a
+sessão viva. Claim confirma consumo e desbloqueio juntos; falha permite retry
+sem crédito parcial. O prêmio confirmado continua se o personagem morrer depois.
+
+O estilo Normal usa dash 0,15 s/recarga 1 s; Travessia, 0,1875 s/1,5 s. A escolha
+gratuita ocorre na última página do altar e só vale para novas tentativas.
+Checkpoint ou liquidação pendentes bloqueiam troca. A demo usa Normal, e a run
+retomada usa o snapshot em vez da seleção atual do perfil.
+
+Envelope de checkpoint 3 e perfil 2 mantêm compatibilidade. O objeto opcional
+do pacto ausente vira LEGACY, sem oferta retroativa. Jogador v3 grava estilo e
+aceita v2 como Normal. Contexto inicial opcional e coluna final de CSV registram
+o estilo sem inferir fatos de uma tentativa antiga. O JSON/fingerprint da região
+é preservado; novas tentativas usam `submundo-2026-12-08-pacto-r1`.
+
+Os 877 testes de E3 abaixo são históricos. E4 passou em **910 testes unitários,
+incluindo 33 novos, sem falhas, erros ou testes ignorados; OpenGL focado/completo
+e execução nativa Windows aprovados**. Auditoria: 414 classes, 69 recursos,
+guia e runtime conferidos. Provas deste incremento em
+[RETOMADA_E4_RISCO_E_ESCOLHAS.md](RETOMADA_E4_RISCO_E_ESCOLHAS.md).
+Playtests continuam em paralelo; o próximo desenvolvimento é E5, consolidação
+visual/sonora e revisão do recorte da demo, sem início neste lote.
+
+## E3 — arena do Guardião, 07/12/2026
+
+Quarto lote implementado e tecnicamente verificado em **07/12/2026**. O
+[contrato](E3_ARENA_DO_GUARDIAO.md) acrescenta `GuardianArena`, um ciclo local
+de selos circulares nas bordas após o chefe chegar a 50% de vida ou menos.
+SIDES tem seis centros em cada lateral x=16/464, de y=38 a 202; ENDS tem onze
+em cada extremidade y=16/224, de x=38 a 442. Todos usam raio 22. A orientação
+alterna a cada novo aviso: **2,4 s de aviso → 3 s ativos → 2,2 s de descanso**.
+
+O dano base 10 recebe o multiplicador da dificuldade na entrada. Os círculos
+compartilham uma recarga de 0,8 s e usam a máscara opaca real do jogador.
+Dano de chão não permite escudo frontal/parry; resistência, Égide e proteção
+de ressurreição continuam. O retângulo x=54..426, y=54..186 fica livre desses
+selos, sem prometer segurança contra os ataques normais do chefe.
+
+O ataque LEAP inteiro, incluindo sua recuperação, cancela os selos; o ciclo
+retorna com novo aviso completo e próxima orientação. Não há retomada de
+área ativa, dívida de dano ou descarregamento de ciclos após pausa. Menus,
+foco, cutscene e handoff não avançam o relógio; derrota/encerramento limpam o
+modelo. O dano é resolvido junto dos impactos do chefe para que um projétil
+bloqueado não oculte o chão.
+
+O visual reutiliza aviso/poça de `DistillerArt`, sob os atores, em âmbar/vermelho.
+Sem RNG, serialização, obstáculo físico, novo HUD ou buff dos quatro ataques.
+Novas tentativas usam `submundo-2026-12-07-arena-r1`; contextos retomados,
+fingerprint e schemas 3/2/1/1 permanecem. **877 testes unitários aprovados,
+incluindo 15 novos, sem falhas, erros ou testes ignorados; OpenGL focado/completo
+e execução nativa Windows aprovados.** A auditoria conferiu 409 classes e
+69 recursos, guia idêntico, runtime incluído e placeholders excluídos. Cinco
+capturas de 800×600 foram inspecionadas. A defesa interrompe hits restantes
+se uma retaliação mata o dono, preservando o chão quando ele sobrevive.
+As provas anteriores permanecem históricas. Resultados deste lote em
+[RETOMADA_E3_ARENA_DO_GUARDIAO.md](RETOMADA_E3_ARENA_DO_GUARDIAO.md).
+E3 permanece aberto ao aceite em partidas. Nesse fechamento, E4 ficou para o
+incremento seguinte; sua implementação de 08/12 está descrita acima.
+
+## E3 — composições de encontros, 07/12/2026
+
+Terceiro lote implementado e tecnicamente verificado em **07/12/2026**:
+**862 testes unitários sem falhas, erros ou testes ignorados, OpenGL
+focado/completo e execução nativa do pacote Windows aprovados**. O
+[contrato](E3_COMPOSICOES_DE_ENCONTROS.md) organiza famílias de três ondas
+normais da campanha, preservando a lista produzida depois de `GoalSupply`:
+mesmo tipo, ordem e número de slots, com os mesmos intervalos. `EncounterDirector`
+usa uma semente própria derivada da tentativa/sala e só avança ao consumir
+uma onda NORMAL. O estado é local; o checkpoint de início da sala reinicia a
+sequência com a mesma identidade e não exige novo schema.
+
+Patrulha mantém papéis básicos; Escolta permite um Arauto por família; Vigília,
+até dois arqueiros; Destilaria, um Destilador; Revoada, um morcego apenas na
+Ninhada. Quotas só são consumidas após spawn real. A atribuição usa apenas
+slots COMMON e revalida limites ao criar cada inimigo. Um papel indisponível
+vira BASE, sem novo sorteio de um papel mais forte.
+
+O orçamento conserva rápidos 16 ativos/2 por onda, arqueiros + Destilador
+6/2, Arauto 1/1, Destilador 1/1 e morcegos normais 10/1. Novos Arautos não entram
+com Destilador ativo; a Destilaria não acrescenta controlador com Arauto ativo,
+mais de oito rápidos vivos ou mais de um rápido na onda. Tempos de liberação:
+arqueiro após 15s totais, Arauto após 20s da sala, Destilador após 30s da sala.
+
+Uma abordagem própria agrupa as novas chegadas fora da câmera atual, com
+tentativas limitadas de posição navegável e alternativa quando estruturas
+bloqueiam a faixa. A semente mantém lado/fração ao longo da família; rebase
+afeta apenas pontos novos. O caminho de formação dos quatro bandos permanece
+intacto. Menus, foco, escolhas e chegada do Carrasco não consomem o índice;
+WARNING/HORDE/RECOVERY também não criam ondas normais nem dívida de geração.
+
+Na campanha deste lote, quotas planejadas substituem os sorteios por slot dos
+lotes anteriores (18% Arauto, 14% Destilador e 20%/40% arqueiro). Os helpers
+anteriores continuam para seus chamadores legados; a demo mantém seu fluxo.
+Não há consumo do RNG de recompensas, dádivas ou hordas, nova arte, contador
+ou painel. Novas partidas usam `submundo-2026-12-07-composicoes-r1`; contexto
+anterior e schemas 3/2/1/1 são preservados. A auditoria byte a byte conferiu
+403 classes e 69 assets; guia e runtime do ZIP também foram conferidos.
+Resultados em [RETOMADA_E3_COMPOSICOES.md](RETOMADA_E3_COMPOSICOES.md).
+A arena do Guardião está no quarto lote acima; playtests continuam em paralelo.
+
+## E3 — Destilador e controle de terreno, 06/12/2026
+
+Segundo lote iniciado em **06/12/2026** e tecnicamente verificado em
+**07/12/2026**: **844 testes unitários sem falhas, OpenGL focado/completo e
+execução nativa do pacote Windows aprovados**. A rodada de 844 testes com o
+ajuste de trajeto está em `build/e3-terrain-opengl.log`; a rodada inicial de 843
+está em `build/e3-terrain-core.log`. O
+[contrato](E3_DESTILADOR_E_CONTROLE_DE_TERRENO.md) acrescenta `StygianDistiller`,
+`DistillerFields` e o papel de controlador sob `EnemyType.COMMON`.
+
+O lote 2 usou `EnemyWaves.controller` para converter um Comum normal da campanha depois de
+`GoalSupply`, após 30 s, chance de 14%, máximo um vivo/um por onda. Arqueiros e
+controladores compartilham seis vivos/dois por onda. O Arauto exclui esse papel.
+`DistillerFields` tem até dois avisos/poças locais: aviso fixo 1,5 s, raio 22,
+poça 3,4 s, dano escalável 8 com recarga global 0,8 s e sem empilhamento.
+
+A colocação valida ocupação, linha de visão e uma fuga entre 16 destinos a raio
+36 e margem corporal 13. O trajeto não atravessa outra área se começa fora; se
+já começa dentro, deve se afastar continuamente até sair. `pollHit` usa a máscara
+alfa real do jogador por `overlapsCircle`; paredes
+também bloqueiam o dano. O token de cancelamento do dono invalida seus campos
+imediatamente ao morrer, ser descartado ou sair da tela. A recuperação de 2 s
+não reinicia a cada frame suspenso. Os controles, o foco, os modais e a chegada
+do Carrasco congelam os relógios.
+
+`HordeSchedule.allowsRegularAt` consulta o tempo atual sem consumir lotes,
+permitindo limpar perigos no instante exato da janela WARNING/HORDE/RECOVERY.
+O papel não entra nos quatro bandos existentes nem na arena do Guardião.
+`DistillerArt` compartilha o atlas de corpo/efeitos com `PilotArt` e as reações:
+119 regiões de 64×64 em 1024×528, com 105 quadros autorais/168 poses lógicas de
+corpo e 14 efeitos. Fontes, prompts e manifesto em `tools/art-sources/e3-distiller/`;
+preparo técnico por `tools/DistillerAtlasBaker.java` e inspeção do atlas concluídos.
+
+Novas partidas usam `submundo-2026-12-06-terreno-r1`. Retomadas conservam seu
+contexto original. Metas, fingerprint e schemas checkpoint/jogador/dádivas/parry
+continuam 3/2/1/1. Campos não são serializados nem concedem recompensas;
+derrota e checkpoint seguro conservam o fluxo anterior.
+[Marcos do lote](RETOMADA_E3_CONTROLE_DE_TERRENO.md). E3 continua aberto para
+composições adicionais e arena do Guardião; o terceiro lote acima acrescenta
+as composições. Playtests acompanham o desenvolvimento.
+
+## E3 — suporte e chegada do Carrasco, 06/12/2026
+
+Primeiro lote implementado e tecnicamente verificado em **06/12/2026**:
+**824 testes unitários sem falhas, OpenGL focado/completo e execução nativa do
+pacote Windows aprovados.** O
+[contrato do lote](E3_ARAUTO_E_ENTRADA_DO_CARRASCO.md) acrescenta `StygianHerald`
+e `HeraldSupport`, mantendo o papel sob `EnemyType.COMMON`. A coordenação limita
+a proteção a dois comuns/tanks terrestres em raio 96 com linha de visão, sem
+empilhar redução, curar ou acelerar. `Inimigo` vincula o benefício ao emissor;
+morte/descarte corta o efeito antes do próximo ataque na mesma fila. A seleção
+é refeita quando posições/câmera mudam e depois da limpeza de mortos.
+
+No lote 1, `EnemyWaves.support` só sorteava slots Comuns elegíveis das ondas normais da
+campanha, depois de `GoalSupply`, após 20 s da sala, com chance inicial de 18%
+e limites de um vivo/um por onda. Não muda `EnemyType`, mapas de metas ou as
+quatro hordas homogêneas. Slots inelegíveis não avançam o RNG do papel.
+
+`CarrascoArrival` mantém diálogo, voo de 0,7 s e pouso de 0,45 s separados do
+`MiniBossEncounter`. A tela congela a sessão durante a apresentação e instancia
+o combatente apenas no commit único do pouso; há proteção local de retomada de
+0,6 s. `CarrascoArrivalView` usa o retrato do Guardião, os sprites existentes e
+entrada protegida. Esc pula para o pouso, sem cancelar o spawn ou premiar o
+jogador. Modais/perda de foco suspendem os relógios e rearmam a entrada.
+
+Novas partidas usam `submundo-2026-12-06-encontros-r1`; retomadas preservam seu
+contexto original. Schemas continuam `RunCheckpoint` 3, `PlayerState` 2,
+`BoonState` 1 e `ParryState` 1. Entidades locais e apresentação não entram no
+checkpoint; o fingerprint da região fica igual. As regras de material, semente,
+recompensa por derrota e forja permanente são preservadas.
+
+O Arauto tem atlas próprio 1024×512 por `HeraldArt`, compartilhado por `PilotArt`
+e pelas reações de dano/morte: 105 quadros autorais, 168 poses com espelhamentos,
+com fontes/prompts/manifesto em `tools/art-sources/e3-herald/`. A preparação e a
+inspeção do atlas, integração gráfica e pacote foram aprovados. O controlador de
+terreno foi acrescentado no segundo lote descrito acima. Novas composições de
+hordas e mudança da arena do Guardião foram distribuídas nos lotes seguintes
+descritos acima; **E3 inteiro não está concluído**. Playtests seguem em paralelo.
+
+O [piloto E2 da Centelha](E2_CENTELHA_JOGAVEL.md) acrescenta `InsurgenceSpark`
+à sessão, `DivineWard` aos elites e `SparkCast`/`SparkVisuals` à apresentação.
+O evento narrativo do perfil autoriza a habilidade; o cooldown acompanha
+checkpoints v2, com leitura dos antigos v1. Controles v2 acrescentam SPARK e
+migram a associação para uma tecla livre. A primeira travessia e a demo
+mantêm a habilidade bloqueada. [Validação do piloto](RETOMADA_E2_CENTELHA.md).
+
+## E2 — dádivas e sinergias, 03/12/2026
+
+**Implementado e tecnicamente verificado em 03/12/2026.** O
+[contrato do incremento](E2_DADIVAS_E_SINERGIAS.md) acrescenta três dádivas e
+duas combinações, levando o catálogo a **25**. A revisão das novas partidas é
+`submundo-2026-12-03-dadivas-r1`; retomadas conservam seu contexto original.
+
+`ParryState` controla janela de 0,18 s, recarga de 1,8 s e direção frontal
+de 120°. `PlayerState` cobra 15 de estamina e devolve 8 no sucesso. Aparo de
+Atena só é elegível para `WeaponType.isMelee()` ou `WAND`, absorve um impacto
+por ativação e exclui `CombatHit.Kind.GROUND`. Reutiliza Defesa/`GUARD`, botão
+direito por padrão e respeitando F3; a defesa mantida do Guerreiro continua.
+
+`BoonState` controla Rastro de Héstia (Rara, fogo na origem do dash por 2 s,
+raio 26, 35% do DPS/s, recarga de 3 s) e Foco de Apolo (Rara, carga de 0,75 s
+parado, explosão de 45% do DPS em raio 28 no próximo acerto direto, recarga de
+3 s). Cada dádiva nova tem limite 1. `CombatEffects` mantém até quatro áreas
+de fogo e descarta os efeitos locais ao trocar de sala.
+
+`BoonSynergies` descreve pares e detecta a conclusão ao escolher o segundo
+componente. Maré do Estige (Poseidon + Eco) usa o gatilho/recarga do Eco para
+pulso imediato de 35% do DPS por rank em raio 56, conservando o pulso atrasado
+de 60% por rank, raio 44 e atraso de 0,35 s. Tempestade de Cinzas (Choque +
+Queimadura) exige acerto direto em alvo previamente queimando, consome a
+queimadura e causa 45% do DPS em raio 32, com recarga global de 2 s. Dano
+secundário não chama novamente `onHit`.
+
+`BoonPanel` oferece Combinações/J dentro da consulta Tab, com requisitos e
+estado de cada par. Os três ícones novos ficam em `e2-boons.atlas`, carregado
+uma vez e descartado por `ExpandedArt`; efeitos usam sprites existentes. As
+[fontes/prompts](../tools/art-sources/e2-boons/README.md) conservam a proveniência.
+
+Persistência: `RunCheckpoint` v3, `PlayerState` v2, `BoonState` v1 e
+`ParryState` v1, com leitores legados e rejeição de estados incompatíveis.
+Restaurar cargas/recargas não reexecuta dano ou recompensas. Morte/retorno e
+nova tentativa limpam os poderes temporários conforme o contrato do roguelite.
+O lote passou em **801 testes unitários sem falhas, OpenGL focado/completo e
+execução nativa do pacote Windows em 03/12/2026**. Playtests humanos de
+equilíbrio e leitura continuam pendentes.
+
+E3 iniciou com suporte/chegada e acrescentou o controlador de terreno no segundo
+lote. Composições estão verificadas no terceiro lote e a arena do Guardião
+está tecnicamente verificada no quarto lote acima.
+O cozinheiro com mezzaluna continua futuro, com a sub-área da “2ª fase” a definir.
+
+## Direção de desenvolvimento e base existente
+
+**Direção de desenvolvimento em 30/11/2026:** a próxima sequência está no
+[roteiro E1–E6](ROTEIRO_DE_MELHORIAS.md#sequência-atual-de-desenvolvimento).
+Priorizar impacto/áudio, Centelha e decisões de combate sobre nova infraestrutura.
+Playtests e revisão artística acompanham os incrementos, sem suspender tarefas
+independentes. O [primeiro lote de E1](E1_IMPACTO_DO_COMBATE.md) acrescenta
+`ImpactFeedback`, buffer curto em `GameControls` e preferências v2 em
+`HudSettings`, reutilizando o painel existente. `GameScreen`/`BossRoomScreen`
+consomem a pausa somente no combate ativo, sem executar ticks zerados para
+representá-la; matrizes temporárias mantêm mira/câmera/avisos estáveis. A
+transição por `Main.setScreen` descarta comandos pendentes. Os números agora
+usam dano efetivo com limite de densidade. [Validação](RETOMADA_E1_IMPACTO_DO_COMBATE.md).
+
 O protótipo valida profissões, geração contínua, metas de abates, transições e
 combate com o chefe da primeira região. A demo de cinco minutos continua como
 modo separado. O refúgio, Caronte, atributos permanentes, baús e perfil salvo já
 estão no protótipo. Mini-boss, material persistente e encontro com o ferreiro
 estão implementados. O M5 acrescenta a Camponesa das Cinzas e o Fazendeiro Épico.
-Inventário geral e próximas regiões continuam pendentes.
+A ficha de consulta inicia o inventário geral; outros itens guardáveis e
+próximas regiões continuam pendentes. [Contrato](MARCO_7_FICHA_DO_PERSONAGEM.md).
 
 ## Marco 1 implementado
 
@@ -483,27 +740,37 @@ externo, perfis/preferências em memória e OpenAL null com 24 efeitos e música
 em streaming. Construtores legados de Main usam HudSettingsStore em memória.
 Revisão humana e as demais entregas do M7 continuam pendentes.
 
-## Cutscenes futuras — direção registrada, sem implementação
+## Cutscenes — direção registrada e base implementada
 
 Em **27/10/2026**, o autor definiu Symphony of the Night e Metal Slug como
 referências para cenas/diálogos com atuação em sprites na sala. A abertura
-existente fica preservada. O [contrato futuro](CUTSCENES_E_ABERTURA.md) registra
+existente fica preservada. O [contrato de direção](CUTSCENES_E_ABERTURA.md) registra
 gatilhos por cruzamento em coordenadas do mundo, modo CUTSCENE, diretor de
 ações por eventos, sincronismo de voz/animação/objetos, estado final idempotente
 e planos ou geometria 3D texturizados para efeitos de perspectiva.
 
-OpeningStory/OpeningPlayback continuam específicos do piloto. Planejar modelos
-separados para sequências gerais e um canal de voz com término identificável,
-alternativa sem áudio e limite para esperas. O GameAudio.play atual informa
-reprodução aceita, não conclusão de diálogo. DialoguePlayback cuida da leitura;
-texto revelado, fim de áudio e confirmação do jogador são eventos distintos.
+Essa anotação de **27/10/2026** era uma proposta. Em **20/11/2026**, o encontro
+do Guardião implementou o primeiro diretor na própria sala, com gatilho,
+atores, diálogo, câmera, gesto, objeto e pulo. A galeria, a prévia isolada e o
+roteiro externo passaram na base seguinte de **611 testes, OpenGL e Windows**.
+O ajuste atual inicia a cena na entrada da arena e prepara um retrato próprio
+do Guardião; sua validação ainda está pendente.
+[Marcos e retomada atuais](RETOMADA_NARRATIVA_E_PREVIAS.md).
 
-Main.setScreen descarta a tela anterior: uma cena dentro da arena precisará de
-modo/overlay na própria sala ou posse explícita do mundo. Suspender combate,
-spawn, coleta, tempo da run e Fúria enquanto atores/câmera da cena atualizam.
-Retornar ao mesmo GameScreen descartado não é uma estratégia válida. Novos
-IDs/políticas de registro devem conservar a compatibilidade de opening-v1.
-Nenhuma API nova, troca de renderer ou migração de save foi feita nesta anotação.
+OpeningStory/OpeningPlayback continuam específicos da abertura. CutsceneScript/
+CutsceneDirector tratam o encontro, com fallback declarado e esperas limitadas.
+DialoguePlayback cuida da leitura; texto revelado, fim de voz e confirmação
+do jogador são eventos distintos. Um canal de dublagem real com término
+identificável e geometria 3D texturizada permanecem futuros. GameAudio.play
+informa reprodução aceita, não conclusão de diálogo.
+
+Main.setScreen descarta a tela anterior: BossRoomScreen conserva a arena em
+modos próprios, suspendendo combate, coleta, relógio e Fúria durante a cena.
+A galeria retorna por fornecedores de telas novas. O roteiro e a composição
+em camadas da abertura e os esquemas de save existentes são preservados;
+não há troca de renderer neste lote. Os vídeos agora estão em `docs/`; a
+[revisão local](CUTSCENES_E_ABERTURA.md#direção-para-as-próximas-cutscenes-e-diálogos)
+registra amostras, metadados e hashes, sem inferir código interno dos jogos.
 
 ## Arquitetura planejada após os playtests
 
@@ -587,7 +854,8 @@ A troca de sala libera recursos gráficos e entidades locais. PlayerState contin
 na mesma tentativa, sem guardar texturas ou telas. Uma nova tentativa preserva a profissão,
 mas limpa poderes, XP e contagens. Abandonar encerra a tentativa e recolhe seus ganhos.
 Fechar durante o combate retorna ao último checkpoint; salvar e sair nos pontos
-seguros mantém a tentativa aberta. Inventário geral continua pendente.
+seguros mantém a tentativa aberta. A ficha de consulta reúne atributos e
+recursos; a definição de outros itens guardáveis continua pendente.
 
 ## Áudio e feedback
 
@@ -765,8 +1033,10 @@ Inimigos muito distantes são removidos sem XP ou contagem de abate. O jogador
 não precisa caçá-los: as metas dependem das derrotas por tipo, e a geração continua.
 Não há indicadores de inimigos fora da tela.
 
-Arqueiros substituem até 20% dos comuns elegíveis após 15 s totais na campanha
-(60 s na demo), limitados a 2 por onda e 6 ativos. Inimigo mantém EnemyType.COMMON
+Na regra inicial, arqueiros substituíam até 20% dos comuns elegíveis após 15 s
+totais na campanha (60 s na demo), limitados a 2 por onda e 6 ativos. As famílias
+de E3 substituem esse sorteio da campanha; a demo conserva a regra anterior.
+Inimigo mantém EnemyType.COMMON
 para metas, mas oferece identidade, XP, Almas e força próprios. ArcherAttack
 usa o mesmo campo para aproximar-se; recuo lateral usa movimento varrido.
 Aviso de 1 s só começa dentro da tela e com linha livre; destino é travado.
@@ -971,8 +1241,9 @@ não há tentativa/recibo pendente. Arquivos de versão futura são preservados.
 
 Contrato, limitações e estado da verificação: [MARCO_7_CHECKPOINTS.md](MARCO_7_CHECKPOINTS.md).
 O fechamento do M7 ainda requer partidas completas, comparação das profissões
-e revisão em hardware Windows real. Cutscenes futuras seguem SOTN/Metal Slug,
-gatilhos e eventos; o piloto atual da abertura não é refeito neste incremento.
+e revisão em hardware Windows real. O piloto encenado do Guardião já aplica
+gatilhos e eventos da direção SOTN/Metal Slug; a galeria prepara sua avaliação.
+O piloto atual da abertura não é refeito neste incremento.
 
 RefugeScreen expira confirmações após 3,5 segundos de tela; falhas de persistência
 são apresentadas separadamente até a resolução. XpAttraction aproxima cristais
@@ -987,6 +1258,26 @@ XP pode abrir as escolhas de nível existentes. Cura só é aplicada depois de
 resolver morte/ressurreição, impedindo que um baú desfaça uma morte.
 
 Valores, controles e roteiro de teste: [REFUGIO_E_PROGRESSAO.md](REFUGIO_E_PROGRESSAO.md).
+
+O [ajuste de fornecimento das metas](MARCO_7_FLUXO_DAS_METAS.md) usa
+`RunSession.balanceWave`/`GoalSupply` antes de instanciar uma onda normal.
+`GameScreen` conta hostis vivos por `EnemyType`, incluindo arqueiro/morcego
+em COMMON. A transformação substitui no máximo um membro rumo à menor fração
+de (abates + vivos)/meta e conserva os limites de rápidos. Não cria entidades
+nem modifica contadores de abate. O ramo de hordas retorna antes desse cálculo;
+demo, chefe, saída liberada e tentativa encerrada dispensam a prioridade.
+O modelo não tem estado serializado nem RNG próprio. `HordeSupplyProbe` usa
+o mesmo método e exporta uma comparação pareada com a política anterior.
+
+`RoomOmen` define três presságios para salas COMBAT opcionais com recompensa
+no Submundo. `RunSession` sorteia um baralho independente por tentativa e grava
+o mapa `omens` no checkpoint; ausência do campo migra para NONE sem ressorteio.
+`waveVariation` compõe a variação da sala com o presságio. `EnemyWaves` converte
+comuns elegíveis em morcegos antes de tentar arqueiro; `HordeSchedule` recebe o
+presságio imutável para escolher o primeiro papel, sem outro relógio.
+`claimRecoveryReward`/`claimBoonReward` concedem o bônus junto da recompensa
+e usam a mesma flag de consumo. Estatísticas/relatórios/CSV conservam variação
+efetiva e presságio conhecidos. [Contrato](MARCO_7_PRESSAGIOS_E_ROTAS.md).
 
 ## Navegação
 
@@ -1111,3 +1402,260 @@ autosave conserva ganhos em memória. S no refúgio tenta gravar os stores pende
 Fechar a janela no combate retoma o último checkpoint, sem liquidar a tentativa.
 Valores históricos e validação da economia:
 [ALMAS_E_RELATORIOS.md](ALMAS_E_RELATORIOS.md).
+
+## Cutscene na sala do Guardião
+
+`BossRoomScreen` conserva o mundo. No primeiro piloto, APPROACH e a travessia
+da faixa de entrada iniciavam CUTSCENE. A revisão solicitada em **20/11/2026**
+passa a iniciar a cena pendente imediatamente em `show()`, sem esperar entrada
+de movimento ou cruzamento de uma marca; os movimentos do roteiro continuam
+dirigidos. A campanha segue por CUTSCENE/SAVE_PENDING/COMBAT e conserva a
+política de retomada para cenas já registradas.
+`SceneApproach` e `SceneTrigger` continuam disponíveis para futuras cenas
+espaciais, com travessia contínua inclusive por dash, sem depender de pixel da tela.
+`CutsceneScript`/`CutsceneDirector` dirigem atores, câmera, fala, marcadores,
+objeto e som por dados de apresentação. `GuardianIntro` carrega o roteiro
+`core/assets/cinematics/guardian-intro.json` pelo classpath, mantendo o ID
+`guardian-intro-v1` e os comandos, falas e estado final do piloto; a condição
+de início da cena atual passa a ser a entrada na sala.
+
+O ramo de cena não chama os updates do combate. A callback de arma também
+rejeita comandos durante esse modo e na devolução do controle. Eventos têm
+identidade da execução; confirmações de leitura e fim da voz são separados.
+Sem voz, o diretor usa fallback declarado e esperas com timeout. A apresentação
+reutiliza os sprites e o painel de diálogo existentes.
+
+`guardianIntroState` por tentativa diferencia PENDING/COMPLETED/SKIPPED/LEGACY.
+O checkpoint antigo sem campo permanece LEGACY. Concluir/pular salva ROOM_START
+na própria arena; falha mantém SAVE_PENDING, sem descartar mapa/texturas.
+Reiniciar durante a cena volta à entrada; após gravar, volta ao início da luta.
+[Contrato](MARCO_7_CUTSCENE_DO_GUARDIAO.md) e
+[registro de retomada](RETOMADA_CUTSCENE_GUARDIAO.md).
+
+## Galeria e conteúdo narrativo por dados
+
+Incremento de **20/11/2026**, posterior ao piloto de 596 testes aprovados.
+A galeria, o roteiro externo e os ajustes de entrada imediata/retrato próprio
+passaram em **611 testes de lógica, OpenGL e execução nativa Windows**.
+JAR, instruções e os dois assets novos foram conferidos por hash; logs no
+[registro de retomada atual](RETOMADA_NARRATIVA_E_PREVIAS.md).
+
+`Main.openScenes` abre `SceneGalleryScreen` pelo botão CENAS [G] no menu.
+I continua abrindo diretamente a abertura existente. A galeria usa FitViewport
+960×540, imagens emprestadas de SceneryArt e retratos existentes do protagonista/
+Caronte no cartão da abertura, sem abrir OpeningArt para as miniaturas.
+Clique, 1/I/Enter e 2/G escolhem abertura ou encontro; Esc volta ao menu.
+Cada retorno cria uma tela nova. Há proteção de 0,2 s e soltura das teclas de
+navegação, botão esquerdo e ataque físico configurado, além do bloqueio das
+ações remapeadas mantidas.
+
+`Main.openGuardianPreview` escolhe a profissão do personagem atual ou Caçador
+para slot vazio. `GuardianPreview` cria uma RunSession isolada; não prepara
+uma tentativa do perfil nem usa seu checkpoint ativo. `BossRoomScreen.preview`
+inicia automaticamente o diretor e encerra a tela ao concluir ou confirmar
+o pulo, antes de registrar `guardianIntroState`, salvar ou habilitar combate.
+Não há liquidação, recompensa ou alteração da tentativa suspensa. Os recursos
+próprios da tela são descartados; os atlas de Main continuam compartilhados.
+
+Na prévia não se instancia o TutorialPanel: F1/H não abrem guia nem alteram
+aprendizados/preferência. Vídeo F2, controles F3, áudio O e dádivas Tab continuam
+como overlays, congelando a cena. Pausa, leitura, texto instantâneo e confirmação
+de saída conservam as proteções do encontro. Na campanha, o ramo de gravação e
+passagem à luta permanece como antes.
+
+`CutsceneScriptJson` aceita somente os campos exigidos por cada ação e rejeita
+campos extras/repetidos, valores de tipo incorreto, atores desconhecidos e
+números não finitos. Limita o JSON a 131.072 caracteres, ações a 128 e o tamanho
+dos textos; o modelo valida IDs únicos, durações, marcadores e END final.
+Os únicos atores atuais são `player` e `guardian`. Não é um executor de código
+ou um sistema de cenas arbitrárias: novos atores/clipes exigem integração.
+
+`CutsceneScript.Say.actorId` identifica o falante lógico, e
+`CutsceneDirector.speakerActor()` entrega essa identidade à interface.
+`GuardianSceneUi` escolhe o retrato pelo ator, sem comparar o nome exibido em
+`DialogueLine.speaker`. Nomes e textos podem ser revisados sem trocar o retrato.
+O retrato do Guardião é uma ilustração própria, substituindo o recorte
+do corpo usado no piloto. `DialoguePortrait.GUARDIAN` identifica a região;
+ExpandedArt carrega o PNG completo sob demanda, reutiliza a textura e a descarta
+ao fechar a aplicação. A troca entre os dois falantes é verificada no draw.
+Para novas
+cutscenes e revisões, cada falante precisa de retrato próprio associado ao seu
+ID, sem usar retrato de outro ator ou recorte de sprite como substituto.
+Essa regra não muda agora a composição do piloto da abertura em camadas.
+O [guia de edição](CUTSCENES_E_ABERTURA.md#roteiro-editável-do-encontro)
+descreve ações, eventos e estado final. Não há nova versão de save, fala
+condicional, áudio real, geometria 3D ou região neste incremento; a produção
+artística deste ajuste limita-se ao retrato próprio do Guardião.
+
+## Contexto inicial dos playtests — 21/11/2026
+
+O incremento registra `RunContext` imutável com início UTC, revisão declarada
+do balanceamento, `PermanentBonuses` inicial e raridade inicial da arma.
+`ProfileService.prepareRun` captura a campanha depois de aplicar a forja
+permanente, antes do primeiro checkpoint/combate. Demo usa NONE/COMMON; uma
+nova tentativa captura seu próprio contexto. Sessão em andamento não pode
+reconstruir dados iniciais a partir de atributos atuais.
+
+O campo opcional `context` passa pelo estado de RunSession, checkpoint,
+RunStatistics.snapshot e RunReport. Restauração conhecida conserva data/revisão
+originais; a restauração sem campo mantém null também após prepareRun e nova
+gravação. Um campo presente inválido é rejeitado. Os construtores anteriores
+de RunReport continuam disponíveis, produzindo contexto desconhecido.
+
+Forja durante a tentativa muda a raridade final, preservando a inicial. A
+liquidação e os recibos transportam o mesmo relatório; contexto não cria
+recompensas nem altera RNG ou relógios de combate. O esquema externo dos
+arquivos continua o mesmo: apenas um campo opcional com validação explícita.
+
+RunReportScreen acrescenta uma página ao final, mantendo os índices de dano/
+salas/chefe. attempts.csv preenche as colunas já reservadas de altar/revisão
+e acrescenta início UTC, raridade inicial e seis ranks separados. Ausência
+continua vazia no CSV e explícita na interface. O JSON conserva o objeto.
+BalanceBaseline separa profissão/dificuldade/revisão/altar/raridade e usa as
+datas como intervalo, para não misturar contextos diferentes de playtest.
+
+Esse registro documenta as condições da partida; não mede habilidade humana,
+desempenho de hardware ou equilíbrio por si só. Partidas completas continuam
+necessárias antes de mudar bases/economia ou ampliar regiões.
+Validação aprovada: **631 testes de lógica**, smoke isolado do contexto,
+OpenGL completo, Windows nativo e hashes de JAR/instruções. Logs e retomada:
+[RETOMADA_CONTEXTO_DAS_PARTIDAS.md](RETOMADA_CONTEXTO_DAS_PARTIDAS.md).
+
+## Estabilidade de sessões e compactação de XP
+
+O acúmulo de `OrbeXP` em áreas ainda próximas do jogador não tinha compactação:
+cada abate adicionava outro objeto até coleta ou remoção por distância. O
+incremento iniciado em 25/11/2026 acrescenta uma `XpOrbCompaction` por arena.
+O update ativo a chama depois de atração, coleta e culling dos cristais.
+`orbs` continua sendo a mesma lista; saída e dispose limpam lista e índice.
+
+Acima de 256 cristais, centros fora do alcance atual do ímã mais a diagonal
+de uma célula são agrupados por células de 8×8. A primeira posição é mantida,
+com soma inteira de XP. `OrbeXP.absorb` verifica a soma em long antes de manter
+um int; overflow conserva outro cristal. O índice LongMap usa coordenadas
+com floor e chave signed32+32, sem fundir coordenadas fora dessa faixa.
+Um cursor de escrita compacta a lista em uma passagem; o finally limpa as
+referências do índice. Não há um novo teto rígido de cristais ou de abates.
+
+O raio da coleta/ímã, o bônus de Atena no momento da coleta, a Fúria aplicada
+ao drop e a coleta restante na saída conservam seus fluxos. Pausas e telas
+de escolha não executam compactação. Entidades continuam fora do checkpoint;
+não há alteração de esquema ou da revisão de balanceamento das partidas.
+
+O smoke rápido cobre a integração. `:lwjgl3:stabilitySmoke` é um ensaio separado
+de carga artificial prolongada, com 600 s simulados e ciclos de telas, usando
+saves/settings em memória. Contagens de recursos gerenciados são comparadas
+no mesmo ponto depois do aquecimento. Tempos de chamadas e heap Java são
+observações de teste, sem prometer FPS, tempo da GPU ou homologação de hardware.
+Logs de falhas e tela de diagnóstico permanecem fora deste lote.
+
+**641 testes de lógica, smoke rápido, OpenGL completo, ensaio sustentado e
+Windows nativo aprovados.** Os 600 s simulados tiveram 12.002 updates, 302
+desenhos e dez ciclos; contagens gráficas estáveis após aquecimento e descarte.
+JAR/instruções/classes do pacote conferidos por hash.
+[Marcos de retomada](RETOMADA_ESTABILIDADE_E_XP.md).
+
+## Diagnóstico local — 28/11/2026
+
+`Main.render` observa apenas chamadas concluídas, com relógio monotônico,
+arrays circulares de FrameDiagnostics (512 frames/60 amostras de heap) e
+contadores totais. O render mantém seu delta original. Suspensão, vídeo e
+DiagnosticsScreen reiniciam intervalos; a tela técnica não é amostrada.
+VideoSettingsService expõe a revisão das tentativas de apply/restore, para
+detectar transições síncronas dentro e entre renders sem modificar o backend.
+Snapshot faz cópias imutáveis e calcula mediana/p95 fora do caminho por frame.
+Intervalo inclui espera; duração CPU não é GPU e heap não é RAM total/VRAM.
+
+DiagnosticsScreen abre por D no menu, captura leitura ao abrir e exporta
+somente por ação explícita. DiagnosticReport limita campos técnicos; não
+inicializa profiles/shared nem dispara migrações. FileDiagnosticStore monta
+quatro arquivos em pasta temporária e publica em session-UUID único.
+Main preserva os construtores anteriores usando armazenamento em memória;
+somente o construtor de produção usa a pasta diagnostics ao lado dos perfis.
+
+CrashLog é independente de Gdx e captura falhas Java no launcher/handler,
+preservando a exceção original e o handler anterior. Mantém dois logs locais
+limitados e não percorre saves. Smokes nativos usam memória, testes de IO usam
+temporários. Entradas/saída da tela são protegidas e recursos são descartados.
+[Contrato e procedimento](MARCO_7_DIAGNOSTICO_LOCAL.md),
+[estado das verificações](RETOMADA_DIAGNOSTICO_LOCAL.md).
+
+Validação aprovada: 698 testes de lógica/zero falhas, diagnóstico isolado,
+OpenGL completo e os três diagnósticos do pacote Windows. JAR, LEIA-ME e
+classes atuais conferidos por SHA-256. A validação nativa do crash log é de
+formatação em memória; não provoca falha real nem garante captura nativa JVM.
+
+## Travessia integrada e quinas — 28/11/2026
+
+Jogador verificava as colisões X/Y com a mesma posição antiga. Duas consultas
+livres podiam produzir um destino diagonal sólido. A consulta Y agora ocorre
+depois da aplicação X; a área física e as regras de velocidade/dash/ataque
+permanecem as mesmas. PlayerMovementSmoke usa controle/ator reais e tiles
+colocados para verificar quatro diagonais, deslizamento e movimento livre.
+
+CampaignJourneySmoke usa o JSON real do Submundo e APIs/telas de campanha,
+recriando Main e seus serviços a partir de JSON em memória. Conecta sequência
+1, salas/recompensas, retomada, encontro do chefe, liquidação, desfecho/refúgio
+e sequência 2. Criação e altar usam serviços; as decisões de navegação usam
+inputs. Abates, NPC/material e dano letal são controles artificiais explícitos.
+Os smokes próprios continuam cobrindo os menus de criação e compras.
+
+Verificar crédito único, consumo do checkpoint/recibo, contexto inicial,
+arma/altar permanentes e reset das dádivas sem modificar os outros sete slots.
+Não é medição de dificuldade ou duração. [Contrato e comandos](MARCO_7_TRAVESSIA_INTEGRADA.md),
+[resultados](RETOMADA_TRAVESSIA_SUBMUNDO.md).
+
+698 testes de lógica, os dois smokes isolados e OpenGL completo aprovados.
+Quatro jornadas, sem falhas; o pacote Windows exige também a checagem de quina.
+Os três diagnósticos nativos passaram e JAR/LEIA-ME/Jogador conferem por hash.
+
+## Ficha do personagem — 29/11/2026
+
+CharacterSheet destaca valores imutáveis de profissão/ferramenta, bases,
+altar/forja e atributos da tentativa; listas são copiadas. Preview de PlayerState
+não avança relógio, sorteia escolhas ou cria RunSession. Recursos pessoais,
+globais e pendentes são separados; null identifica informação desconhecida.
+Identidade/profissão/dificuldade precisam corresponder antes de associar um save.
+
+Main.characterSheet/refugeCharacterSheet usam somente o shared já carregado,
+evitando o caminho de migração de desbloqueios. Demo não recebe dados pessoais.
+BoonPanel mantém sua API e lista padrão, com snapshot capturado ao alternar C
+para ficha. CharacterSheetView é stateless e reutiliza batch/shapes/font.
+RefugeScreen apresenta a mesma ficha como prévia da tentativa seguinte, sem
+fabricar uma sessão; a referência abre pela ação BOONS remapeável.
+
+Entradas/saídas consomem o quadro e mantêm a simulação suspensa. Fechar bloqueia
+os comandos físicos mantidos até sua liberação; F1/F2/F3 conservam a consulta.
+Não há novo esquema de save, item coletável, compra ou alteração de balanceamento.
+[Contrato](MARCO_7_FICHA_DO_PERSONAGEM.md), [verificações](RETOMADA_FICHA_DO_PERSONAGEM.md).
+
+710 testes de lógica, smoke isolado e OpenGL completo aprovados. As capturas
+em 800×600 incluem refúgio, pressão do chefe, foice Rara e demo isolada.
+O pacote Windows exige também a ficha no diagnóstico; os três modos passaram
+e JAR/LEIA-ME/classes atuais conferem por hash.
+
+## Foco da janela — 29/11/2026
+
+FocusSuspension mantém fontes de foco/minimização/lifecycle independentes,
+eventos idempotentes e retomada por liberação/confirmação/liberação. Main não
+chama o render da tela durante o gate; FocusPauseView é desenhado com recursos
+próprios e não troca/dispose a tela. O quadro de fechamento é consumido.
+FocusInputScreen rearma apenas entradas de vídeo/controles/áudio; snapshots,
+pausa, escolha, rascunhos e apresentações permanecem conservados.
+
+DesktopFocusListener publica a tupla pelos parâmetros dos callbacks, sem ler
+campos de backend ainda antigos. Amostra inicial por window.postRunnable ocorre
+após setVisible, evitando foco falso na janela que o backend cria oculta.
+Flags automáticos de lifecycle ficam desligados; Main.pause/resume anteriores
+continuam disponíveis como fonte distinta. Smokes ocultos não instalam o listener.
+
+Durante video.busy só a última tupla é guardada. O busy guard vem antes de
+qualquer draw para proteger render reentrante. Perda real cancela prévia;
+transiente recuperado na operação não abre o gate. Diagnóstico ignora essa
+UI e reinicia intervalos. Nenhum campo de save ou preferência é acrescentado.
+[Contrato e limites](MARCO_7_FOCO_E_PAUSA.md), [validação](RETOMADA_FOCO_E_PAUSA.md).
+
+723 testes de lógica, smoke isolado e OpenGL completo aprovados. O pacote
+exige também o teste controlado da ponte/painel, com tela original congelada;
+os três diagnósticos Windows passaram. JAR/LEIA-ME/classes atuais conferem por
+hash. Foco visível e monitores/HiDPI reais permanecem em revisão humana.
