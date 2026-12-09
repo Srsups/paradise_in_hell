@@ -58,8 +58,8 @@ transição. Os arquivos originais não foram alterados.
 
 | Arquivo de referência | Conteúdo observado | O que aproveitar |
 | --- | --- | --- |
-| [videoplayback.mp4](videoplayback.mp4) — 45,05 s, 640×360, 29,97 FPS | Richter e Drácula permanecem na sala do trono durante o diálogo; retrato e nome alternam com as falas, o texto aparece progressivamente e Drácula muda de pose perto do final | Conservar a continuidade entre arena e conversa, dar um retrato próprio a cada interlocutor e ligar momentos da fala a poses/gestos legíveis |
-| [videoplayback (1).mp4](<videoplayback (1).mp4>) — 52,11 s, 640×360, 30 FPS | Personagens e criaturas mudam de pose e reagem com o corpo inteiro; há ações encadeadas diante da máquina/criatura e cortes para um segundo cenário e de volta | Variar antecipação, ação e reação em vez de congelar os sprites; usar silhuetas e humor físico claros, com cortes quando a cena precisar |
+| videoplayback.mp4 — 45,05 s, 640×360, 29,97 FPS | Richter e Drácula permanecem na sala do trono durante o diálogo; retrato e nome alternam com as falas, o texto aparece progressivamente e Drácula muda de pose perto do final | Conservar a continuidade entre arena e conversa, dar um retrato próprio a cada interlocutor e ligar momentos da fala a poses/gestos legíveis |
+| videoplayback (1).mp4 — 52,11 s, 640×360, 30 FPS | Personagens e criaturas mudam de pose e reagem com o corpo inteiro; há ações encadeadas diante da máquina/criatura e cortes para um segundo cenário e de volta | Variar antecipação, ação e reação em vez de congelar os sprites; usar silhuetas e humor físico claros, com cortes quando a cena precisar |
 
 As amostras e os metadados desta revisão ficam em
 `build/video-reference-review/sotn-contact-sheet.png`,
@@ -68,7 +68,8 @@ Os hashes abaixo foram calculados novamente e coincidem com os da revisão de
 27/10/2026, quando os mesmos vídeos estavam em Downloads. São referências de
 direção; seus quadros não são assets do jogo.
 
-Identificação das fontes locais para futuras revisões:
+Os dois vídeos serviram só de base para diálogos e cutscenes e foram removidos do
+repositório em 09/12/2026. Identificação das fontes locais para futuras revisões:
 
 ```text
 videoplayback.mp4
