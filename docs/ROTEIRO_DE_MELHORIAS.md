@@ -1003,7 +1003,7 @@ o recorte do sprite. Cada personagem que fala em cenas novas ou
 revisadas deve ter seu retrato associado ao ID lógico, coerente com o corpo e
 o nome; não reutilizar a imagem de outro personagem como substituto.
 
-Os vídeos [Castlevania](videoplayback.mp4) e [Metal Slug](<videoplayback (1).mp4>)
+Os vídeos de referência de Castlevania e Metal Slug (cópias locais do autor, fora do repositório)
 foram reexaminados localmente por amostragem em 20/11: o primeiro orienta a
 alternância de retratos/falantes com atores presentes na sala; o segundo,
 reações de corpo inteiro, gestos e encadeamento de ações. Metadados, hashes,
